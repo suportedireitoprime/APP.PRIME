@@ -30,8 +30,8 @@ export const handler = async (req: Request) => {
 
     // --- AÇÃO 1: Notificação de Novo Cadastro ---
     if (action === "notify_signup") {
-      const userId = body.user_id;
-      const userEmail = body.email;
+      const userId = body.user_id ? String(body.user_id).trim() : null;
+      const userEmail = body.email ? String(body.email).trim().toLowerCase() : null;
 
       if (!userId && !userEmail) {
         return new Response(JSON.stringify({ error: "user_id ou email é obrigatório" }), {
@@ -40,29 +40,12 @@ export const handler = async (req: Request) => {
         });
       }
 
-      // Deduplicação: verifica se já notificamos este cadastro nas últimas 24h
-      if (userId) {
-        const { data: alreadyNotified } = await adminDb
-          .from("app_events")
-          .select("id")
-          .eq("event_name", "admin_notified_signup")
-          .eq("user_id", userId)
-          .limit(1)
-          .maybeSingle();
-
-        if (alreadyNotified) {
-          return new Response(JSON.stringify({ ok: true, skipped: "already_notified" }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-      }
-
-      // Busca dados completos no perfil
+      // 1. Busca dados completos no perfil ANTES do claim para resolver finalUserId e finalEmail
       let profile: any = null;
       if (userId) {
         const { data } = await adminDb
           .from("profiles")
-          .select("display_name, email, telefone, whatsapp_number, created_at")
+          .select("id, display_name, email, telefone, whatsapp_number, created_at")
           .eq("id", userId)
           .maybeSingle();
         profile = data;
@@ -70,26 +53,60 @@ export const handler = async (req: Request) => {
         const { data } = await adminDb
           .from("profiles")
           .select("id, display_name, email, telefone, whatsapp_number, created_at")
-          .ilike("email", userEmail.trim())
+          .ilike("email", userEmail)
           .maybeSingle();
         profile = data;
       }
 
       const finalUserId = userId || profile?.id || null;
-      const finalEmail = profile?.email || userEmail || "Não informado";
-      const finalNome = profile?.display_name || body.name || finalEmail.split("@")[0] || "Usuário";
+      const resolvedEmail = (profile?.email || userEmail || "").trim().toLowerCase();
+      const finalEmail = resolvedEmail || "Não informado";
+      const finalNome = profile?.display_name || body.name || (resolvedEmail ? resolvedEmail.split("@")[0] : "") || "Usuário";
       const providerRaw = String(body.method || body.provider || "E-mail").toLowerCase();
       const providerLabel = providerRaw.includes("google") ? "Google" : providerRaw.includes("apple") ? "Apple" : "E-mail";
       const telefone = profile?.whatsapp_number || profile?.telefone || body.phone || "Não informado";
 
-      // Calcula o total de cadastros de hoje (horário de Brasília)
-      const hojeIsoDate = agora.toISOString().split("T")[0];
+      // 2. Claim atômico (Claim-Before-Send): insere em app_events ANTES de enviar no WhatsApp.
+      // Os índices únicos parciais garantem que requisições simultâneas não enviem em duplicidade.
+      const { data: claimedEvent, error: claimError } = await adminDb
+        .from("app_events")
+        .insert({
+          user_id: finalUserId,
+          email: resolvedEmail || null,
+          event_name: "admin_notified_signup",
+          metadata: {
+            provider: providerLabel,
+            phone: telefone,
+            claimed_at: agora.toISOString(),
+          },
+        })
+        .select("id")
+        .single();
+
+      if (claimError) {
+        if (claimError.code === "23505") {
+          return new Response(JSON.stringify({ ok: true, skipped: "already_notified" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        throw claimError;
+      }
+
+      // 3. Calcula o total de cadastros de hoje no fuso de Brasília (America/Sao_Paulo = UTC-3)
+      const brDateStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(agora);
+      const inicioHojeUtc = new Date(`${brDateStr}T00:00:00-03:00`).toISOString();
+
       const { count: totalHoje } = await adminDb
         .from("profiles")
         .select("id", { head: true, count: "exact" })
-        .gte("created_at", `${hojeIsoDate}T00:00:00.000Z`);
+        .gte("created_at", inicioHojeUtc);
 
-      const countFormatado = (totalHoje && totalHoje > 0) ? totalHoje : 1;
+      const countFormatado = totalHoje && totalHoje > 0 ? totalHoje : 1;
 
       const msg = [
         "🆕 *NOVO CADASTRO NO DIREITO PRIME* 🦉",
@@ -100,22 +117,18 @@ export const handler = async (req: Request) => {
         `📱 *Telefone:* ${telefone}`,
         `🕐 *Horário:* ${dataFormatada}`,
         "",
-        `📊 *Total de cadastros hoje:* ${countFormatado} usuário${countFormatado === 1 ? "" : "s"}`
+        `📊 *Total de cadastros hoje:* ${countFormatado} usuário${countFormatado === 1 ? "" : "s"}`,
       ].join("\n");
 
-      await evolution.sendText(ADMIN_PHONE, msg);
-
-      // Registra evento para deduplicação
-      await adminDb.from("app_events").insert({
-        user_id: finalUserId,
-        email: finalEmail !== "Não informado" ? finalEmail : null,
-        event_name: "admin_notified_signup",
-        metadata: {
-          provider: providerLabel,
-          phone: telefone,
-          sent_at: agora.toISOString()
+      try {
+        await evolution.sendText(ADMIN_PHONE, msg);
+      } catch (sendErr) {
+        // Se o envio falhar, libera o claim para permitir retry legítimo
+        if (claimedEvent?.id) {
+          await adminDb.from("app_events").delete().eq("id", claimedEvent.id);
         }
-      });
+        throw sendErr;
+      }
 
       return new Response(JSON.stringify({ ok: true, sent: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
