@@ -137,28 +137,39 @@ export const handler = async (req: Request) => {
 
     // --- AÇÃO 2: Notificação de Nova Assinatura ---
     if (action === "notify_subscription") {
-      const paymentId = body.payment_id;
-      if (paymentId) {
-        const { data: alreadySent } = await adminDb
-          .from("app_events")
-          .select("id")
-          .eq("event_name", "admin_notified_subscription")
-          .contains("metadata", { payment_id: paymentId })
-          .limit(1)
-          .maybeSingle();
+      const paymentId = body.payment_id ? String(body.payment_id).trim() : null;
+      const clienteNome = body.name || body.cliente || (body.email ? body.email.split("@")[0] : "Assinante");
+      const userEmail = body.email ? String(body.email).trim().toLowerCase() : "Não informado";
+      const plano = body.plano || "Vitalício";
+      const valor = body.valor ? (String(body.valor).startsWith("R$") ? body.valor : `R$ ${Number(body.valor).toFixed(2).replace(".", ",")}`) : "";
+      const metodo = body.metodo || "PIX";
 
-        if (alreadySent) {
+      // Claim atômico (Claim-Before-Send) por payment_id
+      const { data: claimedSub, error: claimSubError } = await adminDb
+        .from("app_events")
+        .insert({
+          user_id: body.user_id || null,
+          email: userEmail !== "Não informado" ? userEmail : null,
+          event_name: "admin_notified_subscription",
+          metadata: {
+            payment_id: paymentId,
+            plano,
+            valor,
+            metodo,
+            claimed_at: agora.toISOString(),
+          },
+        })
+        .select("id")
+        .single();
+
+      if (claimSubError) {
+        if (claimSubError.code === "23505") {
           return new Response(JSON.stringify({ ok: true, skipped: "already_notified" }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
+        throw claimSubError;
       }
-
-      const clienteNome = body.name || body.cliente || (body.email ? body.email.split("@")[0] : "Assinante");
-      const userEmail = body.email || "Não informado";
-      const plano = body.plano || "Vitalício";
-      const valor = body.valor ? (String(body.valor).startsWith("R$") ? body.valor : `R$ ${Number(body.valor).toFixed(2).replace(".", ",")}`) : "";
-      const metodo = body.metodo || "PIX";
 
       const msg = [
         "🔔 *NOVA ASSINATURA CONFIRMADA!* 💰🦉",
@@ -170,23 +181,17 @@ export const handler = async (req: Request) => {
         `⚡ *Método:* ${metodo}`,
         `🕐 *Horário:* ${dataFormatada}`,
         "",
-        "Acesso liberado instantaneamente com sucesso!"
+        "Acesso liberado instantaneamente com sucesso!",
       ].join("\n");
 
-      await evolution.sendText(ADMIN_PHONE, msg);
-
-      await adminDb.from("app_events").insert({
-        user_id: body.user_id || null,
-        email: userEmail !== "Não informado" ? userEmail : null,
-        event_name: "admin_notified_subscription",
-        metadata: {
-          payment_id: paymentId || null,
-          plano,
-          valor,
-          metodo,
-          sent_at: agora.toISOString()
+      try {
+        await evolution.sendText(ADMIN_PHONE, msg);
+      } catch (sendErr) {
+        if (claimedSub?.id) {
+          await adminDb.from("app_events").delete().eq("id", claimedSub.id);
         }
-      });
+        throw sendErr;
+      }
 
       return new Response(JSON.stringify({ ok: true, sent: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
