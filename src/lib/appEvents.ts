@@ -195,14 +195,12 @@ export function identifyUser(u: { id?: string | null; email?: string | null; pho
   setAdsUserData({ email: u.email, phone: u.phone });
 }
 
-const notifiedSignupsInSession = new Set<string>();
-
 export const appEvents = {
   // ---- autenticação ----
   login: (method: Method) =>
     fanout({ ga: "login", meta: "custom:Login", params: { method }, db: true }),
 
-  signUp: (method: Method, extra?: { userId?: string; email?: string; name?: string }) => {
+  signUp: (method: Method, _extra?: { userId?: string; email?: string; name?: string }) => {
     fanout({
       ga: "sign_up",
       meta: "CompleteRegistration",
@@ -210,40 +208,6 @@ export const appEvents = {
       params: { method, content_name: "Cadastro Direito Prime" },
       db: true,
     });
-    // Notificação automática ao Administrador via Horus WhatsApp (com guarda de sessão)
-    try {
-      const dispatchNotify = (uid?: string | null, uemail?: string | null, fallbackName?: string | null) => {
-        const cleanUid = uid?.trim() || "";
-        const cleanEmail = uemail?.trim().toLowerCase() || "";
-        const dedupKey = cleanUid || cleanEmail;
-        if (!dedupKey || notifiedSignupsInSession.has(dedupKey)) return;
-        notifiedSignupsInSession.add(dedupKey);
-        if (cleanUid) notifiedSignupsInSession.add(cleanUid);
-        if (cleanEmail) notifiedSignupsInSession.add(cleanEmail);
-
-        void supabase.functions.invoke('horus/notify-admin', {
-          body: {
-            action: 'notify_signup',
-            user_id: cleanUid || undefined,
-            email: cleanEmail || undefined,
-            method,
-            name: extra?.name || fallbackName || undefined,
-          }
-        }).catch((err) => console.warn('[appEvents] Falha ao notificar Horus:', err));
-      };
-
-      if (extra?.userId || extra?.email) {
-        dispatchNotify(extra.userId, extra.email, extra.name);
-      } else {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-          dispatchNotify(
-            session?.user?.id,
-            session?.user?.email,
-            session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name,
-          );
-        });
-      }
-    } catch {}
   },
 
   logout: () => fanout({ ga: "logout" }),

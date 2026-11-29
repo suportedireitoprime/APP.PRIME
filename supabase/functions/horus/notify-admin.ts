@@ -62,7 +62,20 @@ export const handler = async (req: Request) => {
       const resolvedEmail = (profile?.email || userEmail || "").trim().toLowerCase();
       const finalEmail = resolvedEmail || "Não informado";
       const finalNome = profile?.display_name || body.name || (resolvedEmail ? resolvedEmail.split("@")[0] : "") || "Usuário";
-      const providerRaw = String(body.method || body.provider || "E-mail").toLowerCase();
+
+      let providerRaw = String(body.method || body.provider || "").toLowerCase();
+      if ((!providerRaw || providerRaw === "profile_trigger") && finalUserId) {
+        try {
+          const { data: authData } = await adminDb.auth.admin.getUserById(finalUserId);
+          providerRaw = String(
+            authData?.user?.app_metadata?.provider ||
+              authData?.user?.identities?.[0]?.provider ||
+              "email",
+          ).toLowerCase();
+        } catch {
+          providerRaw = "email";
+        }
+      }
       const providerLabel = providerRaw.includes("google") ? "Google" : providerRaw.includes("apple") ? "Apple" : "E-mail";
       const telefone = profile?.whatsapp_number || profile?.telefone || body.phone || "Não informado";
 
