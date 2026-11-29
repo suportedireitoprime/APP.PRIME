@@ -26,6 +26,7 @@ import {
   getPdfUrlParams,
 } from '@/lib/pdfWorkerConfig';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { NativePdfViewer } from '@/plugins/NativePdfViewerPlugin';
 import { toast } from 'sonner';
 import { logPdfEvent } from '@/lib/pdfTelemetry';
 import { haptic } from '@/lib/nativeHaptics';
@@ -107,6 +108,18 @@ const PdfPaginatedReader = ({
   const flip3DRef = useRef<BookPageFlip3DHandle>(null);
   const pdfRef = useRef<any>(null);
   const renderTasksRef = useRef<Map<number, any>>(new Map());
+  const preRenderedRef = useRef<
+    Map<
+      number,
+      {
+        canvas: HTMLCanvasElement;
+        page: any;
+        displayWidth: number;
+        displayHeight: number;
+        aspectRatio: string;
+      }
+    >
+  >(new Map());
   const startedAtRef = useRef<number>(Date.now());
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -170,6 +183,23 @@ const PdfPaginatedReader = ({
         const normalizedUrl = normalizePdfUrl(url);
         const isNativeNow = Capacitor.isNativePlatform();
         const isLocalMem = normalizedUrl.startsWith('blob:') || normalizedUrl.startsWith('data:');
+
+        // No mobile nativo (Android PdfRenderer / iOS PDFKit), delega para o leitor nativo de 120fps
+        if (NativePdfViewer.isAvailable() && !isLocalMem) {
+          try {
+            const savedPage = Math.max(1, Number(localStorage.getItem(PAGE_KEY(url)) || '1'));
+            await NativePdfViewer.openPdf({
+              url: normalizedUrl,
+              title: titulo,
+              initialPage: savedPage,
+              isDarkMode: isDarkPdf,
+            });
+            if (!cancelled) onClose();
+            return;
+          } catch (nativeErr) {
+            console.warn('[PdfPaginatedReader] NativePdfViewer fallback to pdfjs-dist:', nativeErr);
+          }
+        }
 
         let pdf: any;
 
@@ -269,6 +299,14 @@ const PdfPaginatedReader = ({
         } catch {}
       });
       renderTasksRef.current.clear();
+      preRenderedRef.current.forEach((entry) => {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+        try {
+          entry.page?.cleanup?.();
+        } catch {}
+      });
+      preRenderedRef.current.clear();
       if (pdfRef.current) {
         try {
           pdfRef.current.destroy();
@@ -282,6 +320,106 @@ const PdfPaginatedReader = ({
   useEffect(() => {
     if (currentPage > 0) localStorage.setItem(PAGE_KEY(url), String(currentPage));
   }, [currentPage, url]);
+
+  // Janela de memória ±1: libera páginas distantes e pré-renderiza apenas currentPage - 1 e currentPage + 1
+  useEffect(() => {
+    const pdf = pdfRef.current;
+    if (!pdf || totalPages <= 0) return;
+
+    const isMobile = containerDimensions.width < 640;
+    const topInset = showBars ? 64 : 16;
+    const bottomInset = showBars ? 116 : 16;
+    const availableHeight = Math.max(320, containerDimensions.height - topInset - bottomInset);
+    const computedWidth = isMobile
+      ? Math.round(containerDimensions.width * (zoom || 1.0))
+      : Math.round(
+          Math.min(
+            availableHeight * docAspect,
+            dualPage
+              ? Math.min(containerDimensions.width * 0.48, 620)
+              : Math.min(containerDimensions.width * 0.88, 860),
+          ) * (zoom || 1.0),
+        );
+    const displayWidth = Math.max(260, computedWidth);
+
+    // 1. Evicta páginas fora de [currentPage - 1, currentPage + 1] ou com largura obsoleta
+    for (const [pageNum, entry] of preRenderedRef.current.entries()) {
+      if (Math.abs(pageNum - currentPage) > 1 || entry.displayWidth !== displayWidth) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+        try {
+          entry.page?.cleanup?.();
+        } catch {}
+        preRenderedRef.current.delete(pageNum);
+      }
+    }
+
+    // 2. Pré-renderiza apenas adjacentes (±1) que ainda não estão no cache
+    const adjacentPages = [currentPage + 1, currentPage - 1].filter(
+      (p) => p >= 1 && p <= totalPages && !preRenderedRef.current.has(p),
+    );
+    if (adjacentPages.length === 0) return;
+
+    let cancelled = false;
+    const rawDpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+    const dpr = Math.min(Math.max(rawDpr, 2), 3);
+
+    const timerId = window.setTimeout(async () => {
+      for (const adjPageNum of adjacentPages) {
+        if (cancelled || preRenderedRef.current.has(adjPageNum)) continue;
+        try {
+          const page = await pdf.getPage(adjPageNum);
+          if (cancelled) {
+            try { page?.cleanup?.(); } catch {}
+            return;
+          }
+          const unscaledVp = page.getViewport({ scale: 1 });
+          const displayHeight = Math.round(displayWidth / (unscaledVp.width / unscaledVp.height));
+          const canvasWidth = Math.round(displayWidth * dpr);
+          const canvasHeight = Math.round(displayHeight * dpr);
+          const finalVp = page.getViewport({ scale: canvasWidth / unscaledVp.width });
+
+          const offscreen = document.createElement('canvas');
+          offscreen.width = canvasWidth;
+          offscreen.height = canvasHeight;
+          const ctx = offscreen.getContext('2d', { alpha: false });
+          if (!ctx) continue;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const task = page.render({
+            canvasContext: ctx,
+            viewport: finalVp,
+            canvas: offscreen,
+            intent: 'display',
+          } as any);
+          await task.promise;
+
+          if (cancelled) {
+            offscreen.width = 0;
+            offscreen.height = 0;
+            try { page?.cleanup?.(); } catch {}
+            return;
+          }
+
+          preRenderedRef.current.set(adjPageNum, {
+            canvas: offscreen,
+            page,
+            displayWidth,
+            displayHeight,
+            aspectRatio: `${unscaledVp.width} / ${unscaledVp.height}`,
+          });
+        } catch {
+          // Pré-renderização é best-effort
+        }
+      }
+    }, 80);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [currentPage, totalPages, zoom, dualPage, docAspect, containerDimensions, showBars]);
 
   const toggleBookmark = () => {
     if (bookmark === currentPage) {
@@ -483,6 +621,7 @@ const PdfPaginatedReader = ({
                           isDual={dualPage}
                           containerRef={containerRef}
                           renderTasksRef={renderTasksRef}
+                          preRenderedRef={preRenderedRef}
                           isDark={isDarkPdf}
                           zoom={zoom}
                           isBackFace={isBackFace}
@@ -590,6 +729,7 @@ const PdfPage = ({
   isDual,
   containerRef,
   renderTasksRef,
+  preRenderedRef,
   isDark = false,
   zoom = DEFAULT_ZOOM,
   isBackFace = false,
@@ -602,6 +742,18 @@ const PdfPage = ({
   isDual: boolean;
   containerRef: React.MutableRefObject<HTMLDivElement | null>;
   renderTasksRef: React.MutableRefObject<Map<number, any>>;
+  preRenderedRef: React.MutableRefObject<
+    Map<
+      number,
+      {
+        canvas: HTMLCanvasElement;
+        page: any;
+        displayWidth: number;
+        displayHeight: number;
+        aspectRatio: string;
+      }
+    >
+  >;
   isDark?: boolean;
   zoom?: number;
   isBackFace?: boolean;
@@ -617,18 +769,42 @@ const PdfPage = ({
     if (isBackFace) return;
     let cancelled = false;
     let renderTask: any = null;
+    let loadedPage: any = null;
+    const canvasEl = canvasRef.current;
 
     const render = async () => {
       if (!pdf || !canvasRef.current || !containerRef.current) return;
       try {
+        const displayWidth = Math.max(260, Math.round(targetWidth));
+        const cached = preRenderedRef.current.get(pageNumber);
+
+        // Hit imediato do cache ±1: copia do canvas offscreen sem spinner
+        if (cached && cached.displayWidth === displayWidth && cached.canvas.width > 0) {
+          const canvas = canvasRef.current;
+          canvas.width = cached.canvas.width;
+          canvas.height = cached.canvas.height;
+          canvas.style.width = `${cached.displayWidth}px`;
+          canvas.style.height = `${cached.displayHeight}px`;
+          canvas.style.aspectRatio = cached.aspectRatio;
+          canvas.style.display = 'block';
+          canvas.style.margin = '0 auto';
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (ctx) {
+            ctx.drawImage(cached.canvas, 0, 0);
+            setPageSize({ width: cached.displayWidth, height: cached.displayHeight });
+            setRendered(true);
+            return;
+          }
+        }
+
         setRendered(false);
         const page = await pdf.getPage(pageNumber);
+        loadedPage = page;
         if (cancelled) return;
 
         const unscaledViewport = page.getViewport({ scale: 1 });
         const pageAspect = unscaledViewport.width / unscaledViewport.height;
 
-        const displayWidth = Math.max(260, Math.round(targetWidth));
         const displayHeight = Math.round(displayWidth / pageAspect);
         setPageSize({ width: displayWidth, height: displayHeight });
 
@@ -693,8 +869,19 @@ const PdfPage = ({
           renderTask.cancel();
         } catch {}
       }
+      // Libera backing store do canvas na WebView ao desmontar a página
+      if (canvasEl) {
+        canvasEl.width = 0;
+        canvasEl.height = 0;
+      }
+      // Só chama cleanup se a página não estiver retida no cache ±1
+      if (loadedPage && !preRenderedRef.current.has(pageNumber)) {
+        try {
+          loadedPage.cleanup?.();
+        } catch {}
+      }
     };
-  }, [pdf, pageNumber, isDual, containerRef, zoom, isBackFace, targetWidth]);
+  }, [pdf, pageNumber, isDual, containerRef, preRenderedRef, zoom, isBackFace, targetWidth]);
 
   if (isBackFace) {
     return (

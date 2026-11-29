@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, Suspense, useCallback } from 'react';
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Scale, BookOpen, Lightbulb, MessageCircle, Headphones, Sparkles, ChevronRight } from 'lucide-react';
+import { Scale, BookOpen, Speech, MessageCircle, Headphones, Sparkles, ChevronRight } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeEmAltaCardsCarousel from '@/components/vademecum/home/carousel/HomeEmAltaCardsCarousel';
 import HomeNoticiasCarousel from '@/components/vademecum/home/HomeNoticiasCarousel';
@@ -161,7 +161,7 @@ const IndexMobile = () => {
               {/* Linha 2: Me Explique e Chat compactos */}
               <div className="grid grid-cols-2 gap-2.5 md:gap-4">
                 {[
-                  { id: 'me-explique-atalho', label: 'Me Explique', route: '/me-explique', icon: Lightbulb },
+                  { id: 'me-explique-atalho', label: 'Me Explique', route: '/me-explique', icon: Speech },
                   { id: 'chat-atalho', label: 'Chat', route: '/chat-juridico', icon: MessageCircle },
                 ].map(({ id, label, route, icon: Icon }) => (
                   <button

@@ -25,7 +25,7 @@ const HomeSectionHeader = ({
   const isPurple = accent === 'purple';
 
   return (
-    <div className={`relative z-10 flex items-center justify-between gap-3 ${className}`}>
+    <div className={`relative z-10 w-full flex items-center justify-between gap-3 ${className}`}>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-white text-[14.5px] sm:text-[15.5px] font-bold flex items-center gap-2 uppercase tracking-[0.05em]">
           <span

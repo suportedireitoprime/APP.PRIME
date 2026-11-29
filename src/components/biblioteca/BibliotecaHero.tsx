@@ -119,11 +119,11 @@ const BibliotecaHero: React.FC<Props> = ({
                   haptic.selection();
                   item.action();
                 }}
-                className="group py-2.5 px-1.5 sm:px-2.5 flex items-center justify-center gap-1 text-[10.5px] sm:text-xs font-bold tracking-tight text-white/85 hover:text-white hover:bg-purple-600/25 active:bg-purple-600/35 transition-colors cursor-pointer min-w-0"
+                className="group min-h-[52px] sm:min-h-[58px] py-3.5 sm:py-4 px-2 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-[13px] font-bold tracking-tight text-white/85 hover:text-white hover:bg-purple-600/25 active:bg-purple-600/35 transition-colors cursor-pointer min-w-0 touch-manipulation"
               >
-                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-purple-300" strokeWidth={2} />
+                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 text-purple-300" strokeWidth={2} />
                 <span className="truncate">{item.label}</span>
-                <ChevronRight className="w-3 h-3 shrink-0 text-white/40 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0 text-white/40 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all" />
               </button>
             );
           })}

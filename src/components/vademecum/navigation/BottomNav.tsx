@@ -1,11 +1,12 @@
 import { useState, useEffect, Suspense, startTransition } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Home,
   Target,
-  Headphones,
+  Gavel,
   NotebookPen,
   Brain,
   GraduationCap,
@@ -15,7 +16,7 @@ import {
   Layers,
   ListChecks,
   FileText,
-  Pill,
+  Video,
 } from 'lucide-react';
 
 import { haptic } from '@/lib/nativeHaptics';
@@ -45,35 +46,19 @@ const PRATICAR_ITENS: Array<{
   { id: 'licoes', label: 'Lições', desc: 'Estudo guiado artigo por artigo', to: '/lei-seca', icon: FileText, colorClass: 'text-violet-400', prefetch: 'leiSeca' },
 ];
 
-const AUDIOAULAS_ITENS: Array<{
-  id: string;
-  label: string;
-  desc: string;
-  to: string;
-  icon: typeof Headphones;
-  colorClass: string;
-  prefetch?: PrefetchKey;
-}> = [
-  { id: 'audioaulas', label: 'Audioaulas', desc: 'Aulas narradas por área do Direito', to: '/audioaulas', icon: Headphones, colorClass: 'text-rose-400', prefetch: 'audioaulas' },
-  { id: 'pilulas', label: 'Pílulas', desc: 'Conceitos essenciais em minutos', to: '/pilulas', icon: Pill, colorClass: 'text-cyan-400', prefetch: 'pilulas' },
+const AULAS_ITENS: SheetNavItem[] = [
+  { id: 'aulas-interativas', label: 'Aulas Interativas', desc: 'Aulas imersivas com prática e revisão guiada', to: '/aulas', icon: GraduationCap, colorClass: 'text-rose-400', prefetch: 'aulas', badge: 'Em alta' },
+  { id: 'videoaulas', label: 'Videoaulas', desc: 'Aulas em vídeo organizadas por disciplina', to: '/videoaulas', icon: Video, colorClass: 'text-sky-400' },
 ];
 
-const RESUMOS_ITENS: Array<{
-  id: string;
-  label: string;
-  desc: string;
-  to: string;
-  icon: typeof NotebookPen;
-  colorClass: string;
-  prefetch?: PrefetchKey;
-}> = [
+const RESUMOS_ITENS: SheetNavItem[] = [
   { id: 'resumos-conceitual', label: 'Resumo Conceitual', desc: 'Síntese direta e estruturada por tópicos', to: '/resumos-juridicos?metodo=conceitos', icon: NotebookPen, colorClass: 'text-emerald-400', prefetch: 'resumosJuridicos' },
   { id: 'resumos-cornell', label: 'Método Cornell', desc: 'Tópicos, palavras-chave e resumo final', to: '/resumos-juridicos?metodo=cornell', icon: FileText, colorClass: 'text-amber-400', prefetch: 'resumosJuridicos' },
   { id: 'resumos-feynman', label: 'Método Feynman', desc: 'Explicação simples como para um leigo', to: '/resumos-juridicos?metodo=feynman', icon: GraduationCap, colorClass: 'text-sky-400', prefetch: 'resumosJuridicos' },
   { id: 'mapas-mentais', label: 'Mapas Mentais', desc: 'Esquemas visuais para revisão rápida', to: '/mapas-mentais', icon: Brain, colorClass: 'text-violet-400' },
 ];
 
-type SheetAreaKey = 'praticar' | 'audioaulas' | 'resumos';
+type SheetAreaKey = 'aulas' | 'praticar' | 'resumos';
 
 interface SheetNavItem {
   id: string;
@@ -83,6 +68,7 @@ interface SheetNavItem {
   icon: typeof Target;
   colorClass: string;
   prefetch?: PrefetchKey;
+  badge?: string;
 }
 
 interface BottomNavAreaSheetProps {
@@ -106,82 +92,114 @@ function BottomNavAreaSheet({
   onClose,
   onSelect,
 }: BottomNavAreaSheetProps) {
-  if (!open) return null;
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <>
-      <div
-        onClick={onClose}
-        className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-[2px]"
-      />
-      <div className="fixed bottom-0 left-0 right-0 z-[80] h-[80dvh] max-h-[80dvh] flex flex-col bg-[#141417] border-t border-white/10 rounded-t-3xl pb-[calc(1.25rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] shadow-2xl md:max-w-lg md:mx-auto md:bottom-6 md:rounded-3xl md:border">
-        <div className="flex items-center justify-center pt-3 pb-1 shrink-0">
-          <div className="w-10 h-1 rounded-full bg-white/15" />
-        </div>
-
-        <div className="flex items-center justify-between px-5 pb-4 pt-1 shrink-0 border-b border-white/[0.06]">
-          <div>
-            <h3 className="font-display text-lg font-semibold text-white tracking-tight">{title}</h3>
-            <p className="font-body text-xs text-white/50 mt-0.5">{subtitle}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              haptic.light();
-              onClose();
-            }}
-            aria-label={`Fechar ${title}`}
-            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/80 cursor-pointer"
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            key={`${area}-backdrop`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-[2px]"
+          />
+          <motion.div
+            key={`${area}-sheet`}
+            initial={prefersReducedMotion ? { opacity: 0 } : { y: '100%' }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { y: '100%' }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.1 }
+                : { type: 'spring', stiffness: 380, damping: 34, mass: 0.85 }
+            }
+            className="fixed bottom-0 left-0 right-0 z-[80] h-[80dvh] max-h-[80dvh] flex flex-col bg-[#141417] border-t border-white/10 rounded-t-3xl pb-[calc(1.25rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] shadow-2xl md:max-w-lg md:mx-auto md:bottom-6 md:rounded-3xl md:border transform-gpu"
           >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-          {/* Lista de opções */}
-          <div>
-            <p className="px-1 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
-              Todas as opções
-            </p>
-            <div className="space-y-2.5">
-              {items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onPointerEnter={() => {
-                      if (item.prefetch) prefetchRoute(item.prefetch);
-                    }}
-                    onTouchStart={() => {
-                      if (item.prefetch) prefetchRoute(item.prefetch);
-                    }}
-                    onClick={() => onSelect(area, item)}
-                    className="w-full min-h-[72px] flex items-center gap-4 px-4 py-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 active:scale-[0.99] transition-all text-left cursor-pointer"
-                  >
-                    <Icon className={`w-6 h-6 ${item.colorClass} shrink-0`} strokeWidth={1.9} />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-body text-[15px] font-semibold text-white leading-tight">
-                        {item.label}
-                      </p>
-                      <p className="font-body text-[13px] text-white/55 line-clamp-1 mt-1">
-                        {item.desc}
-                      </p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
-                  </button>
-                );
-              })}
+            <div className="flex items-center justify-center pt-3 pb-1 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-white/15" />
             </div>
-          </div>
 
-          {/* Dica contextual para completar o painel */}
-          <div className="rounded-2xl bg-white/[0.02] border border-white/[0.06] px-4 py-3.5">
-            <p className="font-body text-xs text-white/50 leading-relaxed">{tip}</p>
-          </div>
-        </div>
-      </div>
-    </>
+            <div className="flex items-center justify-between px-5 pb-4 pt-1 shrink-0 border-b border-white/[0.06]">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-white tracking-tight">{title}</h3>
+                <p className="font-body text-xs text-white/50 mt-0.5">{subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.light();
+                  onClose();
+                }}
+                aria-label={`Fechar ${title}`}
+                className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/80 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+              {/* Lista de opções */}
+              <div>
+                <p className="px-1 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  Todas as opções
+                </p>
+                <div className="space-y-2.5">
+                  {items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onPointerEnter={() => {
+                          if (item.prefetch) prefetchRoute(item.prefetch);
+                        }}
+                        onTouchStart={() => {
+                          if (item.prefetch) prefetchRoute(item.prefetch);
+                        }}
+                        onClick={() => onSelect(area, item)}
+                        className="w-full min-h-[72px] flex items-center gap-4 px-4 py-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 active:scale-[0.99] transition-all text-left cursor-pointer"
+                      >
+                        <Icon className={`w-6 h-6 ${item.colorClass} shrink-0`} strokeWidth={1.9} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-body text-[15px] font-semibold text-white leading-tight truncate">
+                              {item.label}
+                            </p>
+                            {item.badge && (
+                              <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-body text-[13px] text-white/55 line-clamp-1 mt-1">
+                            {item.desc}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Seção Sobre */}
+              <div>
+                <p className="px-1 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  Sobre
+                </p>
+                <div className="rounded-2xl bg-white/[0.02] border border-white/[0.06] px-4 py-3.5">
+                  <p className="font-body text-xs text-white/55 leading-relaxed">{tip}</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -190,8 +208,8 @@ const BottomNav = () => {
   const location = useLocation();
   const path = location.pathname;
 
+  const [aulasOpen, setAulasOpen] = useState(false);
   const [praticarOpen, setPraticarOpen] = useState(false);
-  const [audioaulasOpen, setAudioaulasOpen] = useState(false);
   const [resumosOpen, setResumosOpen] = useState(false);
   const [sideMenuOpen, setSideMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -238,8 +256,8 @@ const BottomNav = () => {
     setExternalMenuOpen(false);
     setSideMenuOpen(false);
     setExplicitHidden(false);
+    setAulasOpen(false);
     setPraticarOpen(false);
-    setAudioaulasOpen(false);
     setResumosOpen(false);
   }, [path]);
 
@@ -278,27 +296,31 @@ const BottomNav = () => {
     path.startsWith('/lei-seca') ||
     path.startsWith('/licoes');
 
-  const isAudioaulasActive =
-    audioaulasOpen ||
-    path.startsWith('/audioaulas') ||
-    path.startsWith('/pilulas');
+  const isFerramentasActive =
+    !aulasOpen &&
+    !praticarOpen &&
+    !resumosOpen &&
+    path.startsWith('/ferramentas');
 
   const isResumosActive =
     resumosOpen ||
     path.startsWith('/resumos-juridicos') ||
     path.startsWith('/mapas-mentais');
-  const isAulasActive = !praticarOpen && !audioaulasOpen && !resumosOpen && path.startsWith('/aulas');
+  const isAulasActive =
+    aulasOpen ||
+    path.startsWith('/aulas') ||
+    path.startsWith('/videoaulas');
   const isInicioActive =
     path === '/' &&
     !praticarOpen &&
-    !audioaulasOpen &&
     !resumosOpen &&
-    !isAulasActive;
+    !aulasOpen &&
+    !isFerramentasActive;
 
-  const navigateFromSheet = (area: SheetAreaKey, item: SheetNavItem) => {
+  const navigateFromSheet = (_area: SheetAreaKey, item: SheetNavItem) => {
     haptic.selection();
+    setAulasOpen(false);
     setPraticarOpen(false);
-    setAudioaulasOpen(false);
     setResumosOpen(false);
     startTransition(() => navigate(item.to));
   };
@@ -312,8 +334,8 @@ const BottomNav = () => {
       active: isInicioActive,
       onClick: () => {
         haptic.selection();
+        setAulasOpen(false);
         setPraticarOpen(false);
-        setAudioaulasOpen(false);
         setResumosOpen(false);
         if (path !== '/') startTransition(() => navigate('/'));
       },
@@ -328,9 +350,8 @@ const BottomNav = () => {
       onClick: () => {
         haptic.selection();
         setPraticarOpen(false);
-        setAudioaulasOpen(false);
         setResumosOpen(false);
-        startTransition(() => navigate('/aulas'));
+        setAulasOpen((prev) => !prev);
       },
     },
     {
@@ -341,22 +362,24 @@ const BottomNav = () => {
       active: isPraticarActive,
       onClick: () => {
         haptic.selection();
-        setAudioaulasOpen(false);
+        setAulasOpen(false);
         setResumosOpen(false);
         setPraticarOpen((prev) => !prev);
       },
     },
     {
-      id: 'audioaulas',
-      label: 'Em Áudio',
-      ariaLabel: 'Em Áudio',
-      icon: Headphones,
-      active: isAudioaulasActive,
+      id: 'ferramentas',
+      label: 'Ferramentas',
+      ariaLabel: 'Ferramentas',
+      icon: Gavel,
+      active: isFerramentasActive,
+      prefetch: 'ferramentas' as PrefetchKey,
       onClick: () => {
         haptic.selection();
+        setAulasOpen(false);
         setPraticarOpen(false);
         setResumosOpen(false);
-        setAudioaulasOpen((prev) => !prev);
+        startTransition(() => navigate('/ferramentas'));
       },
     },
     {
@@ -367,8 +390,8 @@ const BottomNav = () => {
       active: isResumosActive,
       onClick: () => {
         haptic.selection();
+        setAulasOpen(false);
         setPraticarOpen(false);
-        setAudioaulasOpen(false);
         setResumosOpen((prev) => !prev);
       },
     },
@@ -427,24 +450,24 @@ const BottomNav = () => {
       </nav>
 
       <BottomNavAreaSheet
-        open={praticarOpen}
-        area="praticar"
-        title="Praticar"
-        subtitle="Escolha como treinar agora"
-        tip="Dica: alterne entre Questões e Flashcards para fixar os artigos mais cobrados em prova."
-        items={PRATICAR_ITENS}
-        onClose={() => setPraticarOpen(false)}
+        open={aulasOpen}
+        area="aulas"
+        title="Aulas"
+        subtitle="Escolha como estudar agora"
+        tip="As Aulas Interativas combinam explicação passo a passo e fixação prática; as Videoaulas oferecem aulas completas por disciplina."
+        items={AULAS_ITENS}
+        onClose={() => setAulasOpen(false)}
         onSelect={navigateFromSheet}
       />
 
       <BottomNavAreaSheet
-        open={audioaulasOpen}
-        area="audioaulas"
-        title="Em Áudio"
-        subtitle="Estude ouvindo em qualquer lugar"
-        tip="Dica: use Pílulas para revisões rápidas de 3 minutos ou Audioaulas para ouvir a matéria completa."
-        items={AUDIOAULAS_ITENS}
-        onClose={() => setAudioaulasOpen(false)}
+        open={praticarOpen}
+        area="praticar"
+        title="Praticar"
+        subtitle="Escolha como treinar agora"
+        tip="Reúne Questões comentadas, Flashcards de memorização espaçada, Simulados completos e Lições artigo por artigo."
+        items={PRATICAR_ITENS}
+        onClose={() => setPraticarOpen(false)}
         onSelect={navigateFromSheet}
       />
 
@@ -453,7 +476,7 @@ const BottomNav = () => {
         area="resumos"
         title="Resumos"
         subtitle="Revise com sínteses e esquemas visuais"
-        tip="Dica: combine os Resumos com Mapas Mentais antes de resolver simulados."
+        tip="Inclui Resumos Conceituais, Método Cornell, Método Feynman e Mapas Mentais para revisão rápida antes das provas."
         items={RESUMOS_ITENS}
         onClose={() => setResumosOpen(false)}
         onSelect={navigateFromSheet}

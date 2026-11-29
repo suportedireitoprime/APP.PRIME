@@ -28,7 +28,8 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 290px' }}
     >
       <HomeSectionHeader
-        title="ANIMAÇÕES JURÍDICAS"
+        title="CASOS JURÍDICOS"
+        subtitle="Casos em animação"
         actionLabel="Ver todas"
         onAction={() => {
           haptic.selection();

@@ -1,6 +1,6 @@
 import { memo, useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Newspaper, Wrench, Radar, FileText, Globe, ChevronRight, type LucideIcon } from 'lucide-react';
+import { Newspaper, Gavel, Radar, FileText, Globe, ChevronRight, type LucideIcon } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import CarouselDots from './CarouselDots';
 import HomeSectionHeader from '../sections/HomeSectionHeader';
@@ -53,7 +53,7 @@ const ITEMS: EmAltaFeatureItem[] = [
     label: 'Ferramentas',
     sublabel: 'Utilitários',
     route: '/ferramentas',
-    icon: Wrench,
+    icon: Gavel,
   },
 ];
 
