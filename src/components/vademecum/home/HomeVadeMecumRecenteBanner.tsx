@@ -101,10 +101,7 @@ const HomeVadeMecumRecenteBanner = ({ onOpenLei }: HomeVadeMecumRecenteBannerPro
       : ultimaLei.descricao || 'Consulte os artigos e jurisprudência'
     : 'Consulte a CF/88, Códigos, Estatutos e Súmulas';
 
-  const themeColor = useMemo(() => {
-    if (!ultimaLei) return '#059669';
-    return getLeiColor(ultimaLei.leiId, ultimaLei.tipo);
-  }, [ultimaLei]);
+  const themeColor = useMemo(() => getLeiColor('cf88', 'constituicao'), []);
 
   return (
     <motion.button

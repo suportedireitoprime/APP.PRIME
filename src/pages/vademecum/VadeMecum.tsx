@@ -8,7 +8,6 @@ import { pushRecente } from '@/lib/leisRecentes';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { VadeMecumDesktopView } from '@/components/vademecum/desktop/VadeMecumDesktopView';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import type { QuickActionType } from '@/components/vademecum/sheets/VadeMecumQuickActionSheet';
 import type { SheetType } from '@/components/vademecum/navigation/VadeMecumCategoriesSheet';
 
@@ -110,9 +109,6 @@ const VadeMecum = () => {
 
   return (
     <div className={`theme-vademecum min-h-dvh bg-[#0D0D0D] pb-[calc(2rem+var(--sai-bottom))] relative overflow-x-hidden ${activeTab !== 'emalta' && activeTab !== 'favoritos' ? 'pt-8' : ''}`}>
-      <div className="fixed inset-0 z-0">
-        <ShapeGrid />
-      </div>
       <div className="relative z-10">
         {renderContent()}
         {buscaOpen && (

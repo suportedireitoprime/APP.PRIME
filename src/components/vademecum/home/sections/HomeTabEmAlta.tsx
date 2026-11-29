@@ -42,13 +42,13 @@ const HomeTabEmAlta = ({ onOpenCategory, onSelectRadar, onOpenLei, onOpenJurispr
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Botão da Última Lei Acessada (Continuar Leitura) */}
+      {/* 1. CARROSSEL DE LEIS EM ALTA */}
+      <HomeEmAltaCarousel onOpenLei={onOpenLei} />
+
+      {/* Botão da Última Lei Acessada (Continuar Leitura) abaixo do carrossel */}
       <div className="pt-1">
         <HomeVadeMecumRecenteBanner onOpenLei={onOpenLei} />
       </div>
-
-      {/* 1. CARROSSEL DE LEIS EM ALTA */}
-      <HomeEmAltaCarousel onOpenLei={onOpenLei} />
 
       {/* 2. LEGISLAÇÃO BRASILEIRA — ÁREAS DO DIREITO (COM ABAS) */}
       <section className="space-y-3 px-1 pt-2">

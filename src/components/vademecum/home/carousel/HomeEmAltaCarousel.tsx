@@ -285,9 +285,6 @@ const HomeEmAltaCarousel = ({ onSelectItem, onOpenLei }: HomeEmAltaCarouselProps
             <span className="w-1 h-4 rounded-full bg-emerald-500 shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
             <span className="truncate">LEIS EM ALTA</span>
           </h3>
-          <p className="font-sans text-white/50 text-[11.5px] sm:text-[12px] leading-snug ml-3 truncate mt-0.5">
-            As leis e normas mais acessadas no momento
-          </p>
         </div>
         <button
           onClick={() => {
@@ -384,7 +381,7 @@ const HomeEmAltaCarousel = ({ onSelectItem, onOpenLei }: HomeEmAltaCarouselProps
                 
                 <div className="flex justify-between items-end mt-auto">
                   <div className="flex flex-col">
-                    <span className="font-title text-white text-[24px] sm:text-[26px] font-bold tracking-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] leading-none">
+                    <span className="font-display text-white text-[22px] sm:text-[24px] font-bold uppercase tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] leading-none">
                       {item.id === 'ei' ? 'IDOSO' : item.sigla}
                     </span>
                     <span className="font-body text-white/85 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] mt-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
