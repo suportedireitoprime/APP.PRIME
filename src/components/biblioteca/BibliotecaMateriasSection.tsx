@@ -95,6 +95,7 @@ export const BibliotecaMateriasSection: React.FC<BibliotecaMateriasSectionProps>
         <HomeSectionHeader
           title="MATÉRIAS DE DIREITO"
           subtitle={activeMateria.subtitulo}
+          accent="purple"
         />
         <span className="text-xs text-zinc-500 font-mono shrink-0 pt-1">
           {livrosFiltrados.length} {livrosFiltrados.length === 1 ? 'obra' : 'obras'}

@@ -97,7 +97,7 @@ export const BibliotecaAudiobooksView: React.FC = memo(() => {
               <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-rose-300">
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-purple-300">
                       Audiobook
                     </span>
                     <span className="text-[10px] font-mono text-zinc-500 inline-flex items-center gap-1">

@@ -121,8 +121,8 @@ export const BibliotecaAcervosSection: React.FC<BibliotecaAcervosSectionProps> =
       <section className="space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <HomeSectionHeader
-            title="RECOMENDAÇÕES DE AUDIOBOOKS"
-            subtitle="Ouça obras jurídicas essenciais em áudio"
+            title="AUDIOBOOKS"
+            accent="purple"
             actionLabel={`Ver todos (${totalAudiobooks})`}
             onAction={() => {
               haptic.selection();
@@ -241,7 +241,7 @@ export const BibliotecaAcervosSection: React.FC<BibliotecaAcervosSectionProps> =
       <section className="space-y-3.5">
         <HomeSectionHeader
           title="EXPLORAR ACERVOS"
-          subtitle="Acesse as coleções jurídicas por área ou tema"
+          accent="purple"
         />
 
         <div className="space-y-2.5 md:space-y-3">
@@ -256,7 +256,7 @@ export const BibliotecaAcervosSection: React.FC<BibliotecaAcervosSectionProps> =
               className="group relative flex flex-col justify-between min-h-[118px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 transition-all duration-200 active:scale-[0.98] text-left cursor-pointer touch-manipulation"
             >
               <div className="flex items-start justify-between w-full">
-                <BookOpen className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-rose-400 shrink-0" strokeWidth={1.9} />
+                <BookOpen className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-purple-400 shrink-0" strokeWidth={1.9} />
                 <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
               </div>
               <div className="pt-3">
@@ -278,7 +278,7 @@ export const BibliotecaAcervosSection: React.FC<BibliotecaAcervosSectionProps> =
               className="group relative flex flex-col justify-between min-h-[118px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 transition-all duration-200 active:scale-[0.98] text-left cursor-pointer touch-manipulation"
             >
               <div className="flex items-start justify-between w-full">
-                <Scale className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-rose-400 shrink-0" strokeWidth={1.9} />
+                <Scale className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-purple-400 shrink-0" strokeWidth={1.9} />
                 <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
               </div>
               <div className="pt-3">
@@ -307,7 +307,7 @@ export const BibliotecaAcervosSection: React.FC<BibliotecaAcervosSectionProps> =
                   className="group flex items-center justify-between gap-2 min-h-[68px] sm:min-h-[72px] px-3.5 sm:px-4 py-3 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 transition-all duration-200 active:scale-[0.98] text-left cursor-pointer touch-manipulation"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CardIcon className="w-5 h-5 text-rose-400 shrink-0" strokeWidth={1.9} />
+                    <CardIcon className="w-5 h-5 text-purple-400 shrink-0" strokeWidth={1.9} />
                     <span className="text-[13px] sm:text-sm font-bold text-foreground truncate">
                       {card.label}
                     </span>

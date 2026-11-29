@@ -8,6 +8,7 @@ interface HomeSectionHeaderProps {
   actionLabel?: string;
   onAction?: () => void;
   className?: string;
+  accent?: 'default' | 'purple';
 }
 
 /**
@@ -19,12 +20,21 @@ const HomeSectionHeader = ({
   actionLabel,
   onAction,
   className = 'px-1',
+  accent = 'default',
 }: HomeSectionHeaderProps) => {
+  const isPurple = accent === 'purple';
+
   return (
     <div className={`relative z-10 flex items-center justify-between gap-3 ${className}`}>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-white text-[14.5px] sm:text-[15.5px] font-bold flex items-center gap-2 uppercase tracking-[0.05em]">
-          <span className="w-1 h-4 rounded-full bg-primary shrink-0 shadow-[0_0_8px_hsl(var(--primary)/0.7)]" />
+          <span
+            className={
+              isPurple
+                ? 'w-1 h-4 rounded-full bg-purple-500 shrink-0 shadow-[0_0_8px_rgba(168,85,247,0.7)]'
+                : 'w-1 h-4 rounded-full bg-primary shrink-0 shadow-[0_0_8px_hsl(var(--primary)/0.7)]'
+            }
+          />
           <span className="truncate">{title}</span>
         </h3>
         {subtitle && (
@@ -41,10 +51,20 @@ const HomeSectionHeader = ({
             haptic.selection();
             onAction();
           }}
-          className="group shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 hover:bg-red-500/25 active:scale-95 border border-red-500/30 text-[11.5px] sm:text-[12px] font-semibold text-red-200 hover:text-white transition-colors shadow-sm cursor-pointer"
+          className={
+            isPurple
+              ? 'group shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 active:scale-95 border border-purple-500/30 text-[11.5px] sm:text-[12px] font-semibold text-purple-200 hover:text-white transition-colors shadow-sm cursor-pointer'
+              : 'group shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 hover:bg-red-500/25 active:scale-95 border border-red-500/30 text-[11.5px] sm:text-[12px] font-semibold text-red-200 hover:text-white transition-colors shadow-sm cursor-pointer'
+          }
         >
           <span>{actionLabel}</span>
-          <ChevronRight className="w-3.5 h-3.5 text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight
+            className={
+              isPurple
+                ? 'w-3.5 h-3.5 text-purple-300 group-hover:text-white group-hover:translate-x-0.5 transition-transform'
+                : 'w-3.5 h-3.5 text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-transform'
+            }
+          />
         </button>
       )}
     </div>

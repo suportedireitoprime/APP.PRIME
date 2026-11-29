@@ -1,8 +1,7 @@
 import { memo, useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Newspaper, BookOpen, Wrench, Bird, ChevronRight, type LucideIcon } from 'lucide-react';
+import { Newspaper, Wrench, Radar, FileText, Globe, ChevronRight, type LucideIcon } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
-import { useTotalLivrosCount } from '@/hooks/useTotalLivrosCount';
 import CarouselDots from './CarouselDots';
 import HomeSectionHeader from '../sections/HomeSectionHeader';
 
@@ -26,11 +25,28 @@ const ITEMS: EmAltaFeatureItem[] = [
     icon: Newspaper,
   },
   {
-    id: 'biblioteca',
-    label: 'Biblioteca',
-    sublabel: 'Obras',
-    route: '/bibliotecas',
-    icon: BookOpen,
+    id: 'boletins',
+    label: 'Boletins',
+    sublabel: 'Resumo',
+    sublabelHighlight: 'diário',
+    route: '/boletins',
+    icon: FileText,
+  },
+  {
+    id: 'radar-de-leis',
+    label: 'Radar de Leis',
+    sublabel: 'Monitor',
+    sublabelHighlight: 'legislativo',
+    route: '/radares',
+    icon: Radar,
+  },
+  {
+    id: 'noticias',
+    label: 'Notícias',
+    sublabel: 'Últimas',
+    sublabelHighlight: 'jurídicas',
+    route: '/noticias',
+    icon: Globe,
   },
   {
     id: 'ferramentas',
@@ -39,18 +55,10 @@ const ITEMS: EmAltaFeatureItem[] = [
     route: '/ferramentas',
     icon: Wrench,
   },
-  {
-    id: 'horus',
-    label: 'Hórus',
-    sublabel: 'Assistente IA',
-    route: '/assistente-horus',
-    icon: Bird,
-  },
 ];
 
 const HomeEmAltaCardsCarousel = () => {
   const navigate = useNavigate();
-  const { data: totalLivros = 2000 } = useTotalLivrosCount();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const initialIndex = ITEMS.length * 2;
   const [activeIndex, setActiveIndex] = useState(initialIndex);
@@ -63,19 +71,10 @@ const HomeEmAltaCardsCarousel = () => {
   const childMidpointsRef = useRef<number[]>([]);
 
   // Duplica 5x para rolagem infinita suave para ambos os lados
-  const loopedItems = useMemo(() => {
-    const resolved = ITEMS.map((item) =>
-      item.id === 'biblioteca'
-        ? {
-            ...item,
-            sublabel: 'Mais de',
-            sublabelHighlight: totalLivros.toLocaleString('pt-BR'),
-            sublabelSuffix: 'livros',
-          }
-        : item,
-    );
-    return [...resolved, ...resolved, ...resolved, ...resolved, ...resolved];
-  }, [totalLivros]);
+  const loopedItems = useMemo(
+    () => [...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS],
+    [],
+  );
 
   const scrollToIndex = useCallback((idx: number, behavior: ScrollBehavior = 'smooth') => {
     const el = scrollerRef.current;
@@ -217,7 +216,7 @@ const HomeEmAltaCardsCarousel = () => {
   return (
     <section className="flex flex-col gap-2.5">
       <HomeSectionHeader
-        title="EM ALTA"
+        title="INFORMATIVO"
       />
 
       {/* Carrossel Infinito com Zoom no Card Central (otimizado para 120fps) */}

@@ -132,7 +132,7 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
         onModeChange={setActiveMode}
       />
 
-      <main className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-[calc(7.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] space-y-8 sm:space-y-10">
+      <main className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-[calc(7.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] space-y-8 sm:space-y-10">
         {activeMode === 'audiobooks' ? (
           <BibliotecaAudiobooksView />
         ) : (
