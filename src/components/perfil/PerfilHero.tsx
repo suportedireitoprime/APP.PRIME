@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Pencil, Crown, CheckCircle2, Loader2, Mail, Chrome, Apple, Check, X } from 'lucide-react';
+import { User, Pencil, Crown, CheckCircle2, Loader2, Mail, Globe, Apple, Check, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,8 +9,8 @@ import { haptic } from '@/lib/nativeHaptics';
 
 type Provider = 'google' | 'apple' | 'email' | string;
 
-const providerLabel: Record<string, { name: string; Icon: typeof Chrome }> = {
-  google: { name: 'Conta Google', Icon: Chrome },
+const providerLabel: Record<string, { name: string; Icon: typeof Globe }> = {
+  google: { name: 'Conta Google', Icon: Globe },
   apple: { name: 'Conta Apple', Icon: Apple },
   email: { name: 'E-mail e senha', Icon: Mail },
 };
