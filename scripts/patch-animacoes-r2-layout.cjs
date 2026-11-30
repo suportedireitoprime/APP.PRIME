@@ -19,13 +19,25 @@ const s3 = new S3Client({
 
 const OVERRIDE_STYLE = `<style id="app-prime-override">
   :root {
-    --bg: #09090b;
-    --panel: #111114;
-    --ink: #fafafa;
-    --ink2: #a1a1aa;
-    --line: rgba(255, 255, 255, 0.1);
-    --chip: #18181b;
-    --shadow: none;
+    --bg: #09090b !important;
+    --panel: #141416 !important;
+    --ink: #fafafa !important;
+    --ink2: #a1a1aa !important;
+    --line: rgba(255, 255, 255, 0.1) !important;
+    --chip: #18181b !important;
+    --navy: #27272a !important;
+    --shadow: none !important;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b !important;
+      --panel: #141416 !important;
+      --ink: #fafafa !important;
+      --ink2: #a1a1aa !important;
+      --line: rgba(255, 255, 255, 0.1) !important;
+      --chip: #18181b !important;
+      --navy: #27272a !important;
+    }
   }
   html, body {
     margin: 0 !important;
@@ -38,51 +50,59 @@ const OVERRIDE_STYLE = `<style id="app-prime-override">
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
+    padding: 0 0 8px 0 !important;
+    gap: 8px !important;
+    background: #09090b !important;
   }
-  .stagebox {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    aspect-ratio: 9 / 16 !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
+  .dochead,
+  .ptime,
+  #chaps,
+  .chaps,
+  .note,
   .caption,
   #caption,
   .caption .who,
   #capwho {
     display: none !important;
   }
+  .stagebox {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 5 / 7 !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: #141416 !important;
+    box-shadow: none !important;
+  }
   .controls {
-    border-radius: 0 !important;
-    border: 0 !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    background: #09090b !important;
-    padding: 10px 12px 12px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: #141416 !important;
+    padding: 10px 12px !important;
     gap: 8px !important;
     box-shadow: none !important;
   }
-  .ptime,
-  #chaps,
-  .chaps,
-  .note {
-    display: none !important;
+  .controls button:not(.primary):not([data-primary="1"]) {
+    background: #18181b !important;
+    color: #fafafa !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  .progress, .bar, .track {
+    background: #27272a !important;
   }
   /* Compatibilidade com template alternativo (q58) */
   #wrap {
-    min-height: 100dvh !important;
     background: #09090b !important;
   }
   #stageBox {
     padding: 0 !important;
+    background: #141416 !important;
   }
   #stage {
-    border-radius: 0 !important;
+    border-radius: 14px !important;
     box-shadow: none !important;
   }
   :fullscreen .stagebox,
@@ -136,7 +156,7 @@ async function patchOne(item, idx, total) {
     html = `${html}\n${RESIZE_SCRIPT}`;
   }
 
-  const key = `animacoes/${item.slug}/index.html`;
+  const key = item.htmlR2Url.replace('https://pub-571d075cadcb4d2196a6545456271ce4.r2.dev/', '');
   await s3.send(
     new PutObjectCommand({
       Bucket: R2_CONFIG.bucket,

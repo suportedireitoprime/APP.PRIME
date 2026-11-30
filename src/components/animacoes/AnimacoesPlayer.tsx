@@ -69,7 +69,7 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (e.data && e.data.type === 'animacao-resize' && typeof e.data.height === 'number') {
-        setIframeHeight(Math.max(580, Math.ceil(e.data.height)));
+        setIframeHeight(Math.max(420, Math.ceil(e.data.height)));
       }
     };
     window.addEventListener('message', onMsg);
@@ -110,19 +110,21 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
       {/* Coluna do Player */}
       <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center w-full space-y-3">
-        <div className="relative w-full max-w-[560px] mx-auto overflow-hidden bg-[#0b1220] sm:rounded-2xl sm:border sm:border-zinc-800">
+        <div className="relative w-full max-w-[560px] mx-auto overflow-hidden bg-[#09090B] sm:rounded-2xl sm:border sm:border-white/10">
           {ativa.htmlR2Url ? (
             <iframe
               key={ativa.slug}
-              src={`${ativa.htmlR2Url}?v=6`}
+              src={`${ativa.htmlR2Url}?v=7`}
               title={formatAnimacaoTitulo(ativa.tituloHtml || ativa.titulo)}
               allow="autoplay; fullscreen"
               scrolling="no"
               style={iframeHeight ? { height: `${iframeHeight}px` } : undefined}
-              className="w-full h-[calc(100vw*1.92+175px)] min-h-[760px] sm:h-[980px] lg:h-[1040px] border-0 block overflow-hidden bg-[#0b1220]"
+              className={`w-full border-0 block overflow-hidden bg-[#09090B] ${
+                iframeHeight ? '' : 'h-[620px] sm:h-[820px] min-h-[520px]'
+              }`}
             />
           ) : (
-            <div className="w-full h-[580px] flex items-center justify-center text-xs text-zinc-400">
+            <div className="w-full h-[520px] flex items-center justify-center text-xs text-zinc-400">
               Carregando animação...
             </div>
           )}
@@ -130,7 +132,7 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
 
         {/* Barra de Avaliação (1-5), Favoritar e Compartilhar */}
         <div className="w-full max-w-[560px] mx-auto px-3 sm:px-0">
-          <div className="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-3.5 sm:p-4 space-y-3">
+          <div className="rounded-2xl bg-[#141416] border border-white/10 p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
                 <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400 block">
@@ -208,7 +210,7 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
                 resetGlobalScroll();
                 navigate(`/animacoes/${proximaDaArea.slug}`);
               }}
-              className="mt-3 w-full flex items-center gap-3 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 hover:border-zinc-700 text-left transition-colors group"
+              className="mt-3 w-full flex items-center gap-3 p-3 rounded-2xl bg-[#141416] hover:bg-[#1A1A1E] border border-white/10 hover:border-white/20 text-left transition-colors group"
             >
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -226,7 +228,7 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
 
       {/* Coluna de Comentários */}
       <div className="lg:col-span-6 xl:col-span-7 px-3 sm:px-0 space-y-4">
-        <div className="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-4">
+        <div className="rounded-2xl bg-[#141416] border border-white/10 p-4 space-y-4">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-sky-400" />
             <h2 className="text-sm font-bold text-white">
