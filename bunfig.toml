@@ -7,9 +7,18 @@ minimumReleaseAge = 86400
 minimumReleaseAgeExcludes = [
   "@capgo/capacitor-media-session",
   "@capgo/native-purchases",
+  "@remotion/motion-blur",
+  "@remotion/paths",
   "@remotion/player",
+  "@remotion/shapes",
   "@remotion/transitions",
+  "@supabase/auth-js",
+  "@supabase/functions-js",
+  "@supabase/postgrest-js",
+  "@supabase/realtime-js",
+  "@supabase/storage-js",
   "@supabase/supabase-js",
   "@tanstack/react-virtual",
+  "@tanstack/virtual-core",
   "remotion",
 ]
