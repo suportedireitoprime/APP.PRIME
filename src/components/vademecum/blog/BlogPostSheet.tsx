@@ -316,6 +316,9 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
     (async () => {
       const user = await getCurrentSessionUser();
       // view (best-effort, sem bloquear UI)
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("blog:post-seen", { detail: post.id }));
+      }
       supabase
         .from("blog_post_views")
         .insert({
@@ -450,31 +453,6 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                       }`}
                     >
                       <Bookmark className={`w-5 h-5 ${isSaved ? "fill-current" : ""}`} />
-                    </button>
-                    <button
-                      onClick={toggleLike}
-                      aria-label={liked ? "Descurtir" : "Curtir"}
-                      className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer active:scale-95 ${
-                        liked
-                          ? "bg-rose-500 border-rose-400 text-white"
-                          : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
-                      }`}
-                    >
-                      <Heart className={`w-5 h-5 ${liked ? "fill-current" : ""}`} />
-                    </button>
-                    <button
-                      onClick={() => setCommentsOpen(true)}
-                      aria-label="Comentários"
-                      className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition-all cursor-pointer active:scale-95"
-                    >
-                      <MessageCircle className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={() => setShareOpen(true)}
-                      aria-label="Compartilhar"
-                      className="w-11 h-11 flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/25 transition-all cursor-pointer active:scale-95"
-                    >
-                      <Share2 className="w-5 h-5" />
                     </button>
                   </div>
                 </header>

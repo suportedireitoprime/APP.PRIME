@@ -17,12 +17,12 @@ export function useBlogFavorites() {
     try {
       const user = await getCurrentSessionUser();
       if (!user) return;
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("blog_post_favoritos")
         .select("post_id")
         .eq("user_id", user.id);
       if (!error && Array.isArray(data)) {
-        const ids = data.map((r: { post_id: string }) => r.post_id);
+        const ids = data.map((r) => r.post_id);
         memoryFavs = ids;
         setFavoriteIds(ids);
       }
@@ -56,7 +56,7 @@ export function useBlogFavorites() {
 
     if (exists) {
       toast.success("Artigo removido dos salvos");
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("blog_post_favoritos")
         .delete()
         .eq("user_id", user.id)
@@ -67,7 +67,7 @@ export function useBlogFavorites() {
       }
     } else {
       toast.success("Artigo salvo na sua estante!");
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("blog_post_favoritos")
         .upsert({ user_id: user.id, post_id: postId }, { onConflict: "user_id,post_id" });
       if (error) {

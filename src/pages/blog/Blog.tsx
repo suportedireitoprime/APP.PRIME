@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
-import { Search, X, Clock, Star, Bookmark, BookOpen, Clapperboard } from "lucide-react";
+import { Search, X, Clock, Star, Bookmark, BookOpen, Clapperboard, CheckCircle2 } from "lucide-react";
 import type { BlogPost } from "@/data/blogPosts";
+import { supabase } from "@/integrations/supabase/client";
+import { getCurrentSessionUser } from "@/lib/authSessionCache";
 import BlogPostSheet from "@/components/vademecum/blog/BlogPostSheet";
 import { useBlogPostsCache } from "@/hooks/useBlogPostsCache";
 import { useBlogFavorites } from "@/hooks/useBlogFavorites";
@@ -44,6 +46,13 @@ const CATEGORIES: CategoryItem[] = [
     title: "Série Leis · Artigos com Animação Narrada.",
     subtitle: "Domine a estrutura das leis, processo legislativo e interpretação jurídica.",
     coverImg: blogRomaCover,
+  },
+  {
+    id: "pendentes",
+    label: "Pendentes",
+    title: "Artigos pendentes.",
+    subtitle: "Artigos com animação narrada que você ainda não visualizou.",
+    coverImg: emAltaImg,
   },
   {
     id: "em-alta",
@@ -133,6 +142,36 @@ const Blog = () => {
   const [gateOpen, setGateOpen] = useState(false);
   const { favoriteIds, toggleFavorite: handleToggleFavorite } = useBlogFavorites();
   const [recentIds, setRecentIds] = useState<string[]>(() => readRecentsFromStorage());
+  const [seenIds, setSeenIds] = useState<string[]>(() => readRecentsFromStorage());
+
+  // Sincroniza artigos vistos do usuário no Supabase (blog_post_views) + evento em tempo real
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const user = await getCurrentSessionUser();
+        if (!user || !active) return;
+        const { data } = await supabase
+          .from("blog_post_views")
+          .select("post_id")
+          .eq("user_id", user.id)
+          .limit(300);
+        if (active && Array.isArray(data)) {
+          const remoteIds = data.map((r) => r.post_id).filter(Boolean);
+          setSeenIds((prev) => Array.from(new Set([...prev, ...remoteIds])));
+        }
+      } catch {}
+    })();
+    const onSeen = (ev: Event) => {
+      const id = (ev as CustomEvent<string>).detail;
+      if (id) setSeenIds((prev) => (prev.includes(id) ? prev : [id, ...prev]));
+    };
+    window.addEventListener("blog:post-seen", onSeen);
+    return () => {
+      active = false;
+      window.removeEventListener("blog:post-seen", onSeen);
+    };
+  }, []);
 
   const { canUse, register, used, config } = useFeatureLimit("blog_read");
   const { posts: allPosts } = useBlogPostsCache();
@@ -183,6 +222,8 @@ const Blog = () => {
       if (trendingIds && trendingIds.length) {
         result = result.filter((p) => trendingIds.includes(p.id));
       }
+    } else if (activeCategory === "pendentes") {
+      result = result.filter((p) => !seenIds.includes(p.id));
     } else if (activeCategory === "constitucional") {
       result = result.filter((p) => p.tema === "Direito Constitucional");
     } else if (activeCategory === "processo-legislativo") {
@@ -214,7 +255,7 @@ const Blog = () => {
     }
 
     return result;
-  }, [allPosts, activeCategory, searchQuery, trendingIds, favoriteIds, recentIds]);
+  }, [allPosts, activeCategory, searchQuery, trendingIds, favoriteIds, recentIds, seenIds]);
 
   // SEO & título da aba
   useEffect(() => {
@@ -323,16 +364,20 @@ const Blog = () => {
           )}
         </div>
 
-        {/* Menu de Alternância (Pílulas Horizontais com Scroll Infinito até a Borda Direita) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          {CATEGORIES.map((cat) => {
-            const isActive = activeCategory === cat.id;
+        {/* Menu de Alternância: Todos | Pendentes | Favoritos */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+          {[
+            { id: "todos", label: "Todos" },
+            { id: "pendentes", label: "Pendentes" },
+            { id: "salvos", label: "Favoritos" },
+          ].map((tab) => {
+            const isActive = activeCategory === tab.id;
             return (
               <button
-                key={cat.id}
+                key={tab.id}
                 onClick={() => {
                   haptic.selection();
-                  setActiveCategory(cat.id);
+                  setActiveCategory(tab.id);
                 }}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer shrink-0 ${
                   isActive
@@ -340,12 +385,10 @@ const Blog = () => {
                     : "bg-[#141416] text-zinc-300 hover:text-white border border-white/10 hover:bg-[#1A1A1E]"
                 }`}
               >
-                {cat.label}
+                {tab.label}
               </button>
             );
           })}
-          {/* Espaçador final para scroll infinito sem cortar o último item */}
-          <div className="w-4 shrink-0" aria-hidden="true" />
         </div>
 
         {/* ── Cabeçalho da Seção: TÍTULO EM UMA LINHA GARANTIDA ── */}
@@ -383,6 +426,7 @@ const Blog = () => {
           ) : (
             filteredPosts.map((post, idx) => {
               const isSaved = favoriteIds.includes(post.id);
+              const isSeen = seenIds.includes(post.id);
               return (
                 <div
                   key={post.id}
@@ -463,6 +507,12 @@ const Blog = () => {
                     )}
 
                     <div className="flex items-center gap-2.5">
+                      {isSeen && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-400">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>Visto</span>
+                        </span>
+                      )}
                       <span className="flex items-center gap-1 text-zinc-400">
                         <Clock className="w-3.5 h-3.5 text-sky-400" />
                         <span>{post.tempo_leitura_min || 8} min</span>

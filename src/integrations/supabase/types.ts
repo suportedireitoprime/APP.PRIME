@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -10,7 +10,32 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -143,6 +168,102 @@ export type Database = {
           success?: boolean
           trigger_type?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      animacoes_avaliacoes: {
+        Row: {
+          animacao_slug: string
+          created_at: string
+          id: string
+          nota: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          animacao_slug: string
+          created_at?: string
+          id?: string
+          nota: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          animacao_slug?: string
+          created_at?: string
+          id?: string
+          nota?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      animacoes_comentarios: {
+        Row: {
+          animacao_slug: string
+          autor_nome: string
+          created_at: string
+          id: string
+          texto: string
+          user_id: string
+        }
+        Insert: {
+          animacao_slug: string
+          autor_nome: string
+          created_at?: string
+          id?: string
+          texto: string
+          user_id: string
+        }
+        Update: {
+          animacao_slug?: string
+          autor_nome?: string
+          created_at?: string
+          id?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      animacoes_favoritos: {
+        Row: {
+          animacao_slug: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          animacao_slug: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          animacao_slug?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      animacoes_visualizacoes: {
+        Row: {
+          animacao_slug: string
+          id: string
+          user_id: string
+          visto_em: string
+        }
+        Insert: {
+          animacao_slug: string
+          id?: string
+          user_id: string
+          visto_em?: string
+        }
+        Update: {
+          animacao_slug?: string
+          id?: string
+          user_id?: string
+          visto_em?: string
         }
         Relationships: []
       }
@@ -845,224 +966,6 @@ export type Database = {
         }
         Relationships: []
       }
-      apresentacao_comentarios: {
-        Row: {
-          apresentacao_id: string
-          created_at: string
-          id: string
-          texto: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          apresentacao_id: string
-          created_at?: string
-          id?: string
-          texto: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          apresentacao_id?: string
-          created_at?: string
-          id?: string
-          texto?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "apresentacao_comentarios_apresentacao_id_fkey"
-            columns: ["apresentacao_id"]
-            isOneToOne: false
-            referencedRelation: "apresentacoes_narradas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      apresentacao_favoritos: {
-        Row: {
-          apresentacao_id: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          apresentacao_id: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          apresentacao_id?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "apresentacao_favoritos_apresentacao_id_fkey"
-            columns: ["apresentacao_id"]
-            isOneToOne: false
-            referencedRelation: "apresentacoes_narradas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      apresentacao_likes: {
-        Row: {
-          apresentacao_id: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          apresentacao_id: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          apresentacao_id?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "apresentacao_likes_apresentacao_id_fkey"
-            columns: ["apresentacao_id"]
-            isOneToOne: false
-            referencedRelation: "apresentacoes_narradas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      apresentacao_slides: {
-        Row: {
-          apresentacao_id: string
-          audio_path: string | null
-          audio_url: string | null
-          created_at: string
-          duracao_segundos: number | null
-          erro: string | null
-          id: string
-          imagem_path: string | null
-          imagem_url: string | null
-          roteiro: string | null
-          slide_index: number
-          status: string
-          texto_extraido: string | null
-          updated_at: string
-        }
-        Insert: {
-          apresentacao_id: string
-          audio_path?: string | null
-          audio_url?: string | null
-          created_at?: string
-          duracao_segundos?: number | null
-          erro?: string | null
-          id?: string
-          imagem_path?: string | null
-          imagem_url?: string | null
-          roteiro?: string | null
-          slide_index: number
-          status?: string
-          texto_extraido?: string | null
-          updated_at?: string
-        }
-        Update: {
-          apresentacao_id?: string
-          audio_path?: string | null
-          audio_url?: string | null
-          created_at?: string
-          duracao_segundos?: number | null
-          erro?: string | null
-          id?: string
-          imagem_path?: string | null
-          imagem_url?: string | null
-          roteiro?: string | null
-          slide_index?: number
-          status?: string
-          texto_extraido?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "apresentacao_slides_apresentacao_id_fkey"
-            columns: ["apresentacao_id"]
-            isOneToOne: false
-            referencedRelation: "apresentacoes_narradas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      apresentacoes_narradas: {
-        Row: {
-          area: string | null
-          capa_url: string | null
-          created_at: string
-          created_by: string | null
-          descricao: string | null
-          id: string
-          livro_id: string
-          livro_tabela: string
-          origem: string
-          publicada: boolean
-          referencia_id: string | null
-          referencia_texto: string | null
-          status: string
-          subtema: string | null
-          tema: string | null
-          titulo: string
-          total_slides: number
-          updated_at: string
-          voz: string
-        }
-        Insert: {
-          area?: string | null
-          capa_url?: string | null
-          created_at?: string
-          created_by?: string | null
-          descricao?: string | null
-          id?: string
-          livro_id: string
-          livro_tabela: string
-          origem?: string
-          publicada?: boolean
-          referencia_id?: string | null
-          referencia_texto?: string | null
-          status?: string
-          subtema?: string | null
-          tema?: string | null
-          titulo: string
-          total_slides?: number
-          updated_at?: string
-          voz?: string
-        }
-        Update: {
-          area?: string | null
-          capa_url?: string | null
-          created_at?: string
-          created_by?: string | null
-          descricao?: string | null
-          id?: string
-          livro_id?: string
-          livro_tabela?: string
-          origem?: string
-          publicada?: boolean
-          referencia_id?: string | null
-          referencia_texto?: string | null
-          status?: string
-          subtema?: string | null
-          tema?: string | null
-          titulo?: string
-          total_slides?: number
-          updated_at?: string
-          voz?: string
-        }
-        Relationships: []
-      }
       article_time_reminders: {
         Row: {
           active: boolean
@@ -1314,6 +1217,7 @@ export type Database = {
       }
       artigos_visualizacoes: {
         Row: {
+          created_at: string | null
           id: string
           numero_artigo: string
           origem: string | null
@@ -1322,6 +1226,7 @@ export type Database = {
           visualizado_em: string
         }
         Insert: {
+          created_at?: string | null
           id?: string
           numero_artigo: string
           origem?: string | null
@@ -1330,6 +1235,7 @@ export type Database = {
           visualizado_em?: string
         }
         Update: {
+          created_at?: string | null
           id?: string
           numero_artigo?: string
           origem?: string | null
@@ -1526,6 +1432,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      aulas_trilhas_favoritos: {
+        Row: {
+          aula_id: string
+          created_at: string
+          disciplina_id: string
+          id: string
+          materia_id: string
+          user_id: string
+        }
+        Insert: {
+          aula_id: string
+          created_at?: string
+          disciplina_id: string
+          id?: string
+          materia_id: string
+          user_id: string
+        }
+        Update: {
+          aula_id?: string
+          created_at?: string
+          disciplina_id?: string
+          id?: string
+          materia_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      aulas_trilhas_progresso: {
+        Row: {
+          acertos_questoes: number
+          aula_id: string
+          aula_terminada: boolean
+          concluida_em: string | null
+          disciplina_id: string
+          etapa_atual: number
+          flashcards_revisados: boolean
+          id: string
+          materia_id: string
+          questoes_praticadas: boolean
+          tempo_estudo_segundos: number
+          total_etapas: number
+          total_questoes: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          acertos_questoes?: number
+          aula_id: string
+          aula_terminada?: boolean
+          concluida_em?: string | null
+          disciplina_id: string
+          etapa_atual?: number
+          flashcards_revisados?: boolean
+          id?: string
+          materia_id: string
+          questoes_praticadas?: boolean
+          tempo_estudo_segundos?: number
+          total_etapas?: number
+          total_questoes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          acertos_questoes?: number
+          aula_id?: string
+          aula_terminada?: boolean
+          concluida_em?: string | null
+          disciplina_id?: string
+          etapa_atual?: number
+          flashcards_revisados?: boolean
+          id?: string
+          materia_id?: string
+          questoes_praticadas?: boolean
+          tempo_estudo_segundos?: number
+          total_etapas?: number
+          total_questoes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       avisos: {
         Row: {
@@ -1727,6 +1714,7 @@ export type Database = {
           categoria: string | null
           created_at: string
           id: string
+          livro_id: string | null
           livro_key: string
           user_id: string
         }
@@ -1734,6 +1722,7 @@ export type Database = {
           categoria?: string | null
           created_at?: string
           id?: string
+          livro_id?: string | null
           livro_key: string
           user_id: string
         }
@@ -1741,6 +1730,7 @@ export type Database = {
           categoria?: string | null
           created_at?: string
           id?: string
+          livro_id?: string | null
           livro_key?: string
           user_id?: string
         }
@@ -2540,6 +2530,7 @@ export type Database = {
       }
       blog_edicao_posts: {
         Row: {
+          animacao_url: string | null
           audio_cost_credits: number | null
           audio_duration_seconds: number | null
           audio_generated_at: string | null
@@ -2552,6 +2543,7 @@ export type Database = {
           created_at: string
           data_publicacao: string
           headline_push: string | null
+          html_url: string | null
           id: string
           imagem_path: string | null
           imagem_thumb_url: string | null
@@ -2559,11 +2551,13 @@ export type Database = {
           publicado: boolean
           push_campaign_id: string | null
           resumo: string
+          slug: string | null
           tema_id: string | null
           tempo_leitura_min: number
           titulo: string
         }
         Insert: {
+          animacao_url?: string | null
           audio_cost_credits?: number | null
           audio_duration_seconds?: number | null
           audio_generated_at?: string | null
@@ -2576,6 +2570,7 @@ export type Database = {
           created_at?: string
           data_publicacao?: string
           headline_push?: string | null
+          html_url?: string | null
           id: string
           imagem_path?: string | null
           imagem_thumb_url?: string | null
@@ -2583,11 +2578,13 @@ export type Database = {
           publicado?: boolean
           push_campaign_id?: string | null
           resumo: string
+          slug?: string | null
           tema_id?: string | null
           tempo_leitura_min?: number
           titulo: string
         }
         Update: {
+          animacao_url?: string | null
           audio_cost_credits?: number | null
           audio_duration_seconds?: number | null
           audio_generated_at?: string | null
@@ -2600,6 +2597,7 @@ export type Database = {
           created_at?: string
           data_publicacao?: string
           headline_push?: string | null
+          html_url?: string | null
           id?: string
           imagem_path?: string | null
           imagem_thumb_url?: string | null
@@ -2607,6 +2605,7 @@ export type Database = {
           publicado?: boolean
           push_campaign_id?: string | null
           resumo?: string
+          slug?: string | null
           tema_id?: string | null
           tempo_leitura_min?: number
           titulo?: string
@@ -2689,6 +2688,27 @@ export type Database = {
         Update: {
           autor_nome?: string | null
           comentario?: string
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      blog_post_favoritos: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
           created_at?: string
           id?: string
           post_id?: string
@@ -2919,11 +2939,41 @@ export type Database = {
         }
         Relationships: []
       }
+      boletim_visualizacoes: {
+        Row: {
+          boletim_id: string
+          id: string
+          user_id: string
+          visto_em: string
+        }
+        Insert: {
+          boletim_id: string
+          id?: string
+          user_id: string
+          visto_em?: string
+        }
+        Update: {
+          boletim_id?: string
+          id?: string
+          user_id?: string
+          visto_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boletim_visualizacoes_boletim_id_fkey"
+            columns: ["boletim_id"]
+            isOneToOne: false
+            referencedRelation: "boletins_juridicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       boletins_juridicos: {
         Row: {
           audio_urls: string[] | null
           created_at: string
           data_ref: string
+          descricao: string | null
           duracao_s: number | null
           erro: string | null
           gerado_por: string | null
@@ -2937,6 +2987,7 @@ export type Database = {
           tipo: string
           titulo: string
           updated_at: string
+          video_id: string | null
           video_url: string | null
           youtube_url: string | null
           youtube_video_id: string | null
@@ -2945,6 +2996,7 @@ export type Database = {
           audio_urls?: string[] | null
           created_at?: string
           data_ref: string
+          descricao?: string | null
           duracao_s?: number | null
           erro?: string | null
           gerado_por?: string | null
@@ -2958,6 +3010,7 @@ export type Database = {
           tipo?: string
           titulo: string
           updated_at?: string
+          video_id?: string | null
           video_url?: string | null
           youtube_url?: string | null
           youtube_video_id?: string | null
@@ -2966,6 +3019,7 @@ export type Database = {
           audio_urls?: string[] | null
           created_at?: string
           data_ref?: string
+          descricao?: string | null
           duracao_s?: number | null
           erro?: string | null
           gerado_por?: string | null
@@ -2979,6 +3033,7 @@ export type Database = {
           tipo?: string
           titulo?: string
           updated_at?: string
+          video_id?: string | null
           video_url?: string | null
           youtube_url?: string | null
           youtube_video_id?: string | null
@@ -3024,163 +3079,6 @@ export type Database = {
           tipo?: string
           user_id?: string | null
           web_search?: boolean
-        }
-        Relationships: []
-      }
-      concorrente_analises: {
-        Row: {
-          concorrente_id: string
-          created_at: string
-          id: string
-          modelo: string | null
-          resumo: Json
-          total_analisado: number
-        }
-        Insert: {
-          concorrente_id: string
-          created_at?: string
-          id?: string
-          modelo?: string | null
-          resumo: Json
-          total_analisado?: number
-        }
-        Update: {
-          concorrente_id?: string
-          created_at?: string
-          id?: string
-          modelo?: string | null
-          resumo?: Json
-          total_analisado?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "concorrente_analises_concorrente_id_fkey"
-            columns: ["concorrente_id"]
-            isOneToOne: false
-            referencedRelation: "concorrentes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      concorrente_reviews: {
-        Row: {
-          ano: number | null
-          autor: string | null
-          concorrente_id: string
-          created_at: string
-          data_publicacao: string | null
-          helpful_count: number | null
-          id: string
-          rating: number | null
-          resposta_dev: string | null
-          review_hash: string
-          texto: string | null
-        }
-        Insert: {
-          ano?: number | null
-          autor?: string | null
-          concorrente_id: string
-          created_at?: string
-          data_publicacao?: string | null
-          helpful_count?: number | null
-          id?: string
-          rating?: number | null
-          resposta_dev?: string | null
-          review_hash: string
-          texto?: string | null
-        }
-        Update: {
-          ano?: number | null
-          autor?: string | null
-          concorrente_id?: string
-          created_at?: string
-          data_publicacao?: string | null
-          helpful_count?: number | null
-          id?: string
-          rating?: number | null
-          resposta_dev?: string | null
-          review_hash?: string
-          texto?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "concorrente_reviews_concorrente_id_fkey"
-            columns: ["concorrente_id"]
-            isOneToOne: false
-            referencedRelation: "concorrentes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      concorrentes: {
-        Row: {
-          avg_rating: number | null
-          categoria_play: string | null
-          created_at: string
-          descricao: string | null
-          desenvolvedor: string | null
-          downloads_texto: string | null
-          hl: string
-          icon_url: string | null
-          id: string
-          job_atualizado_em: string | null
-          job_logs: Json
-          job_progresso: Json
-          job_status: string | null
-          nome: string
-          nome_app: string | null
-          package_id: string
-          total_avaliacoes_play: number | null
-          total_reviews: number
-          ultima_extracao_em: string | null
-          updated_at: string
-          url: string
-        }
-        Insert: {
-          avg_rating?: number | null
-          categoria_play?: string | null
-          created_at?: string
-          descricao?: string | null
-          desenvolvedor?: string | null
-          downloads_texto?: string | null
-          hl?: string
-          icon_url?: string | null
-          id?: string
-          job_atualizado_em?: string | null
-          job_logs?: Json
-          job_progresso?: Json
-          job_status?: string | null
-          nome: string
-          nome_app?: string | null
-          package_id: string
-          total_avaliacoes_play?: number | null
-          total_reviews?: number
-          ultima_extracao_em?: string | null
-          updated_at?: string
-          url: string
-        }
-        Update: {
-          avg_rating?: number | null
-          categoria_play?: string | null
-          created_at?: string
-          descricao?: string | null
-          desenvolvedor?: string | null
-          downloads_texto?: string | null
-          hl?: string
-          icon_url?: string | null
-          id?: string
-          job_atualizado_em?: string | null
-          job_logs?: Json
-          job_progresso?: Json
-          job_status?: string | null
-          nome?: string
-          nome_app?: string | null
-          package_id?: string
-          total_avaliacoes_play?: number | null
-          total_reviews?: number
-          ultima_extracao_em?: string | null
-          updated_at?: string
-          url?: string
         }
         Relationships: []
       }
@@ -3468,13 +3366,13 @@ export type Database = {
       }
       device_tokens: {
         Row: {
+          app_version: string | null
           created_at: string
           id: string
           invalid_reason: string | null
           invalidated_at: string | null
           is_admin_device: boolean
           last_seen_at: string | null
-          app_version: string | null
           last_success_at: string | null
           platform: string
           token: string
@@ -3482,13 +3380,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          app_version?: string | null
           created_at?: string
           id?: string
           invalid_reason?: string | null
           invalidated_at?: string | null
           is_admin_device?: boolean
           last_seen_at?: string | null
-          app_version?: string | null
           last_success_at?: string | null
           platform: string
           token: string
@@ -3496,13 +3394,13 @@ export type Database = {
           user_id: string
         }
         Update: {
+          app_version?: string | null
           created_at?: string
           id?: string
           invalid_reason?: string | null
           invalidated_at?: string | null
           is_admin_device?: boolean
           last_seen_at?: string | null
-          app_version?: string | null
           last_success_at?: string | null
           platform?: string
           token?: string
@@ -3733,6 +3631,27 @@ export type Database = {
           slug?: string
           total_cards?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      flashcards_areas_favoritas: {
+        Row: {
+          area_key: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          area_key: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          area_key?: string
+          created_at?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -4085,169 +4004,6 @@ export type Database = {
           total_cards?: number
           updated_at?: string | null
           user_id?: string
-        }
-        Relationships: []
-      }
-      forca_artigos_cache: {
-        Row: {
-          artigo_id: string
-          created_at: string
-          phases: Json
-        }
-        Insert: {
-          artigo_id: string
-          created_at?: string
-          phases: Json
-        }
-        Update: {
-          artigo_id?: string
-          created_at?: string
-          phases?: Json
-        }
-        Relationships: [
-          {
-            foreignKeyName: "forca_artigos_cache_artigo_id_fkey"
-            columns: ["artigo_id"]
-            isOneToOne: true
-            referencedRelation: "vade_mecum_artigos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      forca_artigos_progresso: {
-        Row: {
-          artigo_id: string | null
-          created_at: string | null
-          id: string
-          stars: number
-          updated_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          artigo_id?: string | null
-          created_at?: string | null
-          id?: string
-          stars: number
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          artigo_id?: string | null
-          created_at?: string | null
-          id?: string
-          stars?: number
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "forca_artigos_progresso_artigo_id_fkey"
-            columns: ["artigo_id"]
-            isOneToOne: false
-            referencedRelation: "vade_mecum_artigos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      forca_progresso: {
-        Row: {
-          best_combo: number
-          games_played: number
-          games_won: number
-          level: number
-          updated_at: string
-          user_id: string
-          xp_total: number
-        }
-        Insert: {
-          best_combo?: number
-          games_played?: number
-          games_won?: number
-          level?: number
-          updated_at?: string
-          user_id: string
-          xp_total?: number
-        }
-        Update: {
-          best_combo?: number
-          games_played?: number
-          games_won?: number
-          level?: number
-          updated_at?: string
-          user_id?: string
-          xp_total?: number
-        }
-        Relationships: []
-      }
-      gamificacao_caca_palavras: {
-        Row: {
-          created_at: string
-          dicas: Json
-          dimensoes_grade: string
-          foco_tematico: string | null
-          id: string
-          materia: string
-          nivel: string
-          palavras: Json
-          qtd_palavras: number
-          titulo_nivel: string
-        }
-        Insert: {
-          created_at?: string
-          dicas: Json
-          dimensoes_grade: string
-          foco_tematico?: string | null
-          id?: string
-          materia: string
-          nivel: string
-          palavras: Json
-          qtd_palavras: number
-          titulo_nivel: string
-        }
-        Update: {
-          created_at?: string
-          dicas?: Json
-          dimensoes_grade?: string
-          foco_tematico?: string | null
-          id?: string
-          materia?: string
-          nivel?: string
-          palavras?: Json
-          qtd_palavras?: number
-          titulo_nivel?: string
-        }
-        Relationships: []
-      }
-      gamificacao_jogos: {
-        Row: {
-          artigo: string | null
-          created_at: string | null
-          dificuldade: string | null
-          disciplina: string | null
-          id: string
-          pergunta: string
-          resposta: string
-          tipo_jogo: string
-        }
-        Insert: {
-          artigo?: string | null
-          created_at?: string | null
-          dificuldade?: string | null
-          disciplina?: string | null
-          id?: string
-          pergunta: string
-          resposta: string
-          tipo_jogo: string
-        }
-        Update: {
-          artigo?: string | null
-          created_at?: string | null
-          dificuldade?: string | null
-          disciplina?: string | null
-          id?: string
-          pergunta?: string
-          resposta?: string
-          tipo_jogo?: string
         }
         Relationships: []
       }
@@ -5625,90 +5381,6 @@ export type Database = {
           },
         ]
       }
-      kanban_cards: {
-        Row: {
-          coluna: string
-          created_at: string
-          descricao: string | null
-          id: string
-          ordem: number
-          prioridade: string
-          tags: string[] | null
-          titulo: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          coluna?: string
-          created_at?: string
-          descricao?: string | null
-          id?: string
-          ordem?: number
-          prioridade?: string
-          tags?: string[] | null
-          titulo: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          coluna?: string
-          created_at?: string
-          descricao?: string | null
-          id?: string
-          ordem?: number
-          prioridade?: string
-          tags?: string[] | null
-          titulo?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      kanban_proposicoes: {
-        Row: {
-          ano: number | null
-          atualizado_em: string
-          autor: string | null
-          created_at: string
-          dados: Json | null
-          ementa: string | null
-          id: string
-          lei_afetada: string | null
-          numero: string | null
-          sigla_tipo: string | null
-          status_kanban: string
-          url: string | null
-        }
-        Insert: {
-          ano?: number | null
-          atualizado_em?: string
-          autor?: string | null
-          created_at?: string
-          dados?: Json | null
-          ementa?: string | null
-          id?: string
-          lei_afetada?: string | null
-          numero?: string | null
-          sigla_tipo?: string | null
-          status_kanban?: string
-          url?: string | null
-        }
-        Update: {
-          ano?: number | null
-          atualizado_em?: string
-          autor?: string | null
-          created_at?: string
-          dados?: Json | null
-          ementa?: string | null
-          id?: string
-          lei_afetada?: string | null
-          numero?: string | null
-          sigla_tipo?: string | null
-          status_kanban?: string
-          url?: string | null
-        }
-        Relationships: []
-      }
       legacy_subscribers: {
         Row: {
           asaas_customer_id: string | null
@@ -6080,259 +5752,6 @@ export type Database = {
         }
         Relationships: []
       }
-      locais_avaliacoes: {
-        Row: {
-          aprovado: boolean
-          comentario: string | null
-          created_at: string
-          id: string
-          local_id: string
-          moderado_em: string | null
-          nota: number
-          tags: string[]
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          aprovado?: boolean
-          comentario?: string | null
-          created_at?: string
-          id?: string
-          local_id: string
-          moderado_em?: string | null
-          nota: number
-          tags?: string[]
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          aprovado?: boolean
-          comentario?: string | null
-          created_at?: string
-          id?: string
-          local_id?: string
-          moderado_em?: string | null
-          nota?: number
-          tags?: string[]
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "locais_avaliacoes_local_id_fkey"
-            columns: ["local_id"]
-            isOneToOne: false
-            referencedRelation: "locais_juridicos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      locais_categorias_seed: {
-        Row: {
-          ativo: boolean
-          categoria: string
-          cidade: string | null
-          created_at: string
-          endereco: string | null
-          id: string
-          lat: number
-          lng: number
-          nome: string
-          observacoes: string | null
-          site: string | null
-          telefone: string | null
-          uf: string | null
-          updated_at: string
-        }
-        Insert: {
-          ativo?: boolean
-          categoria: string
-          cidade?: string | null
-          created_at?: string
-          endereco?: string | null
-          id?: string
-          lat: number
-          lng: number
-          nome: string
-          observacoes?: string | null
-          site?: string | null
-          telefone?: string | null
-          uf?: string | null
-          updated_at?: string
-        }
-        Update: {
-          ativo?: boolean
-          categoria?: string
-          cidade?: string | null
-          created_at?: string
-          endereco?: string | null
-          id?: string
-          lat?: number
-          lng?: number
-          nome?: string
-          observacoes?: string | null
-          site?: string | null
-          telefone?: string | null
-          uf?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      locais_checkins: {
-        Row: {
-          created_at: string
-          id: string
-          local_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          local_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          local_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "locais_checkins_local_id_fkey"
-            columns: ["local_id"]
-            isOneToOne: false
-            referencedRelation: "locais_juridicos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      locais_juridicos: {
-        Row: {
-          categoria: string
-          cep: string | null
-          cidade: string | null
-          created_at: string
-          editorial_summary: string | null
-          email: string | null
-          endereco: string | null
-          fonte: string
-          google_maps_uri: string | null
-          horario: Json | null
-          horario_places: Json | null
-          id: string
-          lat: number
-          lng: number
-          nome: string
-          osm_id: string | null
-          photo_attribution: string | null
-          photo_fetched_at: string | null
-          photo_url: string | null
-          place_id: string | null
-          rating: number | null
-          reviews: Json | null
-          site: string | null
-          tags: Json | null
-          telefone: string | null
-          uf: string | null
-          updated_at: string
-          user_ratings_total: number | null
-          wikimedia_commons: string | null
-        }
-        Insert: {
-          categoria: string
-          cep?: string | null
-          cidade?: string | null
-          created_at?: string
-          editorial_summary?: string | null
-          email?: string | null
-          endereco?: string | null
-          fonte?: string
-          google_maps_uri?: string | null
-          horario?: Json | null
-          horario_places?: Json | null
-          id?: string
-          lat: number
-          lng: number
-          nome: string
-          osm_id?: string | null
-          photo_attribution?: string | null
-          photo_fetched_at?: string | null
-          photo_url?: string | null
-          place_id?: string | null
-          rating?: number | null
-          reviews?: Json | null
-          site?: string | null
-          tags?: Json | null
-          telefone?: string | null
-          uf?: string | null
-          updated_at?: string
-          user_ratings_total?: number | null
-          wikimedia_commons?: string | null
-        }
-        Update: {
-          categoria?: string
-          cep?: string | null
-          cidade?: string | null
-          created_at?: string
-          editorial_summary?: string | null
-          email?: string | null
-          endereco?: string | null
-          fonte?: string
-          google_maps_uri?: string | null
-          horario?: Json | null
-          horario_places?: Json | null
-          id?: string
-          lat?: number
-          lng?: number
-          nome?: string
-          osm_id?: string | null
-          photo_attribution?: string | null
-          photo_fetched_at?: string | null
-          photo_url?: string | null
-          place_id?: string | null
-          rating?: number | null
-          reviews?: Json | null
-          site?: string | null
-          tags?: Json | null
-          telefone?: string | null
-          uf?: string | null
-          updated_at?: string
-          user_ratings_total?: number | null
-          wikimedia_commons?: string | null
-        }
-        Relationships: []
-      }
-      location_reminder_events: {
-        Row: {
-          channel: string
-          created_at: string
-          distance_m: number | null
-          id: string
-          origin: string
-          reminder_id: string
-          user_id: string
-        }
-        Insert: {
-          channel?: string
-          created_at?: string
-          distance_m?: number | null
-          id?: string
-          origin?: string
-          reminder_id: string
-          user_id: string
-        }
-        Update: {
-          channel?: string
-          created_at?: string
-          distance_m?: number | null
-          id?: string
-          origin?: string
-          reminder_id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       location_reminders: {
         Row: {
           active: boolean
@@ -6701,6 +6120,45 @@ export type Database = {
         }
         Relationships: []
       }
+      narracao_testes_cache: {
+        Row: {
+          audio_url: string
+          created_at: string
+          duracao_segundos: number | null
+          estilo_id: string
+          estilo_nome: string
+          id: string
+          storage_path: string | null
+          texto: string
+          texto_hash: string
+          voz: string
+        }
+        Insert: {
+          audio_url: string
+          created_at?: string
+          duracao_segundos?: number | null
+          estilo_id: string
+          estilo_nome: string
+          id: string
+          storage_path?: string | null
+          texto: string
+          texto_hash: string
+          voz: string
+        }
+        Update: {
+          audio_url?: string
+          created_at?: string
+          duracao_segundos?: number | null
+          estilo_id?: string
+          estilo_nome?: string
+          id?: string
+          storage_path?: string | null
+          texto?: string
+          texto_hash?: string
+          voz?: string
+        }
+        Relationships: []
+      }
       narracao_vozes_config: {
         Row: {
           ativa: boolean
@@ -6766,45 +6224,6 @@ export type Database = {
           texto?: string
           texto_hash?: string
           updated_at?: string
-          voz?: string
-        }
-        Relationships: []
-      }
-      narracao_testes_cache: {
-        Row: {
-          audio_url: string
-          created_at: string
-          duracao_segundos: number | null
-          estilo_id: string
-          estilo_nome: string
-          id: string
-          storage_path: string | null
-          texto: string
-          texto_hash: string
-          voz: string
-        }
-        Insert: {
-          audio_url: string
-          created_at?: string
-          duracao_segundos?: number | null
-          estilo_id: string
-          estilo_nome?: string
-          id?: string
-          storage_path?: string | null
-          texto: string
-          texto_hash: string
-          voz: string
-        }
-        Update: {
-          audio_url?: string
-          created_at?: string
-          duracao_segundos?: number | null
-          estilo_id?: string
-          estilo_nome?: string
-          id?: string
-          storage_path?: string | null
-          texto?: string
-          texto_hash?: string
           voz?: string
         }
         Relationships: []
@@ -7400,12 +6819,14 @@ export type Database = {
       profiles: {
         Row: {
           areas_interesse: string[] | null
+          avatar_url: string | null
           bio: string | null
           capa_id: string
           cidade: string | null
           created_at: string
           desktop_onboarding_done_at: string | null
           display_name: string | null
+          email: string | null
           faixa_etaria: string | null
           horus_onboarded_at: string | null
           id: string
@@ -7413,6 +6834,8 @@ export type Database = {
           interesses: string[] | null
           is_premium: boolean
           locale: string | null
+          nome_completo: string | null
+          nome_preferido: string | null
           onboarding_completed_at: string | null
           pais: string | null
           perfil_contexto: string | null
@@ -7427,12 +6850,14 @@ export type Database = {
         }
         Insert: {
           areas_interesse?: string[] | null
+          avatar_url?: string | null
           bio?: string | null
           capa_id?: string
           cidade?: string | null
           created_at?: string
           desktop_onboarding_done_at?: string | null
           display_name?: string | null
+          email?: string | null
           faixa_etaria?: string | null
           horus_onboarded_at?: string | null
           id: string
@@ -7440,6 +6865,8 @@ export type Database = {
           interesses?: string[] | null
           is_premium?: boolean
           locale?: string | null
+          nome_completo?: string | null
+          nome_preferido?: string | null
           onboarding_completed_at?: string | null
           pais?: string | null
           perfil_contexto?: string | null
@@ -7454,12 +6881,14 @@ export type Database = {
         }
         Update: {
           areas_interesse?: string[] | null
+          avatar_url?: string | null
           bio?: string | null
           capa_id?: string
           cidade?: string | null
           created_at?: string
           desktop_onboarding_done_at?: string | null
           display_name?: string | null
+          email?: string | null
           faixa_etaria?: string | null
           horus_onboarded_at?: string | null
           id?: string
@@ -7467,6 +6896,8 @@ export type Database = {
           interesses?: string[] | null
           is_premium?: boolean
           locale?: string | null
+          nome_completo?: string | null
+          nome_preferido?: string | null
           onboarding_completed_at?: string | null
           pais?: string | null
           perfil_contexto?: string | null
@@ -7782,6 +7213,7 @@ export type Database = {
           assunto: string | null
           ativo: boolean
           banca: string | null
+          base_legal: string | null
           cargo: string | null
           cargo_id: string | null
           comentario_curtido: string | null
@@ -7791,6 +7223,7 @@ export type Database = {
           data_extracao: string | null
           disciplina: string | null
           enunciado: string
+          fonte: string | null
           gabarito_comentado: string | null
           gabarito_oficial: string | null
           hash_dedup: string
@@ -7799,14 +7232,18 @@ export type Database = {
           imagem_url: string | null
           nivel: string
           numero_questao: string | null
+          observacao: string | null
           orgao: string | null
           origem: string
           planilha_id: string | null
           prova: string | null
+          status_questao: string | null
           subtema: string | null
           tema: string | null
+          tema_amplo: string | null
           tema_central: string | null
           texto_associado: string | null
+          topico: string | null
           updated_at: string
           url_questao: string | null
         }
@@ -7821,6 +7258,7 @@ export type Database = {
           assunto?: string | null
           ativo?: boolean
           banca?: string | null
+          base_legal?: string | null
           cargo?: string | null
           cargo_id?: string | null
           comentario_curtido?: string | null
@@ -7830,6 +7268,7 @@ export type Database = {
           data_extracao?: string | null
           disciplina?: string | null
           enunciado: string
+          fonte?: string | null
           gabarito_comentado?: string | null
           gabarito_oficial?: string | null
           hash_dedup: string
@@ -7838,14 +7277,18 @@ export type Database = {
           imagem_url?: string | null
           nivel?: string
           numero_questao?: string | null
+          observacao?: string | null
           orgao?: string | null
           origem?: string
           planilha_id?: string | null
           prova?: string | null
+          status_questao?: string | null
           subtema?: string | null
           tema?: string | null
+          tema_amplo?: string | null
           tema_central?: string | null
           texto_associado?: string | null
+          topico?: string | null
           updated_at?: string
           url_questao?: string | null
         }
@@ -7860,6 +7303,7 @@ export type Database = {
           assunto?: string | null
           ativo?: boolean
           banca?: string | null
+          base_legal?: string | null
           cargo?: string | null
           cargo_id?: string | null
           comentario_curtido?: string | null
@@ -7869,6 +7313,7 @@ export type Database = {
           data_extracao?: string | null
           disciplina?: string | null
           enunciado?: string
+          fonte?: string | null
           gabarito_comentado?: string | null
           gabarito_oficial?: string | null
           hash_dedup?: string
@@ -7877,14 +7322,18 @@ export type Database = {
           imagem_url?: string | null
           nivel?: string
           numero_questao?: string | null
+          observacao?: string | null
           orgao?: string | null
           origem?: string
           planilha_id?: string | null
           prova?: string | null
+          status_questao?: string | null
           subtema?: string | null
           tema?: string | null
+          tema_amplo?: string | null
           tema_central?: string | null
           texto_associado?: string | null
+          topico?: string | null
           updated_at?: string
           url_questao?: string | null
         }
@@ -8952,81 +8401,6 @@ export type Database = {
         }
         Relationships: []
       }
-      reels_analises: {
-        Row: {
-          analise_md: string
-          canal: string | null
-          criada_em: string
-          titulo: string | null
-          transcricao: string | null
-          video_id: string
-        }
-        Insert: {
-          analise_md: string
-          canal?: string | null
-          criada_em?: string
-          titulo?: string | null
-          transcricao?: string | null
-          video_id: string
-        }
-        Update: {
-          analise_md?: string
-          canal?: string | null
-          criada_em?: string
-          titulo?: string | null
-          transcricao?: string | null
-          video_id?: string
-        }
-        Relationships: []
-      }
-      reels_comentarios: {
-        Row: {
-          autor_avatar: string | null
-          autor_nome: string | null
-          created_at: string
-          id: string
-          texto: string
-          user_id: string
-          video_id: string
-        }
-        Insert: {
-          autor_avatar?: string | null
-          autor_nome?: string | null
-          created_at?: string
-          id?: string
-          texto: string
-          user_id: string
-          video_id: string
-        }
-        Update: {
-          autor_avatar?: string | null
-          autor_nome?: string | null
-          created_at?: string
-          id?: string
-          texto?: string
-          user_id?: string
-          video_id?: string
-        }
-        Relationships: []
-      }
-      reels_curtidas: {
-        Row: {
-          created_at: string
-          user_id: string
-          video_id: string
-        }
-        Insert: {
-          created_at?: string
-          user_id: string
-          video_id: string
-        }
-        Update: {
-          created_at?: string
-          user_id?: string
-          video_id?: string
-        }
-        Relationships: []
-      }
       reminder_dispatch_log: {
         Row: {
           article_ref: string | null
@@ -9401,42 +8775,72 @@ export type Database = {
       simulado_questions: {
         Row: {
           assunto: string | null
+          base_legal: string | null
+          codigo_externo: string | null
           correct_comment: string | null
           created_at: string
+          dificuldade: string | null
           disciplina: string | null
+          fonte: string | null
           gabarito: string | null
           id: string
+          id_externo: string | null
           image_url: string | null
           incorrect_comment: string | null
+          numero_questao: number | null
+          observacao: string | null
           options: Json
           simulado_id: string | null
+          status: string | null
+          tema_amplo: string | null
           text: string
+          topico: string | null
         }
         Insert: {
           assunto?: string | null
+          base_legal?: string | null
+          codigo_externo?: string | null
           correct_comment?: string | null
           created_at?: string
+          dificuldade?: string | null
           disciplina?: string | null
+          fonte?: string | null
           gabarito?: string | null
           id?: string
+          id_externo?: string | null
           image_url?: string | null
           incorrect_comment?: string | null
+          numero_questao?: number | null
+          observacao?: string | null
           options: Json
           simulado_id?: string | null
+          status?: string | null
+          tema_amplo?: string | null
           text: string
+          topico?: string | null
         }
         Update: {
           assunto?: string | null
+          base_legal?: string | null
+          codigo_externo?: string | null
           correct_comment?: string | null
           created_at?: string
+          dificuldade?: string | null
           disciplina?: string | null
+          fonte?: string | null
           gabarito?: string | null
           id?: string
+          id_externo?: string | null
           image_url?: string | null
           incorrect_comment?: string | null
+          numero_questao?: number | null
+          observacao?: string | null
           options?: Json
           simulado_id?: string | null
+          status?: string | null
+          tema_amplo?: string | null
           text?: string
+          topico?: string | null
         }
         Relationships: [
           {
@@ -9456,6 +8860,7 @@ export type Database = {
           gabarito_url: string | null
           id: string
           prova_url: string | null
+          titulo: string | null
           year: number
         }
         Insert: {
@@ -9465,6 +8870,7 @@ export type Database = {
           gabarito_url?: string | null
           id?: string
           prova_url?: string | null
+          titulo?: string | null
           year: number
         }
         Update: {
@@ -9474,6 +8880,7 @@ export type Database = {
           gabarito_url?: string | null
           id?: string
           prova_url?: string | null
+          titulo?: string | null
           year?: number
         }
         Relationships: [
@@ -9573,158 +8980,6 @@ export type Database = {
           nome?: string
           nome_completo?: string | null
           status?: string | null
-        }
-        Relationships: []
-      }
-      stf_noticias_folha: {
-        Row: {
-          created_at: string
-          data_publicacao: string | null
-          id: string
-          imagem_url: string | null
-          resumo: string | null
-          titulo: string
-          url: string
-        }
-        Insert: {
-          created_at?: string
-          data_publicacao?: string | null
-          id?: string
-          imagem_url?: string | null
-          resumo?: string | null
-          titulo: string
-          url: string
-        }
-        Update: {
-          created_at?: string
-          data_publicacao?: string | null
-          id?: string
-          imagem_url?: string | null
-          resumo?: string | null
-          titulo?: string
-          url?: string
-        }
-        Relationships: []
-      }
-      stf_pautas: {
-        Row: {
-          created_at: string
-          data_sessao: string | null
-          id: string
-          modalidade: string
-          orgao_julgador: string | null
-          partes: string | null
-          processo: string | null
-          relator: string | null
-          resumo: string | null
-          status: string | null
-          tema_repercussao: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          data_sessao?: string | null
-          id?: string
-          modalidade: string
-          orgao_julgador?: string | null
-          partes?: string | null
-          processo?: string | null
-          relator?: string | null
-          resumo?: string | null
-          status?: string | null
-          tema_repercussao?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          data_sessao?: string | null
-          id?: string
-          modalidade?: string
-          orgao_julgador?: string | null
-          partes?: string | null
-          processo?: string | null
-          relator?: string | null
-          resumo?: string | null
-          status?: string | null
-          tema_repercussao?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      stf_session_agendas: {
-        Row: {
-          created_at: string | null
-          id: string
-          order_index: number | null
-          process_number: string
-          relator: string | null
-          session_id: string | null
-          status: string | null
-          theme: string
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          order_index?: number | null
-          process_number: string
-          relator?: string | null
-          session_id?: string | null
-          status?: string | null
-          theme: string
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          order_index?: number | null
-          process_number?: string
-          relator?: string | null
-          session_id?: string | null
-          status?: string | null
-          theme?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "stf_session_agendas_session_id_fkey"
-            columns: ["session_id"]
-            isOneToOne: false
-            referencedRelation: "stf_sessions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      stf_sessions: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string
-          scheduled_at: string
-          status: Database["public"]["Enums"]["stf_session_status"]
-          title: string
-          updated_at: string | null
-          youtube_video_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          scheduled_at: string
-          status?: Database["public"]["Enums"]["stf_session_status"]
-          title: string
-          updated_at?: string | null
-          youtube_video_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          scheduled_at?: string
-          status?: Database["public"]["Enums"]["stf_session_status"]
-          title?: string
-          updated_at?: string | null
-          youtube_video_id?: string | null
         }
         Relationships: []
       }
@@ -9977,235 +9232,32 @@ export type Database = {
         }
         Relationships: []
       }
-      tematica_comentarios: {
+      trial_notifications_sent: {
         Row: {
-          created_at: string
-          elogio: boolean
           id: string
-          obra_id: string
-          texto: string
+          metadata: Json | null
+          notification_type: string
+          sent_at: string | null
+          status: string | null
           user_id: string
         }
         Insert: {
-          created_at?: string
-          elogio?: boolean
           id?: string
-          obra_id: string
-          texto: string
+          metadata?: Json | null
+          notification_type: string
+          sent_at?: string | null
+          status?: string | null
           user_id: string
         }
         Update: {
-          created_at?: string
-          elogio?: boolean
           id?: string
-          obra_id?: string
-          texto?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tematica_comentarios_obra_id_fkey"
-            columns: ["obra_id"]
-            isOneToOne: false
-            referencedRelation: "tematica_juridica_obras"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tematica_favoritos: {
-        Row: {
-          created_at: string
-          obra_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          obra_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          obra_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tematica_favoritos_obra_id_fkey"
-            columns: ["obra_id"]
-            isOneToOne: false
-            referencedRelation: "tematica_juridica_obras"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tematica_juridica_obras: {
-        Row: {
-          ano: number | null
-          ativo: boolean
-          backdrop_url: string | null
-          categorias_juridicas: string[] | null
-          created_at: string
-          destaque: boolean
-          duracao_min: number | null
-          elenco: Json | null
-          generos: string[] | null
-          habilidades: string[]
-          homepage: string | null
-          id: string
-          nota: number | null
-          ordem: number
-          porque_assistir: string | null
-          poster_url: string | null
-          providers: Json | null
-          sinopse: string | null
-          tipo: string
-          titulo: string
-          titulo_original: string | null
-          tmdb_id: number
-          trailer_youtube_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          ano?: number | null
-          ativo?: boolean
-          backdrop_url?: string | null
-          categorias_juridicas?: string[] | null
-          created_at?: string
-          destaque?: boolean
-          duracao_min?: number | null
-          elenco?: Json | null
-          generos?: string[] | null
-          habilidades?: string[]
-          homepage?: string | null
-          id?: string
-          nota?: number | null
-          ordem?: number
-          porque_assistir?: string | null
-          poster_url?: string | null
-          providers?: Json | null
-          sinopse?: string | null
-          tipo: string
-          titulo: string
-          titulo_original?: string | null
-          tmdb_id: number
-          trailer_youtube_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          ano?: number | null
-          ativo?: boolean
-          backdrop_url?: string | null
-          categorias_juridicas?: string[] | null
-          created_at?: string
-          destaque?: boolean
-          duracao_min?: number | null
-          elenco?: Json | null
-          generos?: string[] | null
-          habilidades?: string[]
-          homepage?: string | null
-          id?: string
-          nota?: number | null
-          ordem?: number
-          porque_assistir?: string | null
-          poster_url?: string | null
-          providers?: Json | null
-          sinopse?: string | null
-          tipo?: string
-          titulo?: string
-          titulo_original?: string | null
-          tmdb_id?: number
-          trailer_youtube_id?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      tematica_maratonas: {
-        Row: {
-          created_at: string
-          id: string
-          itens: Json
-          nome: string
-          template_slug: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          itens?: Json
-          nome: string
-          template_slug?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          itens?: Json
-          nome?: string
-          template_slug?: string | null
-          updated_at?: string
+          metadata?: Json | null
+          notification_type?: string
+          sent_at?: string | null
+          status?: string | null
           user_id?: string
         }
         Relationships: []
-      }
-      tematica_metricas: {
-        Row: {
-          created_at: string
-          evento: string
-          id: string
-          obra_id: string
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          evento: string
-          id?: string
-          obra_id: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          evento?: string
-          id?: string
-          obra_id?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tematica_metricas_obra_id_fkey"
-            columns: ["obra_id"]
-            isOneToOne: false
-            referencedRelation: "tematica_juridica_obras"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tematica_watchlist: {
-        Row: {
-          created_at: string
-          obra_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          obra_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          obra_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tematica_watchlist_obra_id_fkey"
-            columns: ["obra_id"]
-            isOneToOne: false
-            referencedRelation: "tematica_juridica_obras"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       trial_reminders: {
         Row: {
@@ -10273,39 +9325,6 @@ export type Database = {
           grupo?: string
           id?: string
           titulo?: string
-        }
-        Relationships: []
-      }
-      tv_justica_podcasts: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          duration: string | null
-          id: string
-          published_at: string
-          thumbnail_url: string | null
-          title: string
-          youtube_video_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          duration?: string | null
-          id?: string
-          published_at: string
-          thumbnail_url?: string | null
-          title: string
-          youtube_video_id: string
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          duration?: string | null
-          id?: string
-          published_at?: string
-          thumbnail_url?: string | null
-          title?: string
-          youtube_video_id?: string
         }
         Relationships: []
       }
@@ -10393,36 +9412,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_preferences: {
-        Row: {
-          created_at: string
-          em_alta_config: Json | null
-          highlights: Json | null
-          id: string
-          theme_id: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          em_alta_config?: Json | null
-          highlights?: Json | null
-          id?: string
-          theme_id?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          em_alta_config?: Json | null
-          highlights?: Json | null
-          id?: string
-          theme_id?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       user_notifications: {
         Row: {
           body: string
@@ -10467,6 +9456,36 @@ export type Database = {
           read_at?: string | null
           title?: string
           url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_preferences: {
+        Row: {
+          created_at: string
+          em_alta_config: Json | null
+          highlights: Json | null
+          id: string
+          theme_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          em_alta_config?: Json | null
+          highlights?: Json | null
+          id?: string
+          theme_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          em_alta_config?: Json | null
+          highlights?: Json | null
+          id?: string
+          theme_id?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -10937,155 +9956,6 @@ export type Database = {
           },
         ]
       }
-      vade_mecum_bulk_runs: {
-        Row: {
-          created_at: string
-          falhas: number
-          finalizado_em: string | null
-          id: string
-          iniciado_em: string | null
-          next_at: string | null
-          processados: number
-          status: string
-          sucessos: number
-          tempo_medio_ms: number | null
-          total: number
-          uf: string
-          ultimo_erro: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          falhas?: number
-          finalizado_em?: string | null
-          id?: string
-          iniciado_em?: string | null
-          next_at?: string | null
-          processados?: number
-          status?: string
-          sucessos?: number
-          tempo_medio_ms?: number | null
-          total?: number
-          uf: string
-          ultimo_erro?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          falhas?: number
-          finalizado_em?: string | null
-          id?: string
-          iniciado_em?: string | null
-          next_at?: string | null
-          processados?: number
-          status?: string
-          sucessos?: number
-          tempo_medio_ms?: number | null
-          total?: number
-          uf?: string
-          ultimo_erro?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      vade_mecum_ingest_jobs: {
-        Row: {
-          categoria: string | null
-          erro_msg: string | null
-          executado_em: string
-          executado_por: string | null
-          id: string
-          lei_nome: string | null
-          lei_slug: string
-          log: string | null
-          nome_curto: string | null
-          planalto_url: string | null
-          proxima_tentativa_em: string | null
-          status: string
-          tentativas: number
-          total_artigos: number | null
-          usar_browserless: boolean
-        }
-        Insert: {
-          categoria?: string | null
-          erro_msg?: string | null
-          executado_em?: string
-          executado_por?: string | null
-          id?: string
-          lei_nome?: string | null
-          lei_slug: string
-          log?: string | null
-          nome_curto?: string | null
-          planalto_url?: string | null
-          proxima_tentativa_em?: string | null
-          status?: string
-          tentativas?: number
-          total_artigos?: number | null
-          usar_browserless?: boolean
-        }
-        Update: {
-          categoria?: string | null
-          erro_msg?: string | null
-          executado_em?: string
-          executado_por?: string | null
-          id?: string
-          lei_nome?: string | null
-          lei_slug?: string
-          log?: string | null
-          nome_curto?: string | null
-          planalto_url?: string | null
-          proxima_tentativa_em?: string | null
-          status?: string
-          tentativas?: number
-          total_artigos?: number | null
-          usar_browserless?: boolean
-        }
-        Relationships: []
-      }
-      vade_mecum_lei_snapshots: {
-        Row: {
-          created_at: string
-          data_ultima_alteracao_detectada: string | null
-          lei_id: string
-          raw_html_bytes: number | null
-          status: string
-          texto_hash: string | null
-          ultimo_diff: Json | null
-          updated_at: string
-          verificado_em: string
-        }
-        Insert: {
-          created_at?: string
-          data_ultima_alteracao_detectada?: string | null
-          lei_id: string
-          raw_html_bytes?: number | null
-          status?: string
-          texto_hash?: string | null
-          ultimo_diff?: Json | null
-          updated_at?: string
-          verificado_em?: string
-        }
-        Update: {
-          created_at?: string
-          data_ultima_alteracao_detectada?: string | null
-          lei_id?: string
-          raw_html_bytes?: number | null
-          status?: string
-          texto_hash?: string | null
-          ultimo_diff?: Json | null
-          updated_at?: string
-          verificado_em?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vade_mecum_lei_snapshots_lei_id_fkey"
-            columns: ["lei_id"]
-            isOneToOne: true
-            referencedRelation: "vade_mecum_leis"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       vade_mecum_leis: {
         Row: {
           ano_lei: number | null
@@ -11219,69 +10089,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      vade_mecum_portal_snapshots: {
-        Row: {
-          created_at: string
-          duracao_verificacao_seg: number | null
-          id: string
-          novas: number
-          por_tipo: Json
-          removidas: number
-          tempo_estimado_min: number | null
-          total: number
-          uf: string
-          verificado_at: string
-        }
-        Insert: {
-          created_at?: string
-          duracao_verificacao_seg?: number | null
-          id?: string
-          novas?: number
-          por_tipo?: Json
-          removidas?: number
-          tempo_estimado_min?: number | null
-          total?: number
-          uf: string
-          verificado_at?: string
-        }
-        Update: {
-          created_at?: string
-          duracao_verificacao_seg?: number | null
-          id?: string
-          novas?: number
-          por_tipo?: Json
-          removidas?: number
-          tempo_estimado_min?: number | null
-          total?: number
-          uf?: string
-          verificado_at?: string
-        }
-        Relationships: []
-      }
-      vademecum_config_ia: {
-        Row: {
-          atualizado_em: string | null
-          id: string
-          modelo_ia: string
-          prompt_sistema: string
-          tipo: string
-        }
-        Insert: {
-          atualizado_em?: string | null
-          id?: string
-          modelo_ia?: string
-          prompt_sistema: string
-          tipo: string
-        }
-        Update: {
-          atualizado_em?: string | null
-          id?: string
-          modelo_ia?: string
-          prompt_sistema?: string
-          tipo?: string
-        }
-        Relationships: []
       }
       vademecum_historico_alteracoes: {
         Row: {
@@ -11928,7 +10735,7 @@ export type Database = {
         }[]
       }
       admin_lista_dia: {
-        Args: { _dia: string; _tipo: string }
+        Args: { _dia?: string; _tipo: string }
         Returns: {
           acessos: number
           at: string
@@ -11959,6 +10766,7 @@ export type Database = {
       admin_user_auth_providers: {
         Args: { _ids: string[] }
         Returns: {
+          avatar_url: string
           email: string
           provider: string
           user_id: string
@@ -12118,6 +10926,7 @@ export type Database = {
           _limit?: number
           _modo?: string
           _temas?: string[]
+          _tipos?: string[]
         }
         Returns: {
           area: string
@@ -12132,6 +10941,7 @@ export type Database = {
           status: string
           subtema: string
           tema: string
+          tipo: string
         }[]
       }
       flashcards_streak: { Args: never; Returns: number }
@@ -12142,6 +10952,18 @@ export type Database = {
           compreendidos: number
           tema: string
           total: number
+        }[]
+      }
+      get_animacoes_resumo: {
+        Args: never
+        Returns: {
+          animacao_slug: string
+          favoritada: boolean
+          media: number
+          minha_nota: number
+          total_comentarios: number
+          total_favoritos: number
+          total_votos: number
         }[]
       }
       get_design_prompt_for_categoria: {
@@ -12196,6 +11018,7 @@ export type Database = {
         Args: { c_id: string; fail_count: number; ok_count: number }
         Returns: undefined
       }
+      increment_simulado_acertos: { Args: { h_id: string }; Returns: undefined }
       increment_user_metrics: {
         Args: { p_clicks: number; p_seconds: number }
         Returns: undefined
@@ -12276,6 +11099,7 @@ export type Database = {
           texto: string
         }[]
       }
+      purge_old_telemetry_events: { Args: never; Returns: Json }
       questoes_areas: {
         Args: { _cargo_id?: string; _nivel?: string }
         Returns: {
@@ -12314,6 +11138,7 @@ export type Database = {
           _ordem?: string
           _segmentos?: string[]
           _status?: string
+          _topicos?: string[]
         }
         Returns: {
           alt_a: string | null
@@ -12326,6 +11151,7 @@ export type Database = {
           assunto: string | null
           ativo: boolean
           banca: string | null
+          base_legal: string | null
           cargo: string | null
           cargo_id: string | null
           comentario_curtido: string | null
@@ -12335,6 +11161,7 @@ export type Database = {
           data_extracao: string | null
           disciplina: string | null
           enunciado: string
+          fonte: string | null
           gabarito_comentado: string | null
           gabarito_oficial: string | null
           hash_dedup: string
@@ -12343,14 +11170,18 @@ export type Database = {
           imagem_url: string | null
           nivel: string
           numero_questao: string | null
+          observacao: string | null
           orgao: string | null
           origem: string
           planilha_id: string | null
           prova: string | null
+          status_questao: string | null
           subtema: string | null
           tema: string | null
+          tema_amplo: string | null
           tema_central: string | null
           texto_associado: string | null
+          topico: string | null
           updated_at: string
           url_questao: string | null
         }[]
@@ -12368,6 +11199,7 @@ export type Database = {
           _bancas?: string[]
           _disciplinas?: string[]
           _segmentos?: string[]
+          _topicos?: string[]
         }
         Returns: Json
       }
@@ -12384,6 +11216,7 @@ export type Database = {
           assunto: string | null
           ativo: boolean
           banca: string | null
+          base_legal: string | null
           cargo: string | null
           cargo_id: string | null
           comentario_curtido: string | null
@@ -12393,6 +11226,7 @@ export type Database = {
           data_extracao: string | null
           disciplina: string | null
           enunciado: string
+          fonte: string | null
           gabarito_comentado: string | null
           gabarito_oficial: string | null
           hash_dedup: string
@@ -12401,14 +11235,18 @@ export type Database = {
           imagem_url: string | null
           nivel: string
           numero_questao: string | null
+          observacao: string | null
           orgao: string | null
           origem: string
           planilha_id: string | null
           prova: string | null
+          status_questao: string | null
           subtema: string | null
           tema: string | null
+          tema_amplo: string | null
           tema_central: string | null
           texto_associado: string | null
+          topico: string | null
           updated_at: string
           url_questao: string | null
         }[]
@@ -12442,6 +11280,7 @@ export type Database = {
           assunto: string | null
           ativo: boolean
           banca: string | null
+          base_legal: string | null
           cargo: string | null
           cargo_id: string | null
           comentario_curtido: string | null
@@ -12451,6 +11290,7 @@ export type Database = {
           data_extracao: string | null
           disciplina: string | null
           enunciado: string
+          fonte: string | null
           gabarito_comentado: string | null
           gabarito_oficial: string | null
           hash_dedup: string
@@ -12459,14 +11299,18 @@ export type Database = {
           imagem_url: string | null
           nivel: string
           numero_questao: string | null
+          observacao: string | null
           orgao: string | null
           origem: string
           planilha_id: string | null
           prova: string | null
+          status_questao: string | null
           subtema: string | null
           tema: string | null
+          tema_amplo: string | null
           tema_central: string | null
           texto_associado: string | null
+          topico: string | null
           updated_at: string
           url_questao: string | null
         }[]
@@ -12495,6 +11339,10 @@ export type Database = {
         Returns: undefined
       }
       registrar_play: { Args: { p_musica_id: string }; Returns: undefined }
+      set_device_token_admin: {
+        Args: { p_is_admin: boolean; p_token: string }
+        Returns: undefined
+      }
       set_videoaula_reacao: {
         Args: { _tipo: string; _video_id: string }
         Returns: Json
@@ -12675,6 +11523,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       boletim_tipo_norma: [

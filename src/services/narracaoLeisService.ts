@@ -368,7 +368,9 @@ export async function gerarESalvarPreviaAudio(
   };
 
   try {
-    await supabase.from('narracao_testes_cache').upsert(registro);
+    await supabase
+      .from('narracao_testes_cache')
+      .upsert({ ...registro, estilo_nome: registro.estilo_nome ?? estiloLabel });
   } catch (dbErr) {
     console.warn('[gerarESalvarPreviaAudio] Erro ao persistir registro no banco:', dbErr);
   }

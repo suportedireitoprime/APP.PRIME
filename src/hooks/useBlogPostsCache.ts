@@ -66,7 +66,7 @@ export function useBlogPostsCache() {
           .order("data_publicacao", { ascending: false })
           .order("created_at", { ascending: false })
           .limit(800);
-        rows = (data as unknown as RawPost[]) ?? null;
+        rows = (data as RawPost[]) ?? null;
       } catch {}
 
       if (!rows || rows.length === 0) {

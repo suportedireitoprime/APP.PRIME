@@ -15,6 +15,7 @@ import FlashcardsFiltroSheet, { FlashcardsFiltro } from '@/components/flashcards
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { recordAreaActivity } from '@/lib/continuity';
+import { useFlashcardsAreaFavorites } from '@/hooks/useFlashcardsAreaFavorites';
 
 export { formatarNomeArea };
 
@@ -39,30 +40,7 @@ const Flashcards = () => {
   const [busca, setBusca] = useState('');
   const [abaAtiva, setAbaAtiva] = useState<'materias' | 'recentes' | 'favoritos'>('materias');
   
-  const [favoritos, setFavoritos] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('flashcards_favoritos_areas');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // Sincroniza favoritos automaticamente
-  useEffect(() => {
-    const syncFavs = () => {
-      try {
-        const raw = localStorage.getItem('flashcards_favoritos_areas');
-        setFavoritos(raw ? JSON.parse(raw) : []);
-      } catch {}
-    };
-    window.addEventListener('focus', syncFavs);
-    window.addEventListener('storage', syncFavs);
-    return () => {
-      window.removeEventListener('focus', syncFavs);
-      window.removeEventListener('storage', syncFavs);
-    };
-  }, []);
+  const { favoriteAreas: favoritos } = useFlashcardsAreaFavorites();
 
   const areas = useMemo(() => {
     const list = areasRaw && areasRaw.length > 0 ? areasRaw : FALLBACK_FLASHCARDS_AREAS;

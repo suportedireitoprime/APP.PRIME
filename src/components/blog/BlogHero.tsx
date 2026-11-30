@@ -50,10 +50,10 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
   const heroTitulo2 = 'Explicativos';
 
   return (
-    <div className="relative mb-6">
-      {/* Shell unificado idêntico ao painel de Áudio Aulas e Biblioteca */}
+    <div className="relative mb-5">
+      {/* Shell unificado com altura e proporção idênticas ao VadeMecumHero */}
       <div
-        className="bg-hero-panel relative overflow-hidden rounded-b-[36px] shadow-2xl shadow-black/70 pt-[var(--sai-top,env(safe-area-inset-top,0px))] flex flex-col z-20 min-h-[315px] xs:min-h-[330px] sm:min-h-[355px]"
+        className="bg-hero-panel relative overflow-hidden rounded-b-[28px] xs:rounded-b-[32px] sm:rounded-b-[36px] shadow-2xl shadow-black/60 pt-[var(--sai-top,env(safe-area-inset-top,0px))] flex flex-col justify-between z-20 min-h-[255px] xs:min-h-[270px] sm:min-h-[290px]"
         style={{
           transform: 'translateZ(0)',
           backgroundColor: '#050505',
@@ -81,7 +81,7 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
         <BlogHeroWave />
 
         {/* Cabeçalho Superior Transparente (Botão de Voltar) */}
-        <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] md:pt-[calc(1rem+var(--sai-top,env(safe-area-inset-top,0px)))] lg:pt-[calc(1.5rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
+        <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.5rem+var(--sai-top,env(safe-area-inset-top,0px)))] md:pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] lg:pt-[calc(1.25rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
           <div className="pointer-events-auto px-4 pb-2 pt-2 flex items-center">
             <button
               onClick={() => {
@@ -96,11 +96,11 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
           </div>
         </header>
 
-        {/* Conteúdo: Tipografia de Marca Minimalista no Estilo Audiobook */}
-        <div className="relative z-10 pt-5 sm:pt-6 flex-1 flex flex-col justify-start min-h-[160px] sm:min-h-[175px]">
+        {/* Conteúdo: Tipografia de Marca Minimalista alinhada ao VadeMecumHero */}
+        <div className="relative z-10 pt-2 xs:pt-2.5 sm:pt-3 pb-2 flex-1 flex flex-col justify-start min-h-[110px] xs:min-h-[120px] sm:min-h-[135px]">
           <div className="flex flex-col items-start text-left gap-1 z-10 relative ml-4 sm:ml-6 max-w-[285px]">
-            {/* Espaçador para o botão de voltar */}
-            <div className="h-[64px] sm:h-[72px] mb-2 shrink-0 w-full" aria-hidden="true" />
+            {/* Espaçador calibrado para o botão de voltar */}
+            <div className="h-[48px] xs:h-[54px] sm:h-[60px] mb-1 xs:mb-1.5 shrink-0 w-full" aria-hidden="true" />
 
             {/* Pill de Categoria / Contagem */}
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-bold tracking-widest uppercase mb-1 shadow-sm backdrop-blur-md">
@@ -131,7 +131,7 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
         </div>
 
         {/* Atalhos Rápidos com Esquema Azul Claro Celeste (Sky) */}
-        <div className="relative z-10 px-4 sm:px-6 pt-2 pb-5 sm:pb-6">
+        <div className="relative z-10 px-4 sm:px-6 pt-1 pb-3 sm:pb-4">
           <AudioActionShortcuts
             colorScheme="sky"
             onRecentes={onRecentes}
@@ -141,6 +141,7 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
             onTrilhas={onTrilhas || onFavoritos}
             badgeRecentes={totalRecentes}
             badgeFavoritos={totalFavoritos}
+            hideFavoritos
           />
         </div>
       </div>

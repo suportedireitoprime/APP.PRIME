@@ -12,6 +12,7 @@ interface AudioActionShortcutsProps {
   badgeRecentes?: number;
   badgeFavoritos?: number;
   badgeTrilhas?: number;
+  hideFavoritos?: boolean;
   className?: string;
 }
 
@@ -26,6 +27,7 @@ export const AudioActionShortcuts: React.FC<AudioActionShortcutsProps> = memo(
     badgeRecentes,
     badgeFavoritos = 0,
     badgeTrilhas = 0,
+    hideFavoritos = false,
     className = '',
   }) {
     const isPurple = colorScheme === 'purple';
@@ -71,7 +73,7 @@ export const AudioActionShortcuts: React.FC<AudioActionShortcutsProps> = memo(
         badgeColor: isSky ? '#0284C7' : isSalmon ? '#D94D2E' : '#E11D48',
         action: onFavoritos || onTrilhas || (() => {}),
       },
-    ];
+    ].filter((item) => !(hideFavoritos && item.id === 'favoritos'));
 
     return (
       <div

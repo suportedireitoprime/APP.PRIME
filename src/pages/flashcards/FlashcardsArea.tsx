@@ -4,6 +4,7 @@ import { ModalTemasMateriaFullscreen } from '@/components/flashcards/ModalTemasM
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useFlashcardsAreaFavorites } from '@/hooks/useFlashcardsAreaFavorites';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
@@ -606,15 +607,9 @@ const FlashcardsArea = () => {
   );
 
   const targetAreaKey = slug || area?.slug || officialFlashcardArea || '';
-  const [isFavoritedArea, setIsFavoritedArea] = useState(() => {
-    try {
-      const raw = localStorage.getItem('flashcards_favoritos_areas');
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      return list.includes(targetAreaKey) || list.includes(officialFlashcardArea || '');
-    } catch {
-      return false;
-    }
-  });
+  const { favoriteAreas, toggleAreaFavorite } = useFlashcardsAreaFavorites();
+  const isFavoritedArea =
+    favoriteAreas.includes(targetAreaKey) || favoriteAreas.includes(officialFlashcardArea || '');
 
   const [centerToast, setCenterToast] = useState<{ message: string; favorited: boolean } | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -630,24 +625,12 @@ const FlashcardsArea = () => {
     }, 1200);
   }, []);
 
-  const handleToggleFavoritoArea = () => {
-    try { haptic.selection(); } catch {}
-    setIsFavoritedArea((prev) => {
-      const next = !prev;
-      try {
-        const raw = localStorage.getItem('flashcards_favoritos_areas');
-        let list: string[] = raw ? JSON.parse(raw) : [];
-        const key = targetAreaKey;
-        if (next) {
-          if (!list.includes(key)) list.push(key);
-        } else {
-          list = list.filter((k) => k !== key && k !== officialFlashcardArea && k !== area?.slug);
-        }
-        localStorage.setItem('flashcards_favoritos_areas', JSON.stringify(list));
-      } catch {}
-      showCenterToast(next);
-      return next;
-    });
+  const handleToggleFavoritoArea = async () => {
+    const next = await toggleAreaFavorite(targetAreaKey, [
+      officialFlashcardArea || '',
+      area?.slug || '',
+    ]);
+    showCenterToast(next);
   };
 
   const mobileHeader = (
