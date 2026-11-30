@@ -31,7 +31,13 @@ export interface Row {
   isAdmin?: boolean;
   funcaoPreferida?: string | null;
   planValue?: number;
-  planTag?: { plano: string; status: string; expires_at: string | null; autoRenewDisabled?: boolean };
+  planTag?: {
+    plano: string;
+    status: string;
+    expires_at: string | null;
+    autoRenewDisabled?: boolean;
+    installmentInfo?: string | null;
+  };
   googleId?: string | null;
   created_at?: string | null;
   faixaEtaria?: string | null;

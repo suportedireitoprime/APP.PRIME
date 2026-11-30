@@ -4,7 +4,7 @@ import { Radio, UserPlus, Sparkles, Zap, DollarSign, Check, RefreshCw, Repeat } 
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { rotaParaFuncao } from '@/lib/rotaFuncoes';
-import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL } from '@/lib/precos';
+import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL, JUROS_PARCELA } from '@/lib/precos';
 import { isAnualAntigo } from '@/hooks/useSubscription';
 import { isAdminEmail } from '@/lib/adminEmails';
 import type { CardId, CountsState, PeriodoId, Row, TotaisData } from './visao-geral/visaoGeralTypes';
@@ -1262,13 +1262,13 @@ export function AdminHojeCards() {
 
           const [profsByIdRes, profsByEmailRes, asaasSubsRes] = await Promise.all([
             userIds.length > 0
-              ? supabase.from('profiles').select('id, display_name, email, is_premium, avatar_url').in('id', userIds)
+              ? supabase.from('profiles').select('id, display_name, email, is_premium, avatar_url, created_at').in('id', userIds)
               : { data: [] },
             emails.length > 0
-              ? supabase.from('profiles').select('id, display_name, email, is_premium, avatar_url').in('email', emails)
+              ? supabase.from('profiles').select('id, display_name, email, is_premium, avatar_url, created_at').in('email', emails)
               : { data: [] },
             userIds.length > 0
-              ? supabase.from('asaas_subscriptions').select('user_id, status, plano, valor, created_at, started_at').in('user_id', userIds)
+              ? supabase.from('asaas_subscriptions').select('user_id, status, plano, created_at, started_at, expires_at').in('user_id', userIds)
               : { data: [] },
           ]);
 
@@ -1285,7 +1285,9 @@ export function AdminHojeCards() {
           const asaasSubMap = new Map<string, any>();
           (asaasSubsRes.data || []).forEach((s: any) => {
             const st = (s.status || '').toUpperCase();
-            if (st === 'ACTIVE' || st === 'ACTIVE_GRACE' || st === 'CONFIRMED' || st === 'RECEIVED' || st === 'PAGA') {
+            const isCanceledWithAccess =
+              st === 'CANCELED' && Boolean(s.expires_at) && new Date(s.expires_at).getTime() > Date.now();
+            if (st === 'ACTIVE' || st === 'ACTIVE_GRACE' || st === 'CONFIRMED' || st === 'RECEIVED' || st === 'PAGA' || isCanceledWithAccess) {
               asaasSubMap.set(s.user_id, s);
             }
           });
@@ -1431,7 +1433,7 @@ export function AdminHojeCards() {
               acessos: e.acessos || 1,
               avatar_url: prof.avatar_url || null,
               is_premium: isUserPaid,
-              created_at: e.created_at,
+              created_at: prof.created_at || null,
               checkoutStatus,
               checkoutStatusLabel,
               checkoutDetalhes,
@@ -1553,7 +1555,7 @@ export function AdminHojeCards() {
           supabase.from('asaas_subscriptions').select('user_id, plano, status, expires_at, started_at, created_at').in('user_id', ids),
           supabase.from('play_subscriptions').select('user_id, product_id, status, expires_at, created_at').in('user_id', ids),
           supabase.from('apple_subscriptions').select('user_id, product_id, status, expires_at, start_time, created_at').in('user_id', ids),
-          supabase.from('app_events').select('user_id, metadata, event_name, created_at').in('user_id', ids).in('event_name', ['purchase', 'checkout_cc_aprovado', 'subscription_started']).order('created_at', { ascending: false }),
+          supabase.from('app_events').select('user_id, metadata, event_name, created_at').in('user_id', ids).in('event_name', ['purchase', 'checkout_cc_aprovado', 'checkout_pix_pago', 'subscription_started']).order('created_at', { ascending: false }),
           supabase.from('legacy_subscribers').select('claimed_user_id, email, tipo, status, expires_at, created_at').in('claimed_user_id', ids)
         ]);
 
@@ -1564,10 +1566,69 @@ export function AdminHojeCards() {
           ((profs as any[]) || []).map((p: any) => [p.id, { created_at: p.created_at, faixa_etaria: p.faixa_etaria, is_premium: p.is_premium, avatar_url: p.avatar_url, display_name: p.display_name }])
         );
 
+        // Mapear forma de pagamento (parcelado vs à vista) a partir dos eventos de compra
+        const paymentDetailMap = new Map<string, string>();
+        const purchaseCountByUser = new Map<string, number>();
+        (userPurchaseEvs || []).forEach((e: any) => {
+          if (e.user_id && e.event_name === 'purchase') {
+            purchaseCountByUser.set(e.user_id, (purchaseCountByUser.get(e.user_id) || 0) + 1);
+          }
+        });
+        (userPurchaseEvs || []).forEach((e: any) => {
+          if (!e.user_id || paymentDetailMap.has(e.user_id)) return;
+          const meta = e.metadata || {};
+          const planoLower = String(meta.plano || '').toLowerCase();
+          const billingType = String(meta.billingType || '').toUpperCase();
+          if (e.event_name === 'checkout_pix_pago' || billingType === 'PIX' || planoLower.includes('pix')) {
+            paymentDetailMap.set(e.user_id, 'À vista (PIX)');
+            return;
+          }
+          const rawVal = typeof meta.value === 'number' && meta.value > 0 ? meta.value : 0;
+          const nParcelasMeta = Number(meta.installmentCount || meta.parcelas || 0);
+          if (nParcelasMeta > 1 && rawVal > 0) {
+            paymentDetailMap.set(e.user_id, `${nParcelasMeta}x R$ ${rawVal.toFixed(2).replace('.', ',')}`);
+            return;
+          }
+          const isVit = !planoLower.includes('promo') && (planoLower.includes('vitalicio') || planoLower.includes('vitalício'));
+          const isAnual = planoLower.includes('anual') || planoLower.includes('promo');
+          const canonical = isVit ? PRECO_VITALICIO : isAnual ? PRECO_ANUAL : PRECO_MENSAL;
+          if (rawVal > 0 && rawVal < canonical * 0.6) {
+            // Estima o nº de parcelas comparando com JUROS_PARCELA ou contagem de eventos
+            const evCount = purchaseCountByUser.get(e.user_id) || 0;
+            let bestN = evCount >= 2 && evCount <= 12 ? evCount : 0;
+            if (!bestN) {
+              let bestDiff = Infinity;
+              for (const n of [2, 3, 4, 5, 6]) {
+                const expected = (canonical * (1 + (JUROS_PARCELA[n] ?? 0))) / n;
+                const diff = Math.abs(expected - rawVal);
+                if (diff < bestDiff) {
+                  bestDiff = diff;
+                  bestN = n;
+                }
+              }
+            }
+            paymentDetailMap.set(
+              e.user_id,
+              bestN > 1 ? `${bestN}x R$ ${rawVal.toFixed(2).replace('.', ',')}` : `Parcela R$ ${rawVal.toFixed(2).replace('.', ',')}`,
+            );
+          } else if (rawVal > 0) {
+            paymentDetailMap.set(e.user_id, 'À vista');
+          }
+        });
+
         // Mapear plano e preço de cada usuário para exibir na lista
         const subInfoMap = new Map<
           string,
-          { planValue: number; planTag: { plano: string; status: string; expires_at: string | null; autoRenewDisabled?: boolean } }
+          {
+            planValue: number;
+            planTag: {
+              plano: string;
+              status: string;
+              expires_at: string | null;
+              autoRenewDisabled?: boolean;
+              installmentInfo?: string | null;
+            };
+          }
         >();
 
         (userAsaasSubs || []).forEach((s: any) => {
@@ -1589,6 +1650,9 @@ export function AdminHojeCards() {
           const planName = (effectiveAnual && isPromo) ? 'Anual Promocional' : effectiveAnual ? 'Anual' : isVit ? 'Vitalício' : 'Mensal';
           const finalStatus = isAnualAnt || isAtivo || isCanceledWithAccess ? 'ACTIVE' : s.status;
           const finalExpiresAt = isVit ? null : s.expires_at;
+          const isPixPlan = planoLower.includes('pix');
+          const installmentInfo =
+            paymentDetailMap.get(s.user_id) ?? (isPixPlan ? 'À vista (PIX)' : null);
 
           subInfoMap.set(s.user_id, {
             planValue: planValor,
@@ -1597,6 +1661,7 @@ export function AdminHojeCards() {
               status: finalStatus,
               expires_at: finalExpiresAt,
               autoRenewDisabled: isCanceledWithAccess,
+              installmentInfo,
             },
           });
         });
@@ -1756,7 +1821,7 @@ export function AdminHojeCards() {
               funcaoPreferida: mapFav.get(rUid),
               tempo_tela: tempoMap.get(rUid) || null,
               acessos: (calcAcessos !== undefined && calcAcessos > 0) ? calcAcessos : (r.acessos || 1),
-              created_at: r.created_at || profData?.created_at || null,
+              created_at: profData?.created_at || r.created_at || null,
               faixaEtaria: r.faixaEtaria || profData?.faixa_etaria || null,
               isPremium: isUserPrem,
               planTag: finalPlanTag,

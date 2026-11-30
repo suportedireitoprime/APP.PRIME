@@ -132,6 +132,18 @@ export function VisaoGeralListaRow({ row: r, open, isNew, onSelect }: VisaoGeral
                   r.planValue || 0,
                 )}
               </span>
+              {r.planTag.installmentInfo && (
+                <span
+                  className={cn(
+                    'shrink-0 inline-flex items-center rounded-md border px-1.5 py-0.5 text-[9.5px] font-bold tabular-nums',
+                    r.planTag.installmentInfo.toLowerCase().includes('à vista')
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                      : 'bg-sky-500/10 border-sky-500/25 text-sky-300',
+                  )}
+                >
+                  {r.planTag.installmentInfo}
+                </span>
+              )}
               <span
                 className={cn(
                   'shrink-0 inline-flex items-center rounded-md border px-1.5 py-0.5 text-[9.5px] font-bold',
