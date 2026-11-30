@@ -97,10 +97,6 @@ const FlashcardsEstudo = () => {
           area: c.area,
           tema: c.tema,
           subtema: c.subtema,
-          exemplo: c.exemplo,
-          base_legal: c.base_legal,
-          dica: c.dica,
-          artigo_numero: c.artigo_numero,
         })),
         startIndex: idx,
       };

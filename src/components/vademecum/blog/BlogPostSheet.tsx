@@ -1,9 +1,10 @@
-// @ts-nocheck
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { getCurrentSessionUser } from "@/lib/authSessionCache";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowLeft,
+  Bookmark,
   ChevronDown,
   Clock,
   BookOpen,
@@ -18,7 +19,9 @@ import {
   AlertTriangle,
   Lightbulb,
   Scale,
+  Clapperboard,
 } from "lucide-react";
+import { useBlogFavorites } from "@/hooks/useBlogFavorites";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
@@ -66,7 +69,7 @@ function parseCallout(children: React.ReactNode): CalloutInfo | null {
   const firstNode = pContent[0];
   let prefix = "";
 
-  if (React.isValidElement(firstNode) && (firstNode.type === "strong" || firstNode.type === "b")) {
+  if (React.isValidElement<{ children?: React.ReactNode }>(firstNode) && (firstNode.type === "strong" || firstNode.type === "b")) {
     const rawStrong = firstNode.props.children;
     prefix = typeof rawStrong === "string" ? rawStrong : Array.isArray(rawStrong) ? rawStrong.join("") : String(rawStrong || "");
   } else if (typeof firstNode === "string") {
@@ -237,6 +240,13 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
   const [liked, setLiked] = useState(false);
   const [likeBusy, setLikeBusy] = useState(false);
   const [fontOpen, setFontOpen] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const { favoriteIds, toggleFavorite } = useBlogFavorites();
+  const isSaved = !!post && favoriteIds.includes(post.id);
+
+  useEffect(() => {
+    setIframeLoaded(false);
+  }, [post?.id]);
   // O conteúdo completo é carregado sob demanda (a lista vem sem markdown para
   // abrir o Blogger instantaneamente).
   const [conteudo, setConteudo] = useState<string>(post?.conteudo_md || "");
@@ -395,11 +405,99 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             className={
               inline
                 ? "relative h-full w-full bg-card border border-border rounded-2xl flex flex-col overflow-hidden shadow-xl"
-                : isDesktop
-                  ? "fixed z-50 inset-x-0 mx-auto top-[4vh] bottom-0 bg-card border border-b-0 border-border rounded-t-2xl flex flex-col w-[1080px] max-w-[94vw] shadow-2xl overflow-hidden 2xl:w-[1200px]"
-                  : "fixed inset-x-0 bottom-0 z-50 h-[90vh] bg-card rounded-t-3xl flex flex-col overflow-hidden shadow-2xl mx-auto max-w-3xl pb-[var(--sai-bottom,0px)]"
+                : post.html_url
+                  ? "fixed inset-0 z-50 bg-[#09090B] flex flex-col overflow-hidden pb-[var(--sai-bottom,env(safe-area-inset-bottom,0px))]"
+                  : isDesktop
+                    ? "fixed z-50 inset-x-0 mx-auto top-[4vh] bottom-0 bg-card border border-b-0 border-border rounded-t-2xl flex flex-col w-[1080px] max-w-[94vw] shadow-2xl overflow-hidden 2xl:w-[1200px]"
+                    : "fixed inset-x-0 bottom-0 z-50 h-[90vh] bg-card rounded-t-3xl flex flex-col overflow-hidden shadow-2xl mx-auto max-w-3xl pb-[var(--sai-bottom,0px)]"
             }
           >
+            {post.html_url ? (
+              <div className="flex flex-col h-full w-full">
+                {/* Barra superior nativa do leitor interativo */}
+                <header className="shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.5rem+var(--sai-top,env(safe-area-inset-top,0px)))] pb-2.5 bg-[#0D0D10]/95 backdrop-blur-md border-b border-white/10">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <button
+                      onClick={handleClose}
+                      aria-label="Voltar"
+                      className="w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white active:scale-95 transition-all cursor-pointer"
+                    >
+                      <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
+                    </button>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+                        <span className="truncate">{post.tema || "Leis"}</span>
+                        <span className="text-zinc-600">•</span>
+                        <span className="inline-flex items-center gap-1 text-zinc-400 normal-case font-normal">
+                          <Clapperboard className="w-3 h-3 text-sky-400" />
+                          Artigo + Animação Narrada
+                        </span>
+                      </div>
+                      <h2 className="font-serif font-bold text-sm sm:text-base text-white truncate leading-snug">
+                        {post.titulo}
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button
+                      onClick={() => toggleFavorite(post.id)}
+                      aria-label={isSaved ? "Remover dos salvos" : "Salvar artigo"}
+                      className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                        isSaved
+                          ? "bg-sky-500/20 border-sky-400/40 text-sky-400"
+                          : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
+                      }`}
+                    >
+                      <Bookmark className={`w-5 h-5 ${isSaved ? "fill-current" : ""}`} />
+                    </button>
+                    <button
+                      onClick={toggleLike}
+                      aria-label={liked ? "Descurtir" : "Curtir"}
+                      className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                        liked
+                          ? "bg-rose-500 border-rose-400 text-white"
+                          : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
+                      }`}
+                    >
+                      <Heart className={`w-5 h-5 ${liked ? "fill-current" : ""}`} />
+                    </button>
+                    <button
+                      onClick={() => setCommentsOpen(true)}
+                      aria-label="Comentários"
+                      className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition-all cursor-pointer active:scale-95"
+                    >
+                      <MessageCircle className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() => setShareOpen(true)}
+                      aria-label="Compartilhar"
+                      className="w-11 h-11 flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/25 transition-all cursor-pointer active:scale-95"
+                    >
+                      <Share2 className="w-5 h-5" />
+                    </button>
+                  </div>
+                </header>
+
+                {/* Container do Artigo HTML Editorial + Animação Narrada */}
+                <div className="relative flex-1 w-full bg-[#09090B]">
+                  {!iframeLoaded && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090B] text-zinc-400 z-10 pointer-events-none">
+                      <div className="w-10 h-10 rounded-full border-2 border-sky-400/30 border-t-sky-400 animate-spin" />
+                      <span className="text-xs font-serif italic">Carregando artigo e animação narrada...</span>
+                    </div>
+                  )}
+                  <iframe
+                    key={post.id}
+                    src={post.html_url}
+                    title={post.titulo}
+                    onLoad={() => setIframeLoaded(true)}
+                    allow="autoplay; fullscreen"
+                    className="w-full h-full border-0 block bg-white"
+                  />
+                </div>
+              </div>
+            ) : (
             <div ref={scrollRef} className="flex-1 overflow-y-auto pb-8 relative">
               <div
                 className={`relative w-full overflow-hidden ${
@@ -414,7 +512,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   alt={post.titulo}
                   className="absolute inset-0 h-full w-full object-cover object-top bg-black"
                   decoding="async"
-                  fetchpriority="high"
+                  fetchPriority="high"
                 />
 
                 <FloatingCoverIcons seed={post.id.length + (post.titulo?.length || 0)} count={7} />
@@ -709,6 +807,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 <div className="h-24" />
               </div>
             </div>
+            )}
           </motion.div>
 
           <ShareSheet

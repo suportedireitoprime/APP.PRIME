@@ -10,7 +10,7 @@ import { bundle } from "@/services/offlineBundle";
 import { mapRawBlogPosts, type RawPost } from "@/lib/blog/blogCoverGenerator";
 import { readCacheJson, writeCacheJson, removeCacheKey } from "@/lib/cacheStorage";
 
-const KEY = "blog:posts:v18";
+const KEY = "blog:posts:v19";
 const LEGACY_KEYS = [
   "blog:posts:v1",
   "blog:posts:v2",
@@ -29,10 +29,11 @@ const LEGACY_KEYS = [
   "blog:posts:v15",
   "blog:posts:v16",
   "blog:posts:v17",
+  "blog:posts:v18",
 ];
 
 const LISTA_COLS =
-  "id, titulo, resumo, imagem_url, categoria, autor, tempo_leitura_min, data_publicacao, created_at";
+  "id, slug, titulo, resumo, imagem_url, imagem_thumb_url, html_url, animacao_url, categoria, autor, tempo_leitura_min, data_publicacao, created_at";
 
 type Cached = { at: number; posts: BlogPost[] };
 
@@ -65,12 +66,20 @@ export function useBlogPostsCache() {
           .order("data_publicacao", { ascending: false })
           .order("created_at", { ascending: false })
           .limit(800);
-        rows = (data as RawPost[]) ?? null;
+        rows = (data as unknown as RawPost[]) ?? null;
       } catch {}
 
       if (!rows || rows.length === 0) {
         const bundled = await bundle.blogPosts<RawPost>();
         if (bundled.length > 0) rows = bundled;
+      }
+      if (!rows || rows.length === 0) {
+        try {
+          const mod = await import("@/data/blogCatalog.json");
+          if (Array.isArray(mod.default) && mod.default.length > 0) {
+            rows = mod.default as RawPost[];
+          }
+        } catch {}
       }
       if (cancelled) return;
       if (rows && rows.length > 0) {

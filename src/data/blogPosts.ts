@@ -21,14 +21,20 @@ export type BlogTema =
   | "Câmara dos Deputados"
   | "Carreiras Jurídicas"
   | "Atualidades Jurídicas"
-  | "Jurisprudência";
+  | "Jurisprudência"
+  | "Hermenêutica"
+  | "Leis Especiais";
 
 export interface BlogPost {
   id: string;
+  slug?: string | null;
   titulo: string;
   resumo: string;
   conteudo_md: string;
   imagem_url: string;
+  imagem_thumb_url?: string | null;
+  html_url?: string | null;
+  animacao_url?: string | null;
   tema: BlogTema;
   autor: string;
   data_publicacao: string; // ISO
@@ -64,6 +70,8 @@ export const TEMAS: BlogTema[] = [
   "Carreiras Jurídicas",
   "Atualidades Jurídicas",
   "Jurisprudência",
+  "Hermenêutica",
+  "Leis Especiais",
 ];
 
 // Cada tema tem sua própria paleta visual refinada
@@ -208,5 +216,17 @@ export const TEMA_COLORS: Record<
     chip: "#6ee7b7",
     chipText: "#052e2b",
     accent: "#a7f3d0",
+  },
+  Hermenêutica: {
+    bg: "linear-gradient(135deg, #241238 0%, #3d1d5e 60%, #6d28d9 100%)",
+    chip: "#c4b5fd",
+    chipText: "#241238",
+    accent: "#ddd6fe",
+  },
+  "Leis Especiais": {
+    bg: "linear-gradient(135deg, #2b1408 0%, #5c2b12 60%, #c2410c 100%)",
+    chip: "#fdba74",
+    chipText: "#2b1408",
+    accent: "#fed7aa",
   },
 };

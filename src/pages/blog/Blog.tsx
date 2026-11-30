@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
-import { Search, X, Clock, Star, Bookmark, BookOpen } from "lucide-react";
-import { toast } from "sonner";
+import { Search, X, Clock, Star, Bookmark, BookOpen, Clapperboard } from "lucide-react";
 import type { BlogPost } from "@/data/blogPosts";
 import BlogPostSheet from "@/components/vademecum/blog/BlogPostSheet";
 import { useBlogPostsCache } from "@/hooks/useBlogPostsCache";
+import { useBlogFavorites } from "@/hooks/useBlogFavorites";
 import { useFeatureLimit } from "@/hooks/useFeatureLimit";
 import PremiumGate from "@/components/PremiumGate";
 import { recordActivity } from "@/lib/continuity";
@@ -41,85 +41,74 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: "todos",
     label: "Todos",
-    title: "Siga sua curiosidade jurídica.",
-    subtitle: "Descubra teses, artigos e reflexões profundas que valem o seu tempo.",
+    title: "Série Leis · Artigos com Animação Narrada.",
+    subtitle: "Domine a estrutura das leis, processo legislativo e interpretação jurídica.",
     coverImg: blogRomaCover,
   },
   {
     id: "em-alta",
     label: "Em Alta",
-    title: "O que o mundo jurídico debate agora.",
-    subtitle: "Os temas mais consultados, comentados e lidos pela comunidade jurídica.",
+    title: "Os artigos mais acessados agora.",
+    subtitle: "Os temas mais consultados, comentados e assistidos pela comunidade.",
     coverImg: emAltaImg,
   },
   {
-    id: "filosofia",
-    label: "Filosofia",
-    title: "Pense além da letra fria da lei.",
-    subtitle: "Grandes pensadores, dilemas éticos e as origens da teoria da justiça.",
-    coverImg: filosofiaImg,
-  },
-  {
     id: "constitucional",
-    label: "Constitucional",
-    title: "O guardião dos direitos fundamentais.",
-    subtitle: "Controle de constitucionalidade, garantias individuais e o pacto republicano.",
+    label: "Constituição",
+    title: "Constituição, PECs e competências.",
+    subtitle: "A pirâmide das normas, emendas constitucionais e repartição de competências.",
     coverImg: constitucionalImg,
   },
   {
-    id: "penal",
-    label: "Direito Penal",
-    title: "Garantismo e dogmática penal.",
-    subtitle: "Teoria do crime, execução da pena e limites do poder punitivo estatal.",
-    coverImg: penalImg,
-  },
-  {
-    id: "stf",
-    label: "STF & Tribunais",
-    title: "Precedentes que moldam o país.",
-    subtitle: "Grandes julgamentos, repercussão geral e as teses da Suprema Corte.",
+    id: "processo-legislativo",
+    label: "Processo Legislativo",
+    title: "Como nasce uma lei no Brasil.",
+    subtitle: "Iniciativa, comissões, votação na Câmara e Senado, sanção, veto e promulgação.",
     coverImg: stfImg,
   },
   {
-    id: "civil",
-    label: "Civil & Contratos",
-    title: "Relações privadas em evolução.",
-    subtitle: "Contratos modernos, responsabilidade civil, direito imobiliário e famílias.",
+    id: "estrutura-leis",
+    label: "Estrutura das Leis",
+    title: "Artigos, incisos, alíneas e vigência.",
+    subtitle: "Aprenda a ler, citar e entender cada parte de um texto legal.",
+    coverImg: carreirasImg,
+  },
+  {
+    id: "hermeneutica",
+    label: "Hermenêutica",
+    title: "Como se interpreta e aplica a lei.",
+    subtitle: "Interpretação literal, histórica, sistemática, teleológica e retroatividade.",
+    coverImg: filosofiaImg,
+  },
+  {
+    id: "conceitos",
+    label: "Fontes & Conceitos",
+    title: "Fontes do Direito e fundamentos.",
+    subtitle: "Lei, costume, doutrina, jurisprudência e a diferença entre regra e norma.",
     coverImg: civilImg,
   },
   {
-    id: "carreiras",
-    label: "Carreiras",
-    title: "Estratégia e prática jurídica.",
-    subtitle: "Técnicas de estudo para concursos de ponta, advocacia e rotina forense.",
-    coverImg: carreirasImg,
+    id: "leis-especiais",
+    label: "Leis Especiais",
+    title: "Leis que transformaram o cotidiano.",
+    subtitle: "CDC, ECA, Lei Maria da Penha, LGPD e Marco Civil da Internet.",
+    coverImg: penalImg,
   },
   {
     id: "salvos",
     label: "Salvos",
     title: "Sua estante de leituras.",
-    subtitle: "Artigos que você marcou para ler com atenção ou consultar mais tarde.",
+    subtitle: "Artigos salvos sincronizados com a sua conta.",
     coverImg: salvosImg,
   },
   {
     id: "recentes",
     label: "Recentes",
     title: "Lidos recentemente.",
-    subtitle: "Continue a leitura de artigos consultados recentemente.",
+    subtitle: "Continue de onde parou nos artigos consultados.",
     coverImg: blogRomaCover,
   },
 ];
-
-function readFavoritesFromStorage(): string[] {
-  try {
-    const raw = localStorage.getItem("blog:favorites");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {}
-  return [];
-}
 
 function readRecentsFromStorage(): string[] {
   try {
@@ -142,7 +131,7 @@ const Blog = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readFavoritesFromStorage());
+  const { favoriteIds, toggleFavorite: handleToggleFavorite } = useBlogFavorites();
   const [recentIds, setRecentIds] = useState<string[]>(() => readRecentsFromStorage());
 
   const { canUse, register, used, config } = useFeatureLimit("blog_read");
@@ -176,34 +165,13 @@ const Blog = () => {
 
   // Listener para sincronizar os favoritos em tempo real
   useEffect(() => {
-    const syncFavs = () => {
-      setFavoriteIds(readFavoritesFromStorage());
+    const syncRecents = () => {
       setRecentIds(readRecentsFromStorage());
     };
-    window.addEventListener("blog:favorites-updated", syncFavs);
-    window.addEventListener("storage", syncFavs);
+    window.addEventListener("storage", syncRecents);
     return () => {
-      window.removeEventListener("blog:favorites-updated", syncFavs);
-      window.removeEventListener("storage", syncFavs);
+      window.removeEventListener("storage", syncRecents);
     };
-  }, []);
-
-  const handleToggleFavorite = useCallback((postId: string) => {
-    haptic.selection();
-    const current = readFavoritesFromStorage();
-    let updated: string[];
-    if (current.includes(postId)) {
-      updated = current.filter((id) => id !== postId);
-      toast.success("Artigo removido dos salvos");
-    } else {
-      updated = [...current, postId];
-      toast.success("Artigo salvo na sua estante!");
-    }
-    try {
-      localStorage.setItem("blog:favorites", JSON.stringify(updated));
-    } catch {}
-    setFavoriteIds(updated);
-    window.dispatchEvent(new Event("blog:favorites-updated"));
   }, []);
 
   // Filtragem dos posts
@@ -215,44 +183,18 @@ const Blog = () => {
       if (trendingIds && trendingIds.length) {
         result = result.filter((p) => trendingIds.includes(p.id));
       }
-    } else if (activeCategory === "filosofia") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("filosofia") ||
-          p.tema === "Clássicos"
-      );
     } else if (activeCategory === "constitucional") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("constitucional") ||
-          p.tema?.toLowerCase().includes("leis")
-      );
-    } else if (activeCategory === "penal") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("penal") ||
-          p.tema?.toLowerCase().includes("inquisicao")
-      );
-    } else if (activeCategory === "stf") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("stf") ||
-          p.tema?.toLowerCase().includes("jurisprudência")
-      );
-    } else if (activeCategory === "civil") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("civil") ||
-          p.tema?.toLowerCase().includes("trabalho") ||
-          p.tema?.toLowerCase().includes("tributário")
-      );
-    } else if (activeCategory === "carreiras") {
-      result = result.filter(
-        (p) =>
-          p.tema?.toLowerCase().includes("carreira") ||
-          p.tema?.toLowerCase().includes("iniciante") ||
-          p.tema?.toLowerCase().includes("curiosidade")
-      );
+      result = result.filter((p) => p.tema === "Direito Constitucional");
+    } else if (activeCategory === "processo-legislativo") {
+      result = result.filter((p) => p.tema === "Processo Legislativo");
+    } else if (activeCategory === "estrutura-leis") {
+      result = result.filter((p) => p.tema === "Estrutura de Leis");
+    } else if (activeCategory === "hermeneutica") {
+      result = result.filter((p) => p.tema === "Hermenêutica");
+    } else if (activeCategory === "conceitos") {
+      result = result.filter((p) => p.tema === "Conceitos Fundamentais" || p.tema === "Leis");
+    } else if (activeCategory === "leis-especiais") {
+      result = result.filter((p) => p.tema === "Leis Especiais");
     } else if (activeCategory === "salvos") {
       result = result.filter((p) => favoriteIds.includes(p.id));
     } else if (activeCategory === "recentes") {
@@ -349,7 +291,7 @@ const Blog = () => {
         }}
         onEstatistica={() => {
           haptic.selection();
-          setActiveCategory("filosofia");
+          setActiveCategory("constitucional");
         }}
         onFavoritos={() => {
           haptic.selection();
@@ -359,7 +301,7 @@ const Blog = () => {
       />
 
       {/* ── Conteúdo Principal em Layout Responsivo (Mobile, Tablet, Desktop) ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Barra de Pesquisa com Ícone Azul Claro em Destaque */}
         <div className="relative mb-5 max-w-2xl">
           <Search className="w-5 h-5 text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.7)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10" strokeWidth={2.4} />
@@ -457,7 +399,7 @@ const Blog = () => {
                     {/* Capa em Proporção de Livro / Audiobook (3:4) com cantos curvados */}
                     <div className="relative w-[76px] h-[102px] sm:w-[84px] sm:h-[112px] shrink-0 rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md">
                       <img
-                        src={blogThumb(post.imagem_url, 160)}
+                        src={post.imagem_thumb_url || blogThumb(post.imagem_url, 320)}
                         alt={post.titulo}
                         loading={idx < 8 ? "eager" : "lazy"}
                         fetchPriority={idx < 4 ? "high" : "auto"}
@@ -526,10 +468,17 @@ const Blog = () => {
                         <span>{post.tempo_leitura_min || 8} min</span>
                       </span>
                       <span className="text-zinc-600">•</span>
-                      <span className="flex items-center gap-1 font-semibold text-zinc-300">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        <span>4.9</span>
-                      </span>
+                      {post.html_url ? (
+                        <span className="flex items-center gap-1 font-semibold text-sky-400">
+                          <Clapperboard className="w-3.5 h-3.5" />
+                          <span>Animação</span>
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 font-semibold text-zinc-300">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <span>4.9</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

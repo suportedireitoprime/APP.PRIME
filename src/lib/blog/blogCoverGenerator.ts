@@ -17,15 +17,19 @@ import hartDworkinImg from "@/assets/blog/hart-dworkin.webp";
 
 export type RawPost = {
   id: string;
+  slug?: string | null;
   titulo: string;
   resumo: string;
   conteudo_md?: string;
   imagem_url: string;
+  imagem_thumb_url?: string | null;
+  html_url?: string | null;
+  animacao_url?: string | null;
   categoria: string;
   autor: string;
   tempo_leitura_min: number;
   data_publicacao: string;
-  created_at: string;
+  created_at?: string;
 };
 
 function createVectorSvgCover(categoria: string, titulo: string): string {
@@ -470,12 +474,16 @@ function resolveCover(p: RawPost): string {
 export function mapRawBlogPosts(rows: RawPost[]): BlogPost[] {
   return rows.map((p) => ({
     id: p.id,
+    slug: p.slug ?? p.id,
     titulo: p.titulo,
     resumo: p.resumo,
     conteudo_md: p.conteudo_md ?? "",
     imagem_url: resolveCover(p),
-    tema: (TEMAS.includes(p.categoria as BlogTema) ? p.categoria : "Curiosidades") as BlogTema,
-    autor: !p.autor || p.autor === "Redação OAB na Risca" ? "Redação Estudos Jurídicos" : p.autor,
+    imagem_thumb_url: p.imagem_thumb_url ?? null,
+    html_url: p.html_url ?? null,
+    animacao_url: p.animacao_url ?? null,
+    tema: (TEMAS.includes(p.categoria as BlogTema) ? p.categoria : "Leis") as BlogTema,
+    autor: !p.autor || p.autor === "Redação OAB na Risca" ? "Direito Prime" : p.autor,
     tempo_leitura_min: p.tempo_leitura_min,
     data_publicacao: p.data_publicacao,
   }));
