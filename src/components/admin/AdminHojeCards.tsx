@@ -1565,12 +1565,17 @@ export function AdminHojeCards() {
         );
 
         // Mapear plano e preço de cada usuário para exibir na lista
-        const subInfoMap = new Map<string, { planValue: number; planTag: { plano: string; status: string; expires_at: string | null } }>();
+        const subInfoMap = new Map<
+          string,
+          { planValue: number; planTag: { plano: string; status: string; expires_at: string | null; autoRenewDisabled?: boolean } }
+        >();
 
         (userAsaasSubs || []).forEach((s: any) => {
           if (!s.user_id) return;
           const st = (s.status || '').toUpperCase();
           const isAtivo = st === 'ACTIVE' || st === 'ACTIVE_GRACE' || st === 'CONFIRMED' || st === 'RECEIVED' || st === 'PAGA';
+          const isCanceledWithAccess =
+            st === 'CANCELED' && Boolean(s.expires_at) && new Date(s.expires_at).getTime() > Date.now();
           const planoLower = (s.plano || '').toLowerCase();
           const isPromo = planoLower.includes('promocional') || planoLower.includes('promo');
           const isAnual = planoLower.includes('anual');
@@ -1582,12 +1587,17 @@ export function AdminHojeCards() {
           const effectiveAnual = isAnual && !isAnualAnt;
           const planValor = isVit ? PRECO_VITALICIO : effectiveAnual ? PRECO_ANUAL : PRECO_MENSAL;
           const planName = (effectiveAnual && isPromo) ? 'Anual Promocional' : effectiveAnual ? 'Anual' : isVit ? 'Vitalício' : 'Mensal';
-          const finalStatus = isAnualAnt ? 'ACTIVE' : (isAtivo ? 'ACTIVE' : s.status);
+          const finalStatus = isAnualAnt || isAtivo || isCanceledWithAccess ? 'ACTIVE' : s.status;
           const finalExpiresAt = isVit ? null : s.expires_at;
 
           subInfoMap.set(s.user_id, {
             planValue: planValor,
-            planTag: { plano: planName, status: finalStatus, expires_at: finalExpiresAt }
+            planTag: {
+              plano: planName,
+              status: finalStatus,
+              expires_at: finalExpiresAt,
+              autoRenewDisabled: isCanceledWithAccess,
+            },
           });
         });
 

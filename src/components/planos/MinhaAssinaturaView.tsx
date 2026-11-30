@@ -240,8 +240,8 @@ export default function MinhaAssinaturaView({
           {/* Badges de Status */}
           <div className="flex flex-wrap items-center gap-2">
             {isCancelled ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-sans text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                <XCircle className="w-3.5 h-3.5" /> Renovação cancelada
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-sans text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                <XCircle className="w-3.5 h-3.5" /> Não renova · Cancelada
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-sans text-[11px] font-bold uppercase tracking-wider shadow-sm">

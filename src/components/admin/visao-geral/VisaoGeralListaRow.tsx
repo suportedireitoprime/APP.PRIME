@@ -146,12 +146,26 @@ export function VisaoGeralListaRow({ row: r, open, isNew, onSelect }: VisaoGeral
               >
                 {formatStatusPt(r.planTag.status)}
               </span>
+              {r.planTag.autoRenewDisabled && (
+                <span
+                  title="Renovação automática desativada — não será cobrado novamente"
+                  className="shrink-0 inline-flex items-center rounded-md border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-amber-300"
+                >
+                  NÃO RENOVA
+                </span>
+              )}
               {r.planTag.expires_at && (
                 <span
                   className="shrink-0 inline-flex items-center text-[10px] font-medium text-muted-foreground/80 truncate"
                   title={`Expira em: ${r.planTag.expires_at}`}
                 >
-                  Até {r.planTag.expires_at}
+                  Até{' '}
+                  {(() => {
+                    const d = new Date(r.planTag.expires_at);
+                    return isNaN(d.getTime())
+                      ? r.planTag.expires_at
+                      : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                  })()}
                 </span>
               )}
             </>
