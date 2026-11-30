@@ -4,7 +4,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import path from "node:path";
 import fs from "node:fs";
 
-export default defineConfig({
+const baseConfig = defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
@@ -104,3 +104,24 @@ export default defineConfig({
     },
   },
 });
+
+export default async (env: Parameters<typeof baseConfig>[0]) => {
+  const cfg = await baseConfig(env);
+  const stripTsconfigPaths = (items: unknown[]): unknown[] =>
+    items.flatMap((p) => {
+      if (Array.isArray(p)) return [stripTsconfigPaths(p)];
+      if (p && typeof p === "object" && (p as { name?: string }).name === "vite-tsconfig-paths") {
+        return [];
+      }
+      return [p];
+    });
+
+  return {
+    ...cfg,
+    plugins: Array.isArray(cfg.plugins) ? stripTsconfigPaths(cfg.plugins) : cfg.plugins,
+    resolve: {
+      ...cfg.resolve,
+      tsconfigPaths: true,
+    },
+  };
+};
