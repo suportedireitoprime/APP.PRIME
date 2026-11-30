@@ -351,7 +351,7 @@ const Blog = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar teses, doutrina, autores ou temas..."
+            placeholder="Buscar artigos, leis, temas ou processo legislativo..."
             className="w-full rounded-2xl bg-[#141416]/95 border border-white/10 pl-12 pr-10 py-3.5 text-sm text-white placeholder:text-zinc-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30 transition-all font-sans shadow-lg shadow-black/40 backdrop-blur-md"
           />
           {searchQuery && (

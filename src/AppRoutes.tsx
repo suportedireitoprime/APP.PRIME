@@ -290,6 +290,7 @@ const AdminOmniRouteTeste = lazyWithRetry(() => import("./pages/admin/AdminOmniR
 const Audioaulas = lazyWithRetry(routePrefetch.audioaulas);
 const Audioleis = lazyWithRetry(routePrefetch.audioLeis);
 const Animacoes = lazyWithRetry(routePrefetch.animacoes);
+const AnimacoesLista = lazyWithRetry(() => import('./pages/animacoes/AnimacoesLista'));
 const Audiobooks = lazyWithRetry(routePrefetch.audiobooks);
 const Assinatura = lazyWithRetry(() => import("./pages/assinatura/Assinatura.tsx"));
 const PlanosAtivos = lazyWithRetry(() => import("./pages/assinatura/PlanosAtivos.tsx"));
@@ -963,6 +964,7 @@ function AnimatedRoutes() {
           <Route path="/audioleis/:leiId" element={<ProtectedRoute><PageTransition instant><Audioleis /></PageTransition></ProtectedRoute>} />
           <Route path="/audio-leis" element={<ProtectedRoute><PageTransition instant><Audioleis /></PageTransition></ProtectedRoute>} />
           <Route path="/animacoes" element={<ProtectedRoute><PageTransition instant><Animacoes /></PageTransition></ProtectedRoute>} />
+          <Route path="/animacoes/lista/:tipo" element={<ProtectedRoute><PageTransition instant><AnimacoesLista /></PageTransition></ProtectedRoute>} />
           <Route path="/animacoes/:slug" element={<ProtectedRoute><PageTransition instant><Animacoes /></PageTransition></ProtectedRoute>} />
 
           <Route path="/me-explique" element={<ProtectedRoute><PageTransition instant><MeExplique /></PageTransition></ProtectedRoute>} />

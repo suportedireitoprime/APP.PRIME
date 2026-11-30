@@ -1,7 +1,6 @@
 import React, { memo } from 'react';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BarChart3, ChevronRight, Flame, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { AudioActionShortcuts } from '@/components/audio/AudioActionShortcuts';
 import { haptic } from '@/lib/nativeHaptics';
 import { resetGlobalScroll } from '@/lib/scrollUtils';
 import blogRomaCover from '@/assets/blog/blog-roma-antiga-cover.webp';
@@ -97,16 +96,10 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
         </header>
 
         {/* Conteúdo: Tipografia de Marca Minimalista alinhada ao VadeMecumHero */}
-        <div className="relative z-10 pt-2 xs:pt-2.5 sm:pt-3 pb-2 flex-1 flex flex-col justify-start min-h-[110px] xs:min-h-[120px] sm:min-h-[135px]">
+        <div className="relative z-10 pt-2 xs:pt-2.5 sm:pt-3 pb-4 flex flex-col justify-start min-h-[110px] xs:min-h-[120px] sm:min-h-[135px]">
           <div className="flex flex-col items-start text-left gap-1 z-10 relative ml-4 sm:ml-6 max-w-[285px]">
             {/* Espaçador calibrado para o botão de voltar */}
             <div className="h-[48px] xs:h-[54px] sm:h-[60px] mb-1 xs:mb-1.5 shrink-0 w-full" aria-hidden="true" />
-
-            {/* Pill de Categoria / Contagem */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-bold tracking-widest uppercase mb-1 shadow-sm backdrop-blur-md">
-              <BookOpen className="w-3 h-3 text-sky-300" />
-              <span>{totalArtigos} Artigos Publicados</span>
-            </div>
 
             {/* Tipografia de Marca no Padrão Editorial Playfair Display */}
             <h1 className="tracking-tight leading-[1.02] drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
@@ -122,27 +115,59 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
             <div className="mt-2 flex items-start text-left gap-2">
               <div className="w-[3px] h-8 bg-gradient-to-b from-[#38bdf8] via-[#0ea5e9] to-[#0369a1] rounded-full shrink-0 mt-0.5 shadow-[0_0_12px_rgba(56,189,248,0.7)]" />
               <p className="font-serif italic text-white/95 text-[11px] sm:text-[12px] leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                Teses, reflexões e doutrina clássica.
+                Artigos com animação narrada.
                 <br />
-                Do Fórum Romano ao direito moderno.
+                Entenda cada lei na prática.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Atalhos Rápidos com Esquema Azul Claro Celeste (Sky) */}
-        <div className="relative z-10 px-4 sm:px-6 pt-1 pb-3 sm:pb-4">
-          <AudioActionShortcuts
-            colorScheme="sky"
-            onRecentes={onRecentes}
-            onEmAlta={onEmAlta}
-            onEstatistica={onEstatistica}
-            onFavoritos={onFavoritos}
-            onTrilhas={onTrilhas || onFavoritos}
-            badgeRecentes={totalRecentes}
-            badgeFavoritos={totalFavoritos}
-            hideFavoritos
-          />
+        {/* Barra Inferior Integrada no mesmo design do VadeMecumQuickActions */}
+        <div className="relative z-10 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-black/60">
+          {[
+            {
+              label: 'Recentes',
+              icon: History,
+              onClick: onRecentes,
+              badge: totalRecentes,
+            },
+            {
+              label: 'Em alta',
+              icon: Flame,
+              onClick: onEmAlta,
+              badge: 0,
+            },
+            {
+              label: 'Temas',
+              icon: BarChart3,
+              onClick: onEstatistica,
+              badge: 0,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  item.onClick?.();
+                }}
+                aria-label={`Abrir ${item.label}`}
+                className="group min-h-[52px] sm:min-h-[58px] py-3.5 sm:py-4 px-1.5 sm:px-3 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] font-bold tracking-tight text-white/85 hover:text-white hover:bg-sky-600/25 active:bg-sky-600/35 transition-colors cursor-pointer min-w-0 touch-manipulation"
+              >
+                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 text-sky-300" strokeWidth={2} />
+                <span className="truncate">{item.label}</span>
+                {item.badge > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-sky-500 text-[10px] font-extrabold text-white leading-tight">
+                    {item.badge}
+                  </span>
+                )}
+                <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-white/40 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all" />
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

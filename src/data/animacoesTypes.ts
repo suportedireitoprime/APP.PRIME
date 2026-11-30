@@ -9,6 +9,16 @@ export interface AnimacaoHomeItem {
   exameRef: string | null;
   capaR2Url?: string | null;
   capaThumbR2Url?: string | null;
+  htmlR2Url?: string;
+}
+
+export type AnimacaoTipo = 'conceituais' | 'interativas';
+
+export function isAnimacaoInterativa(item: Pick<AnimacaoHomeItem, 'capaR2Url' | 'htmlR2Url'>): boolean {
+  return Boolean(
+    item.capaR2Url?.includes('animacoes-questoes') ||
+      item.htmlR2Url?.includes('animacoes-questoes')
+  );
 }
 
 export interface AnimacaoItem extends AnimacaoHomeItem {
