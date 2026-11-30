@@ -4,7 +4,7 @@ import { Radio, UserPlus, Sparkles, Zap, DollarSign, Check, RefreshCw, Repeat } 
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { rotaParaFuncao } from '@/lib/rotaFuncoes';
-import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO } from '@/lib/precos';
+import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL } from '@/lib/precos';
 import { isAnualAntigo } from '@/hooks/useSubscription';
 import { isAdminEmail } from '@/lib/adminEmails';
 import type { CardId, CountsState, PeriodoId, Row, TotaisData } from './visao-geral/visaoGeralTypes';
@@ -574,24 +574,41 @@ export function AdminHojeCards() {
           const isPromo = plano.includes('promocional') || plano.includes('promo');
           const isAnual = plano.includes('anual');
           const isVit = !isPromo && (plano.includes('vitalicio') || plano.includes('vitalício') || plano.includes('vital'));
-          const isMensal = !isVit && !isAnual;
           const planName = (isAnual && isPromo) ? 'anual_promocional' : plano;
+
+          const precoCanonico = isVit
+            ? PRECO_VITALICIO
+            : isPromo
+              ? PRECO_VITALICIO_PROMOCIONAL
+              : isAnual
+                ? PRECO_ANUAL
+                : PRECO_MENSAL;
+          const totalMeta = typeof meta.total_value === 'number' && meta.total_value > 0 ? meta.total_value : 0;
+          // Se o webhook gravou apenas o valor de 1 parcela (ex.: 17,35 de 6x no anual de 89,90), usa o total/preço do plano
+          const valorEfetivo =
+            totalMeta > 0
+              ? totalMeta
+              : (isAnual || isVit || isPromo) && valorReal < precoCanonico * 0.6
+                ? precoCanonico
+                : valorReal;
 
           const hadPriorSub = hasPriorSubscription(e.user_id, em);
 
           if (hadPriorSub) {
-            if (!renewUsers.has(uid) && !subUsers.has(uid)) {
-              renewUsers.set(uid, { plano: planName, valor: valorReal });
-            } else if (renewUsers.has(uid) && valorReal > 0) {
-              renewUsers.set(uid, { plano: planName, valor: valorReal });
+            const existing = renewUsers.get(uid);
+            if (!existing && !subUsers.has(uid)) {
+              renewUsers.set(uid, { plano: planName, valor: valorEfetivo });
+            } else if (existing && valorEfetivo > existing.valor) {
+              renewUsers.set(uid, { plano: planName, valor: valorEfetivo });
             }
           } else {
             // Nova compra de hoje (1º mês do usuário real sem assinatura prévia)
             renewUsers.delete(uid);
-            if (!subUsers.has(uid)) {
-              subUsers.set(uid, { plano: planName, valor: valorReal });
-            } else if (valorReal > 0) {
-              subUsers.set(uid, { plano: planName, valor: valorReal });
+            const existing = subUsers.get(uid);
+            if (!existing) {
+              subUsers.set(uid, { plano: planName, valor: valorEfetivo });
+            } else if (valorEfetivo > existing.valor) {
+              subUsers.set(uid, { plano: planName, valor: valorEfetivo });
             }
           }
         });

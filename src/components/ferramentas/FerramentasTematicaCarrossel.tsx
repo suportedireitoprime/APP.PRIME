@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, ChevronRight, Clapperboard, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { cdnImg, prefetchImages } from '@/lib/cdnImg';
 import { haptic } from '@/lib/nativeHaptics';
 import CarouselDots from '@/components/vademecum/home/carousel/CarouselDots';
 import type { TematicaJuridicaItem } from '@/pages/ferramentas/TematicaJuridica';
@@ -38,13 +39,10 @@ export const FerramentasTematicaCarrossel = memo(function FerramentasTematicaCar
 
   useEffect(() => {
     if (!featured.length) return;
-    for (const item of featured) {
-      if (item.poster_url) {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = item.poster_url;
-      }
-    }
+    prefetchImages(
+      featured.map((i) => i.poster_url).filter((u): u is string => Boolean(u)),
+      240,
+    );
   }, [featured]);
 
   const handleScroll = useCallback(() => {
@@ -139,7 +137,7 @@ export const FerramentasTematicaCarrossel = memo(function FerramentasTematicaCar
                       </div>
                       {item.poster_url && (
                         <img
-                          src={item.poster_url}
+                          src={cdnImg(item.poster_url, 240)}
                           alt={`Pôster de ${item.titulo}`}
                           loading="eager"
                           decoding="async"

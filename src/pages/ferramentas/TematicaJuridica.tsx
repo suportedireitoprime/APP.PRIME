@@ -24,6 +24,7 @@ import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import BibliotecaHeroWave from '@/components/biblioteca/BibliotecaHeroWave';
 import CarouselDots from '@/components/vademecum/home/carousel/CarouselDots';
 import { ShapeGrid } from '@/components/ui/ShapeGrid';
+import { cdnImg, prefetchImages } from '@/lib/cdnImg';
 import { haptic } from '@/lib/nativeHaptics';
 
 export interface WatchmodeSourceBR {
@@ -82,37 +83,53 @@ const SOURCE_TYPE_LABEL: Record<string, string> = {
   buy: 'Compra',
 };
 
-const CATEGORY_THEMES: Array<{
-  gradient: string;
-  accentColor: string;
-  subtitle: string;
-}> = [
+const CATEGORY_THEMES: Record<
+  string,
   {
+    shortTitle: string;
+    gradient: string;
+    accentColor: string;
+    subtitle: string;
+  }
+> = {
+  'Tribunal do Júri': {
+    shortTitle: 'Júri',
     gradient: 'linear-gradient(135deg, #2E1065 0%, #5B21B6 55%, #1E1B4B 100%)',
     accentColor: '#C084FC',
     subtitle: 'Grandes julgamentos, oratória e dilemas no banco dos réus',
   },
-  {
+  'Direito Penal & Investigação': {
+    shortTitle: 'Penal',
     gradient: 'linear-gradient(135deg, #450A0A 0%, #991B1B 55%, #1F1215 100%)',
     accentColor: '#F87171',
     subtitle: 'Criminologia, investigação forense e processo penal na prática',
   },
-  {
+  'Corporativo & Ética': {
+    shortTitle: 'Corporativo',
     gradient: 'linear-gradient(135deg, #064E3B 0%, #047857 55%, #0B1F1A 100%)',
     accentColor: '#34D399',
     subtitle: 'Advocacia empresarial, compliance, poder e ética profissional',
   },
-  {
+  'Direitos Humanos & Constitucional': {
+    shortTitle: 'Constitucional',
     gradient: 'linear-gradient(135deg, #451A03 0%, #B45309 55%, #1C1208 100%)',
     accentColor: '#FBBF24',
     subtitle: 'Garantias fundamentais, justiça social e história constitucional',
   },
-  {
+  'Documentários Jurídicos': {
+    shortTitle: 'Documentários',
     gradient: 'linear-gradient(135deg, #0C4A6E 0%, #0369A1 55%, #0A1929 100%)',
     accentColor: '#38BDF8',
     subtitle: 'Casos reais, bastidores do sistema de justiça e investigações',
   },
-];
+};
+
+const DEFAULT_CATEGORY_THEME = {
+  shortTitle: 'Acervo',
+  gradient: 'linear-gradient(135deg, #2E1065 0%, #5B21B6 55%, #1E1B4B 100%)',
+  accentColor: '#C084FC',
+  subtitle: 'Obras jurídicas selecionadas',
+};
 
 interface TematicaCarrosselProps {
   title: string;
@@ -172,7 +189,7 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
               className="h-5 w-1 shrink-0 rounded-full"
               style={{ backgroundColor: accentColor }}
             />
-            <span className="truncate">{title}</span>
+            <span>{title}</span>
             <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/80">
               {items.length}
             </span>
@@ -234,7 +251,7 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
                   </div>
                   {item.poster_url && (
                     <img
-                      src={item.poster_url}
+                      src={cdnImg(item.poster_url, 240)}
                       alt={`Pôster de ${item.titulo}`}
                       loading="eager"
                       decoding="async"
@@ -352,13 +369,10 @@ export default function TematicaJuridica() {
   // Pré-aquecimento de cache em memória para capas instantâneas (0ms)
   useEffect(() => {
     if (!acervo.length) return;
-    for (const item of acervo) {
-      if (item.poster_url) {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = item.poster_url;
-      }
-    }
+    prefetchImages(
+      acervo.map((i) => i.poster_url).filter((u): u is string => Boolean(u)),
+      240,
+    );
   }, [acervo]);
 
   const heroBackdrop = useMemo(() => {
@@ -428,7 +442,7 @@ export default function TematicaJuridica() {
 
           {heroBackdrop && (
             <img
-              src={heroBackdrop}
+              src={cdnImg(heroBackdrop, 960)}
               alt="Cinema e Direito"
               aria-hidden="true"
               loading="eager"
@@ -621,7 +635,7 @@ export default function TematicaJuridica() {
                   <div className="relative h-[84px] w-[58px] shrink-0 overflow-hidden rounded-xl bg-zinc-900">
                     {item.poster_url ? (
                       <img
-                        src={item.poster_url}
+                        src={cdnImg(item.poster_url, 240)}
                         alt={`Pôster de ${item.titulo}`}
                         loading="eager"
                         decoding="async"
@@ -673,12 +687,12 @@ export default function TematicaJuridica() {
             </div>
           ) : (
             <div className="space-y-7">
-              {gruposPorCategoria.map(([categoria, items], idx) => {
-                const theme = CATEGORY_THEMES[idx % CATEGORY_THEMES.length];
+              {gruposPorCategoria.map(([categoria, items]) => {
+                const theme = CATEGORY_THEMES[categoria] ?? DEFAULT_CATEGORY_THEME;
                 return (
                   <TematicaCarrossel
                     key={categoria}
-                    title={categoria}
+                    title={theme.shortTitle || categoria}
                     subtitle={theme.subtitle}
                     gradient={theme.gradient}
                     accentColor={theme.accentColor}
@@ -734,7 +748,7 @@ export default function TematicaJuridica() {
             <div className="relative h-64 w-full overflow-hidden bg-zinc-900 sm:h-80 md:h-96 sm:rounded-b-3xl">
               {(selecionado.backdrop_url || selecionado.poster_url) ? (
                 <img
-                  src={selecionado.backdrop_url || selecionado.poster_url || ''}
+                  src={cdnImg(selecionado.backdrop_url || selecionado.poster_url || '', 960)}
                   alt={selecionado.titulo}
                   decoding="async"
                   className="h-full w-full object-cover"
@@ -751,7 +765,7 @@ export default function TematicaJuridica() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                 {selecionado.poster_url && (
                   <img
-                    src={selecionado.poster_url}
+                    src={cdnImg(selecionado.poster_url, 320)}
                     alt={`Pôster de ${selecionado.titulo}`}
                     decoding="async"
                     className="hidden h-44 w-30 shrink-0 rounded-xl border border-white/15 object-cover shadow-2xl sm:block"

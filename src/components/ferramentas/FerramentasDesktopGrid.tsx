@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { DESKTOP_TOOL_GROUPS } from '@/config/desktopTools';
 import FerramentasLivrosCarrossel from './FerramentasLivrosCarrossel';
+import { FerramentasTematicaCarrossel } from './FerramentasTematicaCarrossel';
 
 interface FerramentasDesktopGridProps {
   onToolClick: (id: string, route?: string) => void;
@@ -12,6 +13,9 @@ export const FerramentasDesktopGrid: React.FC<FerramentasDesktopGridProps> = ({ 
     <div className="mx-auto w-full max-w-[1380px] space-y-10">
       {/* Carrossel exclusivo de Livros */}
       <FerramentasLivrosCarrossel />
+
+      {/* Carrossel de Temática Jurídica */}
+      <FerramentasTematicaCarrossel />
 
       {DESKTOP_TOOL_GROUPS.map((group) => (
         <section key={group.id}>
