@@ -42,6 +42,7 @@ const APP_FUNCOES_BUSCA = [
   { id: 'fn-bibliotecas', title: 'Bibliotecas & Clássicos', subtitle: 'Acervo completo de livros jurídicos', route: '/bibliotecas', keywords: 'biblioteca livros classicos estudos oab' },
   { id: 'fn-resumos', title: 'Resumos Jurídicos', subtitle: 'Sínteses, Cornell e Feynman', route: '/resumos-juridicos', keywords: 'resumos mapas cornell feynman' },
   { id: 'fn-animacoes', title: 'Animações Jurídicas', subtitle: 'Histórias interativas e conceituais', route: '/animacoes', keywords: 'animacoes videos interativas conceituais' },
+  { id: 'fn-tematica', title: 'Temática Jurídica', subtitle: 'Filmes, séries e documentários jurídicos', route: '/ferramentas/tematica-juridica', keywords: 'tematica juridica filmes series documentarios cinema watchmode' },
   { id: 'fn-dicionario', title: 'Dicionário Jurídico', subtitle: 'Termos e expressões em latim', route: '/ferramentas/dicionario', keywords: 'dicionario termos latim significado' },
   { id: 'fn-noticias', title: 'Notícias Jurídicas', subtitle: 'Atualidades dos tribunais', route: '/noticias', keywords: 'noticias stf stj atualidades' },
   { id: 'fn-aulas', title: 'Aulas Interativas', subtitle: 'Trilhas guiadas por disciplina', route: '/aulas', keywords: 'aulas interativas trilhas modulos' },

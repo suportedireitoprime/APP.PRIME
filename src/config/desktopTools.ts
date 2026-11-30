@@ -45,6 +45,7 @@ export const DESKTOP_TOOL_GROUPS: DesktopToolGroup[] = [
     hint: 'Casos animados, leis narradas e videoaulas',
     tools: [
       { id: 'animacoes', label: 'Animações Jurídicas', desc: 'Casos penais e OAB explicados em animação 2D', icon: Clapperboard, route: '/animacoes', color: '#F59E0B' },
+      { id: 'tematica-juridica', label: 'Temática Jurídica', desc: 'Filmes, séries e documentários jurídicos', icon: Film, route: '/ferramentas/tematica-juridica', color: '#8B5CF6' },
       { id: 'audioleis', label: 'Ouça a Lei', desc: 'Artigos de lei narrados com acompanhamento', icon: Headphones, route: '/audioleis', color: '#10B981' },
       { id: 'videoaulas', label: 'Videoaulas', desc: 'Aulas em vídeo organizadas por matéria', icon: Film, route: '/videoaulas', color: '#E11D48' },
     ],

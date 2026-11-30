@@ -147,6 +147,7 @@ const LegislacaoEstadual = lazy(() => import("./pages/legislacao-estadual/Legisl
 const EstadoDetalhe = lazy(() => import("./pages/legislacao-estadual/EstadoDetalhe.tsx"));
 const LeiEstadualView = lazy(() => import("./pages/legislacao-estadual/LeiEstadualView.tsx"));
 const PlanoEstudos = lazy(() => import("./pages/ferramentas/PlanoEstudos.tsx"));
+const TematicaJuridica = lazy(() => import("./pages/ferramentas/TematicaJuridica.tsx"));
 
 const DicionarioJuridicoPage = lazy(routePrefetch.dicionario);
 const Compartilhado = lazy(() => import("./pages/compartilhado/Compartilhado.tsx"));
@@ -824,6 +825,7 @@ function AnimatedRoutes() {
           <Route path="/ferramentas" element={<ProtectedRoute><PageTransition instant><Ferramentas /></PageTransition></ProtectedRoute>} />
           <Route path="/ferramentas/dicionario" element={<ProtectedRoute><PageTransition instant><DicionarioJuridicoPage /></PageTransition></ProtectedRoute>} />
           <Route path="/ferramentas/plano-estudos" element={<ProtectedRoute><PageTransition><PlanoEstudos /></PageTransition></ProtectedRoute>} />
+          <Route path="/ferramentas/tematica-juridica" element={<ProtectedRoute><PageTransition><TematicaJuridica /></PageTransition></ProtectedRoute>} />
           <Route path="/simulados/estatisticas" element={<ProtectedRoute><PageTransition><SimuladosEstatisticas /></PageTransition></ProtectedRoute>} />
           <Route path="/pilulas" element={<ProtectedRoute><PageTransition instant><PilulasHome /></PageTransition></ProtectedRoute>} />
           <Route path="/pilulas/lista" element={<ProtectedRoute><PageTransition instant><PilulasLista /></PageTransition></ProtectedRoute>} />
