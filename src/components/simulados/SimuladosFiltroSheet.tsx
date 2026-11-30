@@ -64,7 +64,7 @@ export const SimuladosFiltroSheet = ({
       const examName = s.exam?.name || 'Geral';
       const examId = s.exam_id || s.exam?.id || examName;
       const qCount = s.simulado_questions?.[0]?.count ||
-        (examName.toLowerCase().includes('prf') ? 120 : examName.toLowerCase().includes('oab') ? 80 : 100);
+        (examName.toLowerCase().includes('oab') ? 80 : 100);
 
       if (!map.has(examId)) {
         map.set(examId, {

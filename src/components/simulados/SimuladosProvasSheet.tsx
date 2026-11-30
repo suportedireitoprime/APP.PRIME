@@ -69,11 +69,8 @@ const ANOS_OPCOES = [
 
 const BANCAS_OPCOES = [
   { id: 'todas', label: 'Todas as Bancas' },
-  { id: 'fgv', label: 'FGV' },
-  { id: 'cebraspe', label: 'Cebraspe / Cespe' },
-  { id: 'vunesp', label: 'Vunesp' },
-  { id: 'fcc', label: 'FCC' },
-  { id: 'mpe', label: 'MPE / Própria' },
+  { id: 'fgv', label: 'FGV (OAB)' },
+  { id: 'conceituais', label: 'Direito Prime (Conceituais)' },
 ];
 
 export const SimuladosProvasSheet = ({

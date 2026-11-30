@@ -29,9 +29,13 @@ export const SimuladosHistoricoSheet = ({
     revisao: 'Questões erradas para você reforçar e fixar',
   };
 
-  const totalRespondidos = historicoList.length;
-  const totalAcertos = historicoList.reduce((acc, h) => acc + (h.acertos || 0), 0);
-  const totalQuestoes = historicoList.reduce((acc, h) => acc + (h.total_questoes || 0), 0);
+  const listaExibida = tipo === 'revisao'
+    ? historicoList.filter((h) => (h.total_questoes || 0) > (h.acertos || 0))
+    : historicoList;
+
+  const totalRespondidos = listaExibida.length;
+  const totalAcertos = listaExibida.reduce((acc, h) => acc + (h.acertos || 0), 0);
+  const totalQuestoes = listaExibida.reduce((acc, h) => acc + (h.total_questoes || 0), 0);
   const pctGeral = totalQuestoes > 0 ? Math.round((totalAcertos / totalQuestoes) * 100) : 0;
 
   return (
@@ -82,14 +86,22 @@ export const SimuladosHistoricoSheet = ({
 
         {/* Lista */}
         <div className="flex-1 overflow-y-auto px-5 pt-3 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] space-y-2.5 no-scrollbar">
-          {historicoList.length === 0 ? (
+          {listaExibida.length === 0 ? (
             <div className="text-center py-16 text-zinc-500 text-xs space-y-2">
               <Clock className="w-8 h-8 mx-auto text-zinc-600" />
-              <p>Nenhum simulado registrado ainda.</p>
-              <p className="text-[11px] text-zinc-600">Inicie um simulado para registrar seu histórico.</p>
+              <p>
+                {tipo === 'revisao'
+                  ? 'Nenhum simulado com erros para revisar.'
+                  : 'Nenhum simulado registrado ainda.'}
+              </p>
+              <p className="text-[11px] text-zinc-600">
+                {tipo === 'revisao'
+                  ? 'Continue resolvendo simulados; questões erradas aparecerão aqui.'
+                  : 'Inicie um simulado para registrar seu histórico.'}
+              </p>
             </div>
           ) : (
-            historicoList.map((item) => {
+            listaExibida.map((item) => {
               const aproveitamento = item.total_questoes > 0
                 ? Math.round((item.acertos / item.total_questoes) * 100)
                 : 0;
@@ -98,14 +110,14 @@ export const SimuladosHistoricoSheet = ({
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80"
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white">
-                        {item.simulado?.prova_url || `Simulado (${item.simulado?.year || 'Oficial'})`}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-white truncate">
+                        {item.simulado?.titulo || item.simulado?.prova_url || `Simulado (${item.simulado?.year || 'Oficial'})`}
                       </span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-md font-extrabold ${
+                      <span className={`text-[10px] px-2 py-0.5 rounded-md font-extrabold shrink-0 ${
                         isFinalizado ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
                       }`}>
                         {isFinalizado ? 'Finalizado' : 'Em Andamento'}
@@ -116,17 +128,17 @@ export const SimuladosHistoricoSheet = ({
                     </p>
                   </div>
 
-                  {!isFinalizado && (
+                  {(!isFinalizado || tipo === 'revisao') && (
                     <button
                       type="button"
                       onClick={() => {
                         try { haptic.impact(); } catch {}
                         onContinuar(item.simulado_id);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs flex items-center gap-1 cursor-pointer shadow-md shadow-[#7c3aed]/25"
+                      className="min-h-[40px] shrink-0 px-3 py-1.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs flex items-center gap-1 cursor-pointer shadow-md shadow-[#7c3aed]/25"
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
-                      <span>Retomar</span>
+                      <span>{isFinalizado ? 'Revisar' : 'Retomar'}</span>
                     </button>
                   )}
                 </div>

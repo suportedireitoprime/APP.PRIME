@@ -9,8 +9,8 @@ import { haptic } from '@/lib/nativeHaptics';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import {
   RotateCcw, BarChart3, ChevronRight, NotebookPen,
-  Filter, History, Timer, Scale, X, ExternalLink,
-  PlayCircle, Shield, BookOpen, ShieldAlert, Gavel
+  Filter, History, Timer, X, ExternalLink,
+  PlayCircle, Gavel
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import SimuladosHero from '@/components/simulados/SimuladosHero';
@@ -41,7 +41,7 @@ export default function Simulados() {
   const [previewPdfTitle, setPreviewPdfTitle] = useState('');
   const [selectedSimuladoRaioX, setSelectedSimuladoRaioX] = useState<any | null>(null);
 
-  // 1. Busca todos os simulados cadastrados
+  // 1. Busca todos os simulados cadastrados (com contagem real de questões)
   const { data: simuladosList = [] } = useQuery({
     queryKey: ['simulados_lista_hub'],
     staleTime: 5 * 60 * 1000,
@@ -51,13 +51,15 @@ export default function Simulados() {
         .from('simulados')
         .select(`
           id,
+          exam_id,
           titulo,
           year,
           prova_url,
           gabarito_url,
           edital_url,
           created_at,
-          exam:simulado_exams(name)
+          exam:simulado_exams(id, name),
+          simulado_questions(count)
         `)
         .order('year', { ascending: false });
 
@@ -92,7 +94,7 @@ export default function Simulados() {
         .from('user_simulados_historico')
         .select(`
           *,
-          simulado:simulados(year, prova_url)
+          simulado:simulados(titulo, year, prova_url)
         `)
         .eq('user_id', user!.id)
         .order('started_at', { ascending: false });
@@ -112,28 +114,25 @@ export default function Simulados() {
   const pctAcerto = totalQuestoesFeitas > 0 ? Math.round((totalAcertos / totalQuestoesFeitas) * 100) : 0;
   const totalQuestoesBanco = totalQuestoesReal;
 
-  // Contagens dinâmicas por carreira para os cards de destaque
+  // Contagens dinâmicas reais por exame existente no Supabase
   const contagensDestaque = useMemo(() => {
     const getStats = (filterFn: (name: string) => boolean, fallbackQ: number, fallbackP: number) => {
       const filtered = simuladosList.filter((s) => filterFn((s.exam?.name || '').toLowerCase()));
       const provas = filtered.length;
+      const questoes = filtered.reduce((acc, s) => acc + (s.simulado_questions?.[0]?.count || 0), 0);
       return {
-        questoes: fallbackQ,
+        questoes: questoes > 0 ? questoes : fallbackQ,
         provas: provas > 0 ? provas : fallbackP,
       };
     };
 
     return {
-      oab: getStats((n) => n.includes('oab'), 7698, 47),
-      prf: getStats((n) => n.includes('prf') || n.includes('rodovi'), 1001, 14),
-      delegado: getStats((n) => n.includes('delegado'), 1823, 22),
-      escrevente: getStats((n) => n.includes('escrevente') || n.includes('tjsp'), 1552, 22),
-      juiz: getStats((n) => n.includes('juiz') || n.includes('magistratura'), 5213, 58),
-      promotor: getStats((n) => n.includes('promotor') || n.includes('ministério público') || n.includes('mpe'), 2285, 23),
+      oab: getStats((n) => n.includes('oab'), 3762, 47),
+      conceituais: getStats((n) => n.includes('conceit') || n.includes('penal'), 14995, 47),
     };
   }, [simuladosList]);
 
-  // Lista estruturada dos simulados oficiais em destaque
+  // Lista estruturada apenas com os acervos reais disponíveis no Supabase
   const itensDestaque = useMemo(() => [
     {
       id: 'oab',
@@ -147,59 +146,15 @@ export default function Simulados() {
       edicoes: `${contagensDestaque.oab.provas} Edições • 1ª Fase Oficial`,
     },
     {
-      id: 'prf',
-      cargo: 'prf',
-      titulo: 'PRF (Polícia Rodoviária)',
-      icone: Shield,
-      corIcone: '#eab308',
-      corBg: 'bg-amber-500/10 border-amber-500/25',
-      corDestaque: 'text-amber-400',
-      questoes: contagensDestaque.prf.questoes,
-      edicoes: `${contagensDestaque.prf.provas} provas • Cebraspe`,
-    },
-    {
-      id: 'delegado',
-      cargo: 'delegado',
-      titulo: 'Delegado de Polícia',
-      icone: ShieldAlert,
-      corIcone: '#3b82f6',
-      corBg: 'bg-blue-500/10 border-blue-500/25',
-      corDestaque: 'text-blue-400',
-      questoes: contagensDestaque.delegado.questoes,
-      edicoes: `${contagensDestaque.delegado.provas} provas • PF & PC`,
-    },
-    {
-      id: 'escrevente',
-      cargo: 'escrevente',
-      titulo: 'Escrevente TJ-SP',
-      icone: BookOpen,
-      corIcone: '#10b981',
-      corBg: 'bg-emerald-500/10 border-emerald-500/25',
-      corDestaque: 'text-emerald-400',
-      questoes: contagensDestaque.escrevente.questoes,
-      edicoes: `${contagensDestaque.escrevente.provas} provas • Vunesp`,
-    },
-    {
-      id: 'juiz',
-      cargo: 'juiz',
-      titulo: 'Juiz Substituto',
-      icone: Scale,
-      corIcone: '#8b5cf6',
-      corBg: 'bg-violet-500/10 border-violet-500/25',
-      corDestaque: 'text-violet-400',
-      questoes: contagensDestaque.juiz.questoes,
-      edicoes: `${contagensDestaque.juiz.provas} provas • Magistratura`,
-    },
-    {
-      id: 'promotor',
-      cargo: 'promotor',
-      titulo: 'Promotor de Justiça',
+      id: 'conceituais',
+      cargo: 'conceituais',
+      titulo: 'Conceituais — Direito Penal',
       icone: Gavel,
       corIcone: '#ef4444',
       corBg: 'bg-rose-500/10 border-rose-500/25',
       corDestaque: 'text-rose-400',
-      questoes: contagensDestaque.promotor.questoes,
-      edicoes: `${contagensDestaque.promotor.provas} provas • Ministério Público`,
+      questoes: contagensDestaque.conceituais.questoes,
+      edicoes: `${contagensDestaque.conceituais.provas} Simulados Temáticos`,
     },
   ], [contagensDestaque]);
 
@@ -374,7 +329,7 @@ export default function Simulados() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {itensDestaque.map((item) => {
                   const Icon = item.icone;
                   return (

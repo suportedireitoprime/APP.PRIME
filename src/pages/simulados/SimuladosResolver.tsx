@@ -165,8 +165,8 @@ export default function SimuladosResolver() {
 
     const examName = simulado?.exam?.name || '';
     const isOAB = examName.toLowerCase().includes('oab') || (simulado?.prova_url || '').toLowerCase().includes('oab');
-    const defaultBanca = isOAB ? ((simulado?.year || 2024) >= 2010 ? 'FGV' : 'CESPE/OAB') : 'VUNESP';
-    const defaultOrgao = isOAB ? 'OAB' : 'Tribunal de Justiça';
+    const defaultBanca = isOAB ? ((simulado?.year || 2024) >= 2010 ? 'FGV' : 'CESPE/OAB') : 'Direito Prime';
+    const defaultOrgao = isOAB ? 'OAB' : 'Direito Penal';
 
     return list.map((q) => {
       const options = q.options || {};
