@@ -11,6 +11,8 @@ import { resetGlobalScroll } from '@/lib/scrollUtils';
 import { AnimacoesCarrossel } from '@/components/animacoes/AnimacoesCarrossel';
 import { AnimacoesRanking } from '@/components/animacoes/AnimacoesRanking';
 import { AnimacoesPlayer } from '@/components/animacoes/AnimacoesPlayer';
+import { AnimacoesHero } from '@/components/animacoes/AnimacoesHero';
+import ShapeGrid from '@/components/ui/ShapeGrid';
 
 const animacoesCatalog = animacoesHomeRaw as AnimacaoHomeItem[];
 
@@ -101,6 +103,10 @@ const Animacoes: React.FC = () => {
   );
 
   const activeStats = ativa ? statsMap[ativa.slug] : undefined;
+  const totalVistas = useMemo(
+    () => animacoesCatalog.filter((item) => statsMap[item.slug]?.visto).length,
+    [statsMap]
+  );
 
   return (
     <div
@@ -110,54 +116,68 @@ const Animacoes: React.FC = () => {
           : 'min-h-screen pb-[calc(6rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]'
       }`}
     >
+      {!isDesktop && (
+        <div className="fixed inset-0 z-0 pointer-events-none opacity-60">
+          <ShapeGrid />
+        </div>
+      )}
+
+      {!ativa && (
+        <div className="relative z-10 max-w-[1600px] mx-auto">
+          <AnimacoesHero
+            total={animacoesCatalog.length}
+            vistas={totalVistas}
+            interativasCount={interativas.length}
+            conceituaisCount={conceituais.length}
+          />
+        </div>
+      )}
+
       <main
-        className={`relative z-10 max-w-[1600px] mx-auto pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] ${
-          ativa ? 'px-0 sm:px-6 space-y-3 sm:space-y-4' : 'px-4 sm:px-6 space-y-6'
+        className={`relative z-10 max-w-[1600px] mx-auto ${
+          ativa
+            ? 'pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] px-0 sm:px-6 space-y-3 sm:space-y-4'
+            : 'pt-5 px-4 sm:px-6 space-y-6'
         }`}
       >
-        {/* Header */}
-        <header className={`flex items-center justify-between gap-3 ${ativa ? 'px-3 sm:px-0' : ''}`}>
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                if (ativa) {
+        {/* Header apenas quando está no Player */}
+        {ativa && (
+          <header className="flex items-center justify-between gap-3 px-3 sm:px-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
                   navigate('/animacoes');
-                } else {
-                  resetGlobalScroll();
-                  navigate('/');
-                }
-              }}
-              aria-label={ativa ? 'Voltar para Animações' : 'Voltar para início'}
-              className="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white shrink-0 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
-            </button>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-2xl font-bold text-white tracking-tight truncate">
-                {ativa ? formatAnimacaoTitulo(ativa.tituloHtml || ativa.titulo) : 'Animações Jurídicas'}
-              </h1>
-              <p className="text-xs text-zinc-400 truncate">
-                {ativa
-                  ? `${ativa.categoria}${ativa.artigoRef ? ` • ${ativa.artigoRef}` : ''}${
-                      ativaDetalhe?.gabarito ? ` • Gabarito ${ativaDetalhe.gabarito}` : ''
-                    }`
-                  : `${animacoesCatalog.length} casos animados • Conceituais e Interativas`}
-              </p>
+                }}
+                aria-label="Voltar para Animações"
+                className="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white shrink-0 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
+              </button>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-2xl font-bold text-white tracking-tight truncate">
+                  {formatAnimacaoTitulo(ativa.tituloHtml || ativa.titulo)}
+                </h1>
+                <p className="text-xs text-zinc-400 truncate">
+                  {ativa.categoria}
+                  {ativa.artigoRef ? ` • ${ativa.artigoRef}` : ''}
+                  {ativaDetalhe?.gabarito ? ` • Gabarito ${ativaDetalhe.gabarito}` : ''}
+                </p>
+              </div>
             </div>
-          </div>
 
-          {ativa && activeStats && (
-            <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                {activeStats.media > 0 ? activeStats.media.toFixed(1) : 'Novo'}
-                <span className="text-zinc-400 font-normal">({activeStats.totalVotos})</span>
-              </span>
-            </div>
-          )}
-        </header>
+            {activeStats && (
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  {activeStats.media > 0 ? activeStats.media.toFixed(1) : 'Novo'}
+                  <span className="text-zinc-400 font-normal">({activeStats.totalVotos})</span>
+                </span>
+              </div>
+            )}
+          </header>
+        )}
 
         {ativa ? (
           <AnimacoesPlayer

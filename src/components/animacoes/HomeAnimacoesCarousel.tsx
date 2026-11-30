@@ -6,6 +6,7 @@ import {
   type AnimacaoHomeItem,
   formatAnimacaoTitulo,
   formatAreaCurta,
+  isAnimacaoInterativa,
 } from '@/data/animacoesTypes';
 import HomeSectionHeader from '@/components/vademecum/home/sections/HomeSectionHeader';
 import { useAnimacoesVistas } from '@/hooks/useAnimacoesVistas';
@@ -20,7 +21,8 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
 
   if (!animacoesHome || animacoesHome.length === 0) return null;
 
-  const destaques = animacoesHome.slice(0, 14);
+  const interativas = animacoesHome.filter(isAnimacaoInterativa);
+  const destaques = (interativas.length > 0 ? interativas : animacoesHome).slice(0, 14);
 
   return (
     <section
@@ -28,18 +30,20 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 290px' }}
     >
       <HomeSectionHeader
-        title="CASOS JURÍDICOS"
-        subtitle="Casos em animação"
+        title="ANIMAÇÕES INTERATIVAS"
+        subtitle="Casos com questão no final"
         actionLabel="Ver todas"
         onAction={() => {
           haptic.selection();
-          navigate('/animacoes');
+          navigate('/animacoes/lista/interativas');
         }}
       />
 
-      <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain touch-pan-x touch-pan-y pb-1 no-scrollbar snap-x -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 px-4 sm:px-6 md:px-8 lg:px-12">
+      <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain touch-pan-x touch-pan-y pb-1 no-scrollbar snap-x">
         {destaques.map((item, idx) => {
           const tituloLimpo = formatAnimacaoTitulo(item.tituloHtml || item.titulo);
+          const temaTitulo = item.artigoRef?.trim() || tituloLimpo;
+          const areaDesc = item.categoria;
           const vista = vistasSet.has(item.slug);
           return (
             <button
@@ -89,10 +93,10 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
 
               <div className="px-0.5 space-y-0.5">
                 <h3 className="text-xs font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-red-400 transition-colors">
-                  {tituloLimpo}
+                  {temaTitulo}
                 </h3>
                 <p className="text-[10px] text-muted-foreground truncate">
-                  {item.artigoRef || item.exameRef || formatAreaCurta(item.categoria)}
+                  {areaDesc}
                 </p>
               </div>
             </button>
