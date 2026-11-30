@@ -24,12 +24,6 @@ import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import BibliotecaHeroWave from '@/components/biblioteca/BibliotecaHeroWave';
 import CarouselDots from '@/components/vademecum/home/carousel/CarouselDots';
 import { ShapeGrid } from '@/components/ui/ShapeGrid';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { haptic } from '@/lib/nativeHaptics';
 
 export interface WatchmodeSourceBR {
@@ -41,6 +35,7 @@ export interface WatchmodeSourceBR {
   android_url: string | null;
   format: string | null;
   price: number | null;
+  logo_url?: string | null;
 }
 
 export interface TematicaJuridicaItem {
@@ -212,9 +207,6 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
       >
         {items.map((item, i) => {
           const isActive = i === activeIndex;
-          const uniqueSources = Array.from(
-            new Set((item.sources_br ?? []).map((s) => s.name).filter(Boolean)),
-          ).slice(0, 2);
 
           return (
             <motion.button
@@ -244,12 +236,13 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
                     <img
                       src={item.poster_url}
                       alt={`Pôster de ${item.titulo}`}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
+                      fetchPriority="high"
                       onError={(e) => {
                         e.currentTarget.style.display = 'none';
                       }}
-                      className="relative z-[2] h-[122px] w-[82px] rounded-md object-cover"
+                      className="relative z-[2] h-[122px] w-[82px] rounded-md object-cover bg-zinc-900"
                       style={{
                         boxShadow:
                           '0 14px 26px -8px rgba(0,0,0,0.75), 0 6px 12px -4px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.15)',
@@ -282,20 +275,9 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
                     {item.titulo}
                   </p>
 
-                  <div className="flex flex-wrap gap-1">
-                    {uniqueSources.length > 0 ? (
-                      uniqueSources.map((src) => (
-                        <span
-                          key={src}
-                          className="rounded bg-black/45 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/20"
-                        >
-                          {src}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-[10px] text-white/60">Ver ficha jurídica</span>
-                    )}
-                  </div>
+                  <p className="line-clamp-1 text-[11px] text-white/70">
+                    {item.relevancia_juridica || item.categoria_juridica}
+                  </p>
 
                   <div className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-white/20 shadow-md backdrop-blur-md">
                     <ArrowUpRight className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
@@ -318,9 +300,26 @@ export default function TematicaJuridica() {
 
   const [tipoFiltro, setTipoFiltro] = useState<TipoFiltro>('all');
   const [categoriaExpandida, setCategoriaExpandida] = useState<string | null>(null);
-  const [streamingFiltro, setStreamingFiltro] = useState<string>('Todos');
   const [busca, setBusca] = useState('');
   const [selecionado, setSelecionado] = useState<TematicaJuridicaItem | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    if (!selecionado) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelecionado(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selecionado]);
 
   const { data: acervo = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['tematica-juridica-acervo'],
@@ -338,27 +337,21 @@ export default function TematicaJuridica() {
     },
   });
 
+  // Pré-aquecimento de cache em memória para capas instantâneas (0ms)
+  useEffect(() => {
+    if (!acervo.length) return;
+    for (const item of acervo) {
+      if (item.poster_url) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = item.poster_url;
+      }
+    }
+  }, [acervo]);
+
   const heroBackdrop = useMemo(() => {
     const withBackdrop = acervo.find((i) => i.backdrop_url || i.poster_url);
     return withBackdrop?.backdrop_url || withBackdrop?.poster_url || null;
-  }, [acervo]);
-
-  const streamings = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of acervo) {
-      const seen = new Set<string>();
-      for (const s of item.sources_br ?? []) {
-        if (s?.name && !seen.has(s.name)) {
-          seen.add(s.name);
-          counts.set(s.name, (counts.get(s.name) ?? 0) + 1);
-        }
-      }
-    }
-    const sorted = Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([name]) => name);
-    return ['Todos', ...sorted];
   }, [acervo]);
 
   const filtrados = useMemo(() => {
@@ -366,12 +359,6 @@ export default function TematicaJuridica() {
     return acervo.filter((item) => {
       if (tipoFiltro !== 'all' && item.tipo !== tipoFiltro) return false;
       if (categoriaExpandida && item.categoria_juridica !== categoriaExpandida) return false;
-      if (
-        streamingFiltro !== 'Todos' &&
-        !(item.sources_br ?? []).some((s) => s.name === streamingFiltro)
-      ) {
-        return false;
-      }
       if (!q) return true;
       const haystack = [
         item.titulo,
@@ -386,7 +373,7 @@ export default function TematicaJuridica() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [acervo, tipoFiltro, categoriaExpandida, streamingFiltro, busca]);
+  }, [acervo, tipoFiltro, categoriaExpandida, busca]);
 
   const gruposPorCategoria = useMemo(() => {
     const map = new Map<string, TematicaJuridicaItem[]>();
@@ -399,14 +386,13 @@ export default function TematicaJuridica() {
     return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
   }, [filtrados]);
 
-  const isFilteredGridMode =
-    busca.trim() !== '' || streamingFiltro !== 'Todos' || categoriaExpandida !== null;
+  const isListMode =
+    busca.trim() !== '' || categoriaExpandida !== null || tipoFiltro !== 'all';
 
   const resetFilters = () => {
     haptic.selection();
     setTipoFiltro('all');
     setCategoriaExpandida(null);
-    setStreamingFiltro('Todos');
     setBusca('');
   };
 
@@ -525,53 +511,26 @@ export default function TematicaJuridica() {
 
         {/* ── Conteúdo Abaixo do Painel ── */}
         <div className="mx-auto w-full max-w-[1600px] space-y-6 px-4 pt-5 sm:px-6 lg:px-8">
-          {/* Busca & Filtro de Streaming */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="search"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar título, tema ou ramo jurídico..."
-                aria-label="Buscar obras jurídicas"
-                className="min-h-[48px] w-full rounded-2xl border border-white/10 bg-zinc-900/90 pl-10 pr-10 text-sm text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
-              />
-              {busca && (
-                <button
-                  type="button"
-                  onClick={() => setBusca('')}
-                  aria-label="Limpar busca"
-                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {streamings.length > 1 && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {streamings.map((st) => {
-                  const active = streamingFiltro === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        haptic.selection();
-                        setStreamingFiltro(st);
-                      }}
-                      className={`min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
-                        active
-                          ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/50'
-                          : 'bg-zinc-900/80 text-zinc-400 ring-1 ring-white/10 hover:text-white'
-                      }`}
-                    >
-                      {st === 'Todos' ? 'Todos streamings' : st}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Busca Minimalista */}
+          <div className="relative w-full max-w-xl">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="search"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar título, tema ou ramo jurídico..."
+              aria-label="Buscar obras jurídicas"
+              className="min-h-[48px] w-full rounded-2xl border border-white/10 bg-zinc-900/90 pl-10 pr-10 text-sm text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+            />
+            {busca && (
+              <button
+                type="button"
+                onClick={() => setBusca('')}
+                aria-label="Limpar busca"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
             )}
           </div>
 
@@ -635,95 +594,70 @@ export default function TematicaJuridica() {
                 Limpar filtros
               </button>
             </div>
-          ) : isFilteredGridMode ? (
-            <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
-              {filtrados.map((item) => {
-                const uniqueSources = Array.from(
-                  new Set((item.sources_br ?? []).map((s) => s.name).filter(Boolean)),
-                ).slice(0, 3);
+          ) : isListMode ? (
+            <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
+              {filtrados.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    haptic.selection();
+                    setSelecionado(item);
+                  }}
+                  className="group flex h-[104px] w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 px-3 py-2.5 text-left transition-colors hover:border-violet-500/50 hover:bg-zinc-900/90 focus:outline-none focus:ring-2 focus:ring-violet-500 active:scale-[0.99]"
+                >
+                  <div className="relative h-[84px] w-[58px] shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+                    {item.poster_url ? (
+                      <img
+                        src={item.poster_url}
+                        alt={`Pôster de ${item.titulo}`}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950">
+                        <Clapperboard className="h-5 w-5 text-zinc-600" />
+                      </div>
+                    )}
+                  </div>
 
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      haptic.selection();
-                      setSelecionado(item);
-                    }}
-                    className="group flex min-h-[112px] w-full items-stretch gap-3.5 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 p-3 text-left transition-colors hover:border-violet-500/50 hover:bg-zinc-900/90 focus:outline-none focus:ring-2 focus:ring-violet-500 active:scale-[0.99]"
-                  >
-                    <div className="relative h-[104px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-zinc-900">
-                      {item.poster_url ? (
-                        <img
-                          src={item.poster_url}
-                          alt={`Pôster de ${item.titulo}`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950">
-                          <Clapperboard className="h-6 w-6 text-zinc-600" />
-                        </div>
-                      )}
+                  <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                    <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                      <span className="truncate font-semibold uppercase tracking-wider text-violet-300">
+                        {item.categoria_juridica}
+                      </span>
+                      <span className="shrink-0 text-zinc-600">•</span>
+                      <span className="shrink-0">
+                        {TIPO_LABEL[item.tipo]}
+                        {item.ano ? ` · ${item.ano}` : ''}
+                      </span>
                       {item.nota_critica !== null && (
-                        <span className="absolute bottom-1 left-1 inline-flex items-center gap-0.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
-                          <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
-                          {item.nota_critica.toFixed(1)}
-                        </span>
+                        <>
+                          <span className="shrink-0 text-zinc-600">•</span>
+                          <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-300">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {item.nota_critica.toFixed(1)}
+                          </span>
+                        </>
                       )}
                     </div>
 
-                    <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="rounded bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
-                            {item.categoria_juridica}
-                          </span>
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
-                            {TIPO_LABEL[item.tipo]}
-                          </span>
-                          {item.ano && (
-                            <span className="text-[11px] text-zinc-400">
-                              {item.ano}
-                              {item.duracao_min ? ` · ${item.duracao_min}m` : ''}
-                            </span>
-                          )}
-                        </div>
+                    <h3 className="line-clamp-1 text-sm font-semibold text-white sm:text-[15px]">
+                      {item.titulo}
+                    </h3>
 
-                        <h3 className="mt-1 line-clamp-1 text-sm font-semibold text-white sm:text-base">
-                          {item.titulo}
-                        </h3>
+                    <p className="line-clamp-1 text-xs text-zinc-400">
+                      {item.relevancia_juridica || item.sinopse || 'Ver detalhes da obra'}
+                    </p>
+                  </div>
 
-                        {(item.relevancia_juridica || item.sinopse) && (
-                          <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-                            {item.relevancia_juridica || item.sinopse}
-                          </p>
-                        )}
-                      </div>
-
-                      {uniqueSources.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {uniqueSources.map((src) => (
-                            <span
-                              key={src}
-                              className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-500/20"
-                            >
-                              {src}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-center self-center pl-1">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 transition-colors group-hover:border-violet-500/40 group-hover:bg-violet-500/20 group-hover:text-white">
-                        <ChevronRight className="h-4 w-4" />
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 transition-colors group-hover:border-violet-500/40 group-hover:bg-violet-500/20 group-hover:text-white">
+                    <ChevronRight className="h-4 w-4" />
+                  </div>
+                </button>
+              ))}
             </div>
           ) : (
             <div className="space-y-7">
@@ -747,37 +681,83 @@ export default function TematicaJuridica() {
         </div>
       </div>
 
-      {/* Modal de Detalhes */}
-      <Dialog open={!!selecionado} onOpenChange={(open) => !open && setSelecionado(null)}>
-        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto border-white/10 bg-zinc-950 p-0 text-white">
-          {selecionado && (
-            <>
-              {(selecionado.backdrop_url || selecionado.poster_url) && (
-                <div className="relative h-52 w-full overflow-hidden bg-zinc-900 sm:h-64">
-                  <img
-                    src={selecionado.backdrop_url || selecionado.poster_url || ''}
-                    alt={selecionado.titulo}
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
+      {/* Visualização em Tela Cheia de Detalhes */}
+      {selecionado && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selecionado.titulo}
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#0D0D0D] text-white"
+        >
+          {/* Cabeçalho Flutuante com Botão de Fechar Responsivo */}
+          <div className="sticky top-0 z-30 flex items-center justify-between px-4 pb-3 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] sm:px-6 bg-gradient-to-b from-black/85 via-black/50 to-transparent pointer-events-none">
+            <button
+              type="button"
+              onClick={() => {
+                haptic.light();
+                setSelecionado(null);
+              }}
+              aria-label="Voltar"
+              className="pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 active:scale-95 sm:h-[52px] sm:w-[52px]"
+            >
+              <ArrowLeft className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                haptic.light();
+                setSelecionado(null);
+              }}
+              aria-label="Fechar detalhes"
+              className="pointer-events-auto inline-flex h-12 min-w-[48px] items-center justify-center gap-2 rounded-full border border-white/15 bg-black/65 px-4 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 active:scale-95 sm:h-[52px]"
+            >
+              <X className="h-5 w-5" strokeWidth={2.4} />
+              <span className="hidden sm:inline">Fechar</span>
+            </button>
+          </div>
+
+          <div className="mx-auto w-full max-w-4xl -mt-16 pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+            {/* Hero Backdrop */}
+            <div className="relative h-64 w-full overflow-hidden bg-zinc-900 sm:h-80 md:h-96 sm:rounded-b-3xl">
+              {(selecionado.backdrop_url || selecionado.poster_url) ? (
+                <img
+                  src={selecionado.backdrop_url || selecionado.poster_url || ''}
+                  alt={selecionado.titulo}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-950 to-zinc-950">
+                  <Clapperboard className="h-16 w-16 text-white/20" />
                 </div>
               )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-[#0D0D0D]/55 to-black/30" />
+            </div>
 
-              <div className="space-y-5 p-6">
-                <DialogHeader className="text-left">
-                  <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-violet-500/20 px-2.5 py-1 text-xs font-semibold text-violet-300">
+            <div className="relative z-10 -mt-16 space-y-6 px-4 sm:px-8">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                {selecionado.poster_url && (
+                  <img
+                    src={selecionado.poster_url}
+                    alt={`Pôster de ${selecionado.titulo}`}
+                    decoding="async"
+                    className="hidden h-44 w-30 shrink-0 rounded-xl border border-white/15 object-cover shadow-2xl sm:block"
+                  />
+                )}
+                <div className="flex-1">
+                  <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-violet-500/25 px-2.5 py-1 text-xs font-semibold text-violet-300 border border-violet-500/30">
                       {selecionado.categoria_juridica}
                     </span>
                     <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-zinc-200">
                       {TIPO_LABEL[selecionado.tipo]}
                     </span>
                     {selecionado.ano && (
-                      <span className="text-xs text-zinc-400">{selecionado.ano}</span>
+                      <span className="text-xs text-zinc-300">{selecionado.ano}</span>
                     )}
                     {selecionado.duracao_min && (
-                      <span className="text-xs text-zinc-400">{selecionado.duracao_min} min</span>
+                      <span className="text-xs text-zinc-300">{selecionado.duracao_min} min</span>
                     )}
                     {selecionado.nota_critica !== null && (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
@@ -786,109 +766,126 @@ export default function TematicaJuridica() {
                       </span>
                     )}
                   </div>
-                  <DialogTitle className="text-xl font-bold text-white sm:text-2xl">
+                  <h2 className="font-serif text-2xl font-bold text-white sm:text-3xl md:text-4xl">
                     {selecionado.titulo}
-                  </DialogTitle>
+                  </h2>
                   {selecionado.titulo_original &&
                     selecionado.titulo_original !== selecionado.titulo && (
-                      <p className="text-xs text-zinc-400">
+                      <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
                         Título original: {selecionado.titulo_original}
                       </p>
                     )}
-                </DialogHeader>
+                </div>
+              </div>
 
-                {selecionado.relevancia_juridica && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Relevância Jurídica
-                    </div>
-                    <p className="text-sm leading-relaxed text-zinc-200">
-                      {selecionado.relevancia_juridica}
-                    </p>
+              {selecionado.relevancia_juridica && (
+                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    <Sparkles className="h-4 w-4" />
+                    Relevância Jurídica
                   </div>
-                )}
+                  <p className="text-sm leading-relaxed text-zinc-100 sm:text-base">
+                    {selecionado.relevancia_juridica}
+                  </p>
+                </div>
+              )}
 
-                {selecionado.sinopse && (
-                  <div>
-                    <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                      Sinopse
-                    </h3>
-                    <p className="text-sm leading-relaxed text-zinc-300">{selecionado.sinopse}</p>
-                  </div>
-                )}
-
-                {selecionado.generos && selecionado.generos.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {selecionado.generos.map((g) => (
-                      <span
-                        key={g}
-                        className="rounded-full border border-white/10 bg-zinc-900 px-3 py-1 text-xs text-zinc-300"
-                      >
-                        {g}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
+              {selecionado.sinopse && (
                 <div>
-                  <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                    Onde Assistir no Brasil
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    Sinopse
                   </h3>
-                  {selecionado.sources_br && selecionado.sources_br.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {selecionado.sources_br.map((src, idx) => {
-                        const href = src.web_url || src.android_url || src.ios_url;
-                        const labelTipo = SOURCE_TYPE_LABEL[src.type] ?? src.type;
-                        return (
-                          <a
-                            key={`${src.source_id}-${src.type}-${idx}`}
-                            href={href ?? '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => {
-                              if (!href) e.preventDefault();
-                            }}
-                            className="flex min-h-[48px] items-center justify-between rounded-xl border border-white/10 bg-zinc-900/90 px-3.5 py-2.5 text-sm transition-colors hover:border-emerald-500/50 hover:bg-zinc-900"
-                          >
-                            <div>
-                              <p className="font-medium text-white">{src.name}</p>
+                  <p className="text-sm leading-relaxed text-zinc-200 sm:text-base">
+                    {selecionado.sinopse}
+                  </p>
+                </div>
+              )}
+
+              {selecionado.generos && selecionado.generos.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {selecionado.generos.map((g) => (
+                    <span
+                      key={g}
+                      className="rounded-full border border-white/10 bg-zinc-900 px-3.5 py-1 text-xs font-medium text-zinc-300"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Onde Assistir no Brasil
+                </h3>
+                {selecionado.sources_br && selecionado.sources_br.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {selecionado.sources_br.map((src, idx) => {
+                      const href = src.web_url || src.android_url || src.ios_url;
+                      const labelTipo = SOURCE_TYPE_LABEL[src.type] ?? src.type;
+                      return (
+                        <a
+                          key={`${src.source_id}-${src.type}-${idx}`}
+                          href={href ?? '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => {
+                            if (!href) e.preventDefault();
+                          }}
+                          className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3 text-sm transition-colors hover:border-emerald-500/50 hover:bg-zinc-900"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            {src.logo_url ? (
+                              <img
+                                src={src.logo_url}
+                                alt={src.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-10 w-10 shrink-0 rounded-xl bg-white/10 object-contain p-0.5"
+                              />
+                            ) : (
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-xs font-bold text-emerald-300">
+                                {src.name.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-white">{src.name}</p>
                               <p className="text-xs text-zinc-400">
                                 {labelTipo}
                                 {src.format ? ` • ${src.format}` : ''}
                                 {src.price ? ` • R$ ${src.price.toFixed(2)}` : ''}
                               </p>
                             </div>
-                            {href && <ExternalLink className="h-4 w-4 shrink-0 text-emerald-400" />}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="rounded-xl border border-white/10 bg-zinc-900/60 p-3 text-xs text-zinc-400">
-                      Nenhuma plataforma brasileira indexada no momento para esta obra.
-                    </p>
-                  )}
-                </div>
-
-                {selecionado.trailer_url && (
-                  <div className="pt-1">
-                    <a
-                      href={selecionado.trailer_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500 sm:w-auto"
-                    >
-                      <Play className="h-4 w-4 fill-white" />
-                      Assistir Trailer
-                    </a>
+                          </div>
+                          {href && <ExternalLink className="h-4 w-4 shrink-0 text-emerald-400" />}
+                        </a>
+                      );
+                    })}
                   </div>
+                ) : (
+                  <p className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 text-xs text-zinc-400">
+                    Nenhuma plataforma brasileira indexada no momento para esta obra.
+                  </p>
                 )}
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+
+              {selecionado.trailer_url && (
+                <div className="pt-2">
+                  <a
+                    href={selecionado.trailer_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-violet-500 sm:w-auto"
+                  >
+                    <Play className="h-4 w-4 fill-white" />
+                    Assistir Trailer
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 
