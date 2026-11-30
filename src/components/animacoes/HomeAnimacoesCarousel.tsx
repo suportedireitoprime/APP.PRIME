@@ -27,7 +27,6 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
   return (
     <section
       className="flex flex-col gap-3"
-      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 290px' }}
     >
       <HomeSectionHeader
         title="ANIMAÇÕES INTERATIVAS"
@@ -39,7 +38,7 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
         }}
       />
 
-      <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain touch-pan-x touch-pan-y pb-1 no-scrollbar snap-x">
+      <div className="-mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 px-4 sm:px-6 md:px-8 lg:px-12 flex items-start gap-3 overflow-x-auto overscroll-x-contain touch-pan-x touch-pan-y pb-1 no-scrollbar snap-x">
         {destaques.map((item, idx) => {
           const tituloLimpo = formatAnimacaoTitulo(item.tituloHtml || item.titulo);
           const temaTitulo = item.artigoRef?.trim() || tituloLimpo;
