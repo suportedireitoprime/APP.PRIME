@@ -19,7 +19,7 @@ import { getDisciplinaVisualTheme } from "@/lib/disciplinasTheme";
 import { ResumosMetodosDeck } from "@/components/resumos/ResumosMetodosDeck";
 import { cn } from "@/lib/utils";
 import { useSubscription } from "@/hooks/useSubscription";
-import PremiumGate from "@/components/PremiumGate";
+import { FreemiumUpgradeSheet } from "@/components/subscription/FreemiumUpgradeSheet";
 
 const RED = "#ef4444";
 
@@ -477,11 +477,12 @@ export default function ResumosJuridicosSubtemas() {
         onFavoritoChange={refreshFavs}
       />
 
-      <PremiumGate
+      <FreemiumUpgradeSheet
         open={gateOpen}
         onClose={() => setGateOpen(false)}
-        feature="resumo"
-        usageLabel="Os 2 primeiros resumos deste tema são gratuitos. Assine o Prime para acessar todos os resumos!"
+        title="Resumos Exclusivos Prime"
+        description="No plano gratuito você tem acesso aos 2 primeiros resumos por matéria. Assine o Direito Prime para liberar todos."
+        limitHint="2 resumos liberados por matéria"
       />
       </div>
     </div>

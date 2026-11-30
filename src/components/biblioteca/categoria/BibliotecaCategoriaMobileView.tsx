@@ -28,6 +28,7 @@ interface BibliotecaCategoriaMobileViewProps {
   handleCloseLivro: () => void;
   badges: any;
   norm: (s: string) => string;
+  lockedIds?: Set<string>;
 }
 
 export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileViewProps> = ({
@@ -46,6 +47,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
   handleCloseLivro,
   badges,
   norm,
+  lockedIds,
 }) => {
   const navigate = useNavigate();
 
@@ -295,6 +297,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
                 index={i}
                 priority={i < 12}
                 badge={badges.getBadge(colecao.id, colecao.table, l.id)}
+                locked={lockedIds?.has(String(l.id))}
                 onClick={() => setLivroAberto(l)}
               />
             ))}

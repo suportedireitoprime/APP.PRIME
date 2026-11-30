@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Bookmark, BookOpen } from 'lucide-react';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import { PrimeImage } from '@/components/ui/PrimeImage';
+import { PremiumCrownBadge } from '@/components/subscription/FreemiumUpgradeSheet';
 import type { LivroBadgeInfo } from '@/hooks/useLivroBadges';
 import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
 
@@ -13,6 +14,7 @@ interface BibliotecaCategoriaLivroCardProps {
   badge?: LivroBadgeInfo;
   index?: number;
   onPrefetch?: () => void;
+  locked?: boolean;
 }
 
 export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLivroCard({
@@ -22,6 +24,7 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
   badge,
   index = 0,
   onPrefetch,
+  locked = false,
 }: BibliotecaCategoriaLivroCardProps) {
   const capaUrl = useBibliotecaCapa(livro.capa, 300);
 
@@ -91,6 +94,9 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
           <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 border border-purple-400/30 text-[9px] font-mono font-black text-purple-300 shadow">
             {pct}%
           </div>
+        )}
+        {locked && (
+          <PremiumCrownBadge className="absolute top-1 right-1 z-10" />
         )}
       </div>
 

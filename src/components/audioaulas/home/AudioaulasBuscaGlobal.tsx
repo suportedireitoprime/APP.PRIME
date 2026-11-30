@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Search, X, Play, Pause, Volume2, Heart, Sparkles, BookOpen } from "lucide-react";
+import { Search, X, Play, Pause, Volume2, Heart, Sparkles, BookOpen, Crown } from "lucide-react";
 import { type AulaAudio, audioIdOf } from "@/contexts/AudioaulasPlayerContext";
 import { normalizar } from "@/lib/audioaulasHelper";
 import { haptic } from "@/lib/nativeHaptics";
 import { Button } from "@/components/ui/button";
+import { useSubscription } from "@/hooks/useSubscription";
+import { FreemiumUpgradeSheet } from "@/components/subscription/FreemiumUpgradeSheet";
+import { isItemLockedByIndex } from "@/lib/freemiumRules";
 
 interface AudioaulasBuscaGlobalProps {
   aulas: AulaAudio[];
@@ -58,8 +61,10 @@ export const AudioaulasBuscaGlobal: React.FC<AudioaulasBuscaGlobalProps> = ({
   setBusca,
   children,
 }) => {
+  const { isPremium } = useSubscription();
   const [termoLocal, setTermoLocal] = useState(busca);
   const [debouncedTermo, setDebouncedTermo] = useState(busca);
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   // Sincroniza termo com prop externa se ela mudar
   useEffect(() => {
@@ -173,20 +178,28 @@ export const AudioaulasBuscaGlobal: React.FC<AudioaulasBuscaGlobalProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {resultados.slice(0, 100).map((aula) => {
+              {resultados.slice(0, 100).map((aula, idx) => {
                 const isAtual = atualId === aula.id;
                 const isPlaying = isAtual && tocando;
                 const isFav = favoritos.has(audioIdOf(aula));
+                const isLocked = isItemLockedByIndex(idx, 2, isPremium);
 
                 return (
                   <div
                     key={aula.id}
                     onClick={() => {
+                      if (isLocked) {
+                        haptic.impact("medium");
+                        setShowUpgradeSheet(true);
+                        return;
+                      }
                       haptic.impact();
                       handleTocarAula(aula);
                     }}
                     className={`group flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                      isAtual
+                      isLocked
+                        ? "bg-white/[0.02] border-amber-400/20 hover:border-amber-400/40"
+                        : isAtual
                         ? "bg-[#ff6b4a]/15 border-[#ff6b4a]/60 shadow-md shadow-black/40 ring-1 ring-[#ff6b4a]/30"
                         : "bg-white/4 border-white/5 hover:border-[#ff6b4a]/35 hover:bg-white/6"
                     }`}
@@ -194,14 +207,18 @@ export const AudioaulasBuscaGlobal: React.FC<AudioaulasBuscaGlobalProps> = ({
                     {/* Botão Play / Indicador */}
                     <button
                       type="button"
-                      aria-label={isPlaying ? "Pausar" : "Tocar aula"}
+                      aria-label={isLocked ? "Exclusivo Prime" : isPlaying ? "Pausar" : "Tocar aula"}
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform active:scale-95 ${
-                        isAtual
+                        isLocked
+                          ? "bg-amber-500/15 text-amber-400 border border-amber-400/30"
+                          : isAtual
                           ? "bg-gradient-to-tr from-[#ff6b4a] to-[#ffa285] text-white shadow-sm shadow-[#ff6b4a]/40"
                           : "bg-white/8 text-zinc-300 group-hover:bg-[#ff6b4a] group-hover:text-white"
                       }`}
                     >
-                      {isPlaying ? (
+                      {isLocked ? (
+                        <Crown className="w-4 h-4 fill-amber-400/25" />
+                      ) : isPlaying ? (
                         <Pause className="w-4 h-4 fill-current" />
                       ) : isAtual ? (
                         <Volume2 className="w-4 h-4 animate-pulse text-white" />
@@ -261,6 +278,14 @@ export const AudioaulasBuscaGlobal: React.FC<AudioaulasBuscaGlobalProps> = ({
         /* Quando não há busca ativa, renderiza o Hub normal (carrosséis, etc) */
         children
       )}
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Audioaulas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras audioaulas. Assine o Direito Prime para liberar todo o catálogo."
+        limitHint="2 audioaulas liberadas no plano gratuito"
+      />
     </div>
   );
 };

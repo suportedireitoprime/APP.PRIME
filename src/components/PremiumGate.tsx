@@ -554,7 +554,7 @@ const PremiumGateInner = ({
                     Áudio-Aulas com Especialistas
                   </h2>
                   <p className="relative z-10 text-xs sm:text-[13px] text-zinc-300/90 mt-2 max-w-sm mx-auto leading-relaxed font-sans">
-                    Aproveite seus 3 dias de degustação gratuita ou assine o Prime para liberar todo o acervo completo de áudio-aulas, narrações e livros sem restrições.
+                    Assine o Direito Prime para liberar todo o acervo completo de áudio-aulas, narrações e livros sem restrições.
                   </p>
                 </div>
               ) : (

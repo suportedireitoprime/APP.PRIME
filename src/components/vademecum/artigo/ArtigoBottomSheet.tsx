@@ -1167,7 +1167,13 @@ const ArtigoBottomSheet = ({
               tabelaNome={tabelaNome}
               breadcrumb={breadcrumb}
               isFavorito={effectiveIsFavorito}
-              onToggleFavorito={handleToggleFavoritoInternal}
+              onToggleFavorito={() => {
+                if (!isPremium) {
+                  openPremiumGate('favoritos' as any);
+                  return;
+                }
+                handleToggleFavoritoInternal();
+              }}
               isPremium={isPremium}
               openPremiumGate={openPremiumGate}
               showRedacao={showRedacao}

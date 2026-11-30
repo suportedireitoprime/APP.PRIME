@@ -27,6 +27,7 @@ interface BibliotecaCategoriaDesktopViewProps {
   handleCloseLivro: () => void;
   badges: any;
   norm: (s: string) => string;
+  lockedIds?: Set<string>;
 }
 
 export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktopViewProps> = ({
@@ -45,6 +46,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   handleCloseLivro,
   badges,
   norm,
+  lockedIds,
 }) => {
   const navigate = useNavigate();
 
@@ -187,6 +189,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                     index={i}
                     priority={i < 15}
                     badge={badges.getBadge(colecao.id, colecao.table, l.id)}
+                    locked={lockedIds?.has(String(l.id))}
                     onClick={() => setLivroAberto(l)}
                   />
                 ))}

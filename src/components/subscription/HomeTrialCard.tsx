@@ -88,7 +88,7 @@ export const HomeTrialCard = memo(function HomeTrialCard() {
       data-trial-card="true"
       role="button"
       tabIndex={0}
-      aria-label={inTrial ? `Degustação gratuita: ${formattedCountdown}` : 'Período de teste encerrado'}
+      aria-label="Plano gratuito: seja Prime para liberar tudo"
       className="group relative cursor-pointer select-none overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#1C160C]/95 via-[#130E06]/98 to-[#090703]/99 p-2.5 sm:p-3 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.85),0_0_15px_rgba(245,158,11,0.2)] active:scale-95 transition-all duration-200 hover:border-amber-300 hover:shadow-[0_8px_30px_rgba(245,158,11,0.35)]"
     >
       {/* Luz ambiente dourada sutil de fundo */}
@@ -107,22 +107,18 @@ export const HomeTrialCard = memo(function HomeTrialCard() {
         {/* Topo do Card: Badge e Ícone */}
         <div className="flex items-center justify-between gap-1.5">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[9px] sm:text-[9.5px] font-sans font-black tracking-wider uppercase text-amber-300">
-            {inTrial ? '3 DIAS GRÁTIS' : 'GRATUITO'}
+            GRATUITO
           </span>
-          {inTrial ? (
-            <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
-          ) : (
-            <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          )}
+          <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
         </div>
 
-        {/* Contador Regressivo ou Status */}
+        {/* Status */}
         <div className="flex flex-col">
           <span className="text-[10px] text-amber-200/70 font-medium leading-none">
-            {inTrial ? 'Tempo restante:' : 'Acesso limitado:'}
+            Acesso limitado:
           </span>
           <span className="font-mono font-black text-xs sm:text-[13px] text-amber-300 tracking-tight mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-            {inTrial ? formattedCountdown : 'Seja Prime'}
+            Seja Prime
           </span>
         </div>
 

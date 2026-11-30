@@ -19,6 +19,8 @@ import {
 } from '@/data/animacoesTypes';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { useAnimacoesInteracoes } from '@/hooks/useAnimacoesInteracoes';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet, PremiumCrownBadge } from '@/components/subscription/FreemiumUpgradeSheet';
 import { haptic } from '@/lib/nativeHaptics';
 import { resetGlobalScroll } from '@/lib/scrollUtils';
 import ShapeGrid from '@/components/ui/ShapeGrid';
@@ -33,6 +35,8 @@ const AnimacoesLista: React.FC = () => {
   const isDesktop = useIsDesktop();
 
   const tipoAtual: AnimacaoTipo = tipo === 'interativas' ? 'interativas' : 'conceituais';
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   const [busca, setBusca] = useState('');
   const [statusFiltro, setStatusFiltro] = useState<FiltroStatus>('Todas');
@@ -44,6 +48,11 @@ const AnimacoesLista: React.FC = () => {
         tipoAtual === 'interativas' ? isAnimacaoInterativa(item) : !isAnimacaoInterativa(item)
       ),
     [tipoAtual]
+  );
+
+  const freeSlugs = useMemo(
+    () => new Set(baseTipo.slice(0, 2).map((i) => i.slug)),
+    [baseTipo]
   );
 
   const { statsMap, toggleFavorito } = useAnimacoesInteracoes(baseTipo);
@@ -211,38 +220,50 @@ const AnimacoesLista: React.FC = () => {
             {filtradas.map((item, idx) => {
               const st = statsMap[item.slug];
               const title = formatAnimacaoTitulo(item.tituloHtml || item.titulo);
+              const isLocked = !isPremium && !freeSlugs.has(item.slug);
+              const handleOpen = () => {
+                if (isLocked) {
+                  haptic.impact('medium');
+                  setShowUpgradeSheet(true);
+                  return;
+                }
+                haptic.selection();
+                navigate(`/animacoes/${item.slug}`);
+              };
               return (
                 <div
                   key={item.slug}
-                  onClick={() => {
-                    haptic.selection();
-                    navigate(`/animacoes/${item.slug}`);
-                  }}
+                  onClick={handleOpen}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      navigate(`/animacoes/${item.slug}`);
+                      handleOpen();
                     }
                   }}
-                  className="group cursor-pointer flex items-center gap-3.5 p-3 rounded-2xl bg-[#141416] hover:bg-[#1A1A1E] border border-white/10 hover:border-white/20 text-left transition-colors"
+                  className="group cursor-pointer flex items-center gap-3.5 p-3 rounded-2xl bg-[#141416] hover:bg-[#1A1A1E] border border-white/10 hover:border-white/20 text-left transition-colors relative"
                 >
-                  {item.capaThumbR2Url || item.capaR2Url ? (
-                    <img
-                      src={item.capaThumbR2Url || item.capaR2Url || ''}
-                      alt={title}
-                      width={72}
-                      height={102}
-                      loading={idx < 8 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className="w-[68px] sm:w-[76px] aspect-[7/10] rounded-xl object-cover shrink-0 border border-white/10 group-hover:scale-[1.03] transition-transform duration-200"
-                    />
-                  ) : (
-                    <div className="w-[68px] sm:w-[76px] aspect-[7/10] rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center shrink-0">
-                      <Clapperboard className="w-5 h-5 text-zinc-500" />
-                    </div>
-                  )}
+                  <div className="relative shrink-0">
+                    {item.capaThumbR2Url || item.capaR2Url ? (
+                      <img
+                        src={item.capaThumbR2Url || item.capaR2Url || ''}
+                        alt={title}
+                        width={72}
+                        height={102}
+                        loading={idx < 8 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="w-[68px] sm:w-[76px] aspect-[7/10] rounded-xl object-cover shrink-0 border border-white/10 group-hover:scale-[1.03] transition-transform duration-200"
+                      />
+                    ) : (
+                      <div className="w-[68px] sm:w-[76px] aspect-[7/10] rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center shrink-0">
+                        <Clapperboard className="w-5 h-5 text-zinc-500" />
+                      </div>
+                    )}
+                    {isLocked && (
+                      <PremiumCrownBadge className="absolute top-1.5 right-1.5 z-10" />
+                    )}
+                  </div>
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <h2 className="text-sm sm:text-base font-semibold text-white leading-snug line-clamp-2 group-hover:text-sky-300 transition-colors">
@@ -303,6 +324,14 @@ const AnimacoesLista: React.FC = () => {
           </div>
         )}
       </main>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Animações Exclusivas Prime"
+        description="No plano gratuito você tem acesso a 2 animações interativas e 2 conceituais. Assine o Direito Prime para liberar todas."
+        limitHint="2 interativas e 2 conceituais liberadas no plano gratuito"
+      />
     </div>
   );
 };

@@ -3,13 +3,15 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   ArrowLeft, Search, Play, ArrowRight,
   ChevronRight, Sparkles, BookOpen, 
-  X, Bookmark, Clock, CheckCircle2, Headphones, Loader2
+  X, Bookmark, Clock, CheckCircle2, Headphones, Loader2, Crown
 } from 'lucide-react';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 import { getMateriaMeta, type PilulaMateriaMeta } from './data/pilulasMateriasConfig';
 import { loadPilulasCatalog, type ModuloItem, type TopicoItem } from './data/pilulasCatalogLoader';
 import { recordAreaActivity } from '@/lib/continuity';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 
 type AbaTipo = 'materias' | 'favoritos' | 'recentes';
 
@@ -34,10 +36,17 @@ export default function PilulasMateria() {
     };
   }, [slug]);
 
+  const { isPremium } = useSubscription();
   const [modules, setModules] = useState<ModuloItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState('');
   const [abaAtiva, setAbaAtiva] = useState<AbaTipo>('materias');
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+
+  const freeTopicoIds = useMemo(
+    () => new Set(modules.flatMap((m) => m.topicos).slice(0, 2).map((t) => t.id)),
+    [modules]
+  );
 
   // Chaves de persistência específicas por matéria
   const storagePrefix = `pilulas_${meta.slug}`;
@@ -138,6 +147,11 @@ export default function PilulasMateria() {
 
   // Abrir o Player Dedicado em uma nova tela e registrar em recentes
   const handleAbrirPlayer = useCallback((topico: TopicoItem) => {
+    if (!isPremium && !freeTopicoIds.has(topico.id)) {
+      haptic.impact('medium');
+      setShowUpgradeSheet(true);
+      return;
+    }
     haptic.selection();
     setRecentes(prev => {
       const next = [topico.id, ...prev.filter(id => id !== topico.id)].slice(0, 30);
@@ -147,7 +161,7 @@ export default function PilulasMateria() {
       return next;
     });
     navigate(`/pilulas/materia/${meta.slug}/player/${topico.id}`);
-  }, [navigate, meta.slug, storagePrefix]);
+  }, [isPremium, freeTopicoIds, navigate, meta.slug, storagePrefix]);
 
   // Busca e filtragem de módulos
   const modulosFiltrados = useMemo(() => {
@@ -377,21 +391,26 @@ export default function PilulasMateria() {
               {topicosModuloFiltrados.map((topico, idx) => {
                 const isFavorito = favoritos.includes(topico.id);
                 const isOuvido = ouvidos.includes(topico.id);
+                const isLocked = !isPremium && !freeTopicoIds.has(topico.id);
 
                 return (
                   <div
                     key={topico.id}
                     onClick={() => handleAbrirPlayer(topico)}
-                    className="group relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-white/10 bg-zinc-900/60 backdrop-blur-md hover:bg-white/[0.06] hover:border-amber-400/40 transition-all cursor-pointer active:scale-[0.99] shadow-md"
+                    className={`group relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border bg-zinc-900/60 backdrop-blur-md hover:bg-white/[0.06] transition-all cursor-pointer active:scale-[0.99] shadow-md ${
+                      isLocked ? 'border-amber-400/20 hover:border-amber-400/40' : 'border-white/10 hover:border-amber-400/40'
+                    }`}
                   >
                     {/* Número e Título da Aula */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black font-sans border ${
-                        isOuvido 
+                        isLocked
+                          ? 'bg-amber-500/10 border-amber-400/35 text-amber-400'
+                          : isOuvido 
                           ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' 
                           : 'bg-white/5 border-white/10 text-zinc-400 group-hover:text-amber-400 group-hover:border-amber-400/40'
                       }`}>
-                        {isOuvido ? '✓' : (idx + 1).toString().padStart(2, '0')}
+                        {isLocked ? <Crown className="w-3.5 h-3.5 fill-amber-400/25" /> : isOuvido ? '✓' : (idx + 1).toString().padStart(2, '0')}
                       </span>
 
                       <div className="min-w-0 flex-1">
@@ -832,6 +851,14 @@ export default function PilulasMateria() {
           </div>
         )}
       </div>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Pílulas Exclusivas Prime"
+        description="No plano gratuito você tem acesso a 2 pílulas por matéria. Assine o Direito Prime para liberar todas as aulas."
+        limitHint="2 pílulas liberadas por matéria"
+      />
     </div>
   );
 }

@@ -626,13 +626,13 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
             >
               <div className="text-center space-y-2 px-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] sm:text-[11px] font-sans font-bold tracking-widest uppercase text-amber-300 shadow-sm">
-                  <span>ACESSO VIP • 3 DIAS GRÁTIS</span>
+                  <span>ACESSO GRATUITO • LIBERADO</span>
                 </div>
                 <h3 className="font-extrabold text-2xl sm:text-3xl text-white tracking-tight leading-tight">
                   Parabéns, {nome.trim() || 'Doutor(a)'}!
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-sm mx-auto">
-                  Seu teste gratuito foi preparado. Escolha como prefere acessar o acervo completo da plataforma.
+                  Comece gratuitamente com acesso a todas as leis e amostras do acervo, ou assine para liberar tudo sem limites.
                 </p>
               </div>
 
@@ -751,7 +751,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                   onClick={handleIniciarDegustacao}
                   className="relative overflow-hidden w-full h-14 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-[0_6px_25px_rgba(245,158,11,0.25)] cursor-pointer"
                 >
-                  <span>INICIAR 3 DIAS GRÁTIS</span>
+                  <span>CONTINUAR NO PLANO GRATUITO</span>
                   <ArrowRight className="w-5 h-5 stroke-[2.5]" />
                 </button>
 
@@ -819,7 +819,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-sans font-bold tracking-widest uppercase text-amber-300"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>ACESSO VIP LIBERADO</span>
+                  <span>ACESSO LIBERADO</span>
                 </motion.div>
 
                 <motion.h2
@@ -828,7 +828,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                   transition={{ delay: 0.25 }}
                   className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"
                 >
-                  3 Dias Grátis Ativados!
+                  Conta Pronta!
                 </motion.h2>
 
                 <motion.p

@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   ArrowLeft, BookOpen, Play, CheckCircle2, 
-  Sparkles, Layers, ChevronRight, ListOrdered
+  Sparkles, Layers, ChevronRight, ListOrdered, Crown
 } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/navigation/PageHeader';
 import { TrilhaModuloOficial, TrilhaModuloAula } from '@/data/aulasTrilhasModulosOficiais';
 import { AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
 import { haptic } from '@/lib/nativeHaptics';
 import { AulasCardRubyBackground } from './AulasCardRubyBackground';
 
@@ -22,7 +25,15 @@ export const AulasModuloDedicadoView: React.FC<AulasModuloDedicadoViewProps> = (
   onIniciarAula,
   onSelecionarNoCatalogo,
 }) => {
-  const handlePlayAula = (aula: TrilhaModuloAula) => {
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+
+  const handlePlayAula = (aula: TrilhaModuloAula, isLocked: boolean) => {
+    if (isLocked) {
+      try { haptic.impact('medium'); } catch {}
+      setShowUpgradeSheet(true);
+      return;
+    }
     try { haptic.impact('medium'); } catch {}
     if (onIniciarAula) {
       onIniciarAula(aula);
@@ -99,7 +110,7 @@ export const AulasModuloDedicadoView: React.FC<AulasModuloDedicadoViewProps> = (
                 {modulo.aulas.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => handlePlayAula(modulo.aulas[0])}
+                    onClick={() => handlePlayAula(modulo.aulas[0], false)}
                     className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-500 hover:from-red-500 hover:to-rose-500 text-white font-black text-xs flex items-center gap-1.5 transition-all shadow-[0_4px_16px_rgba(225,29,72,0.4)] active:scale-95 cursor-pointer border border-rose-400/40"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
@@ -147,15 +158,21 @@ export const AulasModuloDedicadoView: React.FC<AulasModuloDedicadoViewProps> = (
           <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-red-500/35 divide-y divide-red-950/40 shadow-2xl">
             <AulasCardRubyBackground />
 
-            {modulo.aulas.map((aula, aIdx) => (
+            {modulo.aulas.map((aula, aIdx) => {
+              const isLocked = isItemLockedByIndex(aIdx, 2, isPremium);
+              return (
               <div
                 key={aula.id || aIdx}
-                onClick={() => handlePlayAula(aula)}
+                onClick={() => handlePlayAula(aula, isLocked)}
                 className="relative z-10 p-4 sm:p-5 min-h-[72px] sm:min-h-[80px] flex items-center gap-3.5 sm:gap-4.5 hover:bg-white/5 active:bg-white/10 transition-all cursor-pointer group"
               >
                 {/* Número da Aula Sequencial: 01, 02, 03... */}
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-black/60 group-hover:bg-red-500/20 border border-red-500/30 group-hover:border-red-400/50 flex items-center justify-center text-sm sm:text-base font-mono font-black text-rose-200 group-hover:text-white shrink-0 transition-colors shadow-inner">
-                  {String(aIdx + 1).padStart(2, '0')}
+                <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center text-sm sm:text-base font-mono font-black shrink-0 transition-colors shadow-inner ${
+                  isLocked
+                    ? 'bg-amber-500/10 border-amber-400/35 text-amber-400'
+                    : 'bg-black/60 group-hover:bg-red-500/20 border-red-500/30 group-hover:border-red-400/50 text-rose-200 group-hover:text-white'
+                }`}>
+                  {isLocked ? <Crown className="w-4 h-4 fill-amber-400/25" /> : String(aIdx + 1).padStart(2, '0')}
                 </div>
 
                 {/* Conteúdo da Aula */}
@@ -184,15 +201,32 @@ export const AulasModuloDedicadoView: React.FC<AulasModuloDedicadoViewProps> = (
 
                 {/* Botão de Play da Aula */}
                 <div className="shrink-0 pl-1">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-red-500/20 group-hover:bg-red-500 border border-red-500/35 flex items-center justify-center text-rose-300 group-hover:text-white transition-all shadow-[0_0_14px_rgba(225,29,72,0.25)] group-hover:shadow-[0_0_18px_rgba(225,29,72,0.6)]">
-                    <Play className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current ml-0.5" />
+                  <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-all ${
+                    isLocked
+                      ? 'bg-amber-500/15 border-amber-400/35 text-amber-400'
+                      : 'bg-red-500/20 group-hover:bg-red-500 border-red-500/35 text-rose-300 group-hover:text-white shadow-[0_0_14px_rgba(225,29,72,0.25)] group-hover:shadow-[0_0_18px_rgba(225,29,72,0.6)]'
+                  }`}>
+                    {isLocked ? (
+                      <Crown className="w-4 h-4 fill-amber-400/25" />
+                    ) : (
+                      <Play className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current ml-0.5" />
+                    )}
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Aulas Interativas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras aulas de cada matéria. Assine o Direito Prime para liberar todas."
+        limitHint="2 aulas liberadas por matéria"
+      />
     </div>
   );
 };

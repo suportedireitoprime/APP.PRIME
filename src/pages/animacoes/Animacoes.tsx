@@ -6,6 +6,9 @@ import type { AnimacaoHomeItem } from '@/data/animacoesTypes';
 import { formatAnimacaoTitulo, isAnimacaoInterativa } from '@/data/animacoesTypes';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { useAnimacoesInteracoes } from '@/hooks/useAnimacoesInteracoes';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { getFreeAnimacaoSlugs } from '@/lib/freemiumRules';
 import { haptic } from '@/lib/nativeHaptics';
 import { resetGlobalScroll } from '@/lib/scrollUtils';
 import { AnimacoesCarrossel } from '@/components/animacoes/AnimacoesCarrossel';
@@ -20,14 +23,21 @@ const Animacoes: React.FC = () => {
   const navigate = useNavigate();
   const { slug } = useParams<{ slug?: string }>();
   const isDesktop = useIsDesktop();
+  const { isPremium } = useSubscription();
 
   const [busca, setBusca] = useState('');
   const [gabaritoAtivo, setGabaritoAtivo] = useState<string | null>(null);
+
+  const freeSlugs = useMemo(
+    () => getFreeAnimacaoSlugs(animacoesCatalog, (i) => isAnimacaoInterativa(i)),
+    []
+  );
 
   const ativa = useMemo(
     () => (slug ? animacoesCatalog.find((a) => a.slug === slug) || null : null),
     [slug]
   );
+  const ativaBloqueada = !!ativa && !isPremium && !freeSlugs.has(ativa.slug);
 
   useEffect(() => {
     setGabaritoAtivo(null);
@@ -180,7 +190,16 @@ const Animacoes: React.FC = () => {
         )}
 
         {ativa ? (
-          <AnimacoesPlayer
+          ativaBloqueada ? (
+            <FreemiumUpgradeSheet
+              open={true}
+              onClose={() => navigate('/animacoes', { replace: true })}
+              title="Animações Exclusivas Prime"
+              description="No plano gratuito você tem acesso a 2 animações interativas e 2 conceituais. Assine o Direito Prime para liberar todas."
+              limitHint="2 interativas e 2 conceituais liberadas no plano gratuito"
+            />
+          ) : (
+            <AnimacoesPlayer
             ativa={ativa}
             proximaDaArea={proximaDaArea}
             activeStats={activeStats}
@@ -193,6 +212,7 @@ const Animacoes: React.FC = () => {
             onEnviarComentario={enviarComentario}
             onExcluirComentario={excluirComentario}
           />
+          )
         ) : (
           <div className="space-y-7">
             {/* Busca Rápida */}
@@ -228,6 +248,7 @@ const Animacoes: React.FC = () => {
               items={interativas}
               statsMap={statsMap}
               onToggleFavorito={toggleFavorito}
+              freeSlugs={freeSlugs}
             />
 
             {/* Carrossel 2: Conceituais */}
@@ -238,6 +259,7 @@ const Animacoes: React.FC = () => {
               items={conceituais}
               statsMap={statsMap}
               onToggleFavorito={toggleFavorito}
+              freeSlugs={freeSlugs}
             />
 
             {conceituais.length === 0 && interativas.length === 0 && (

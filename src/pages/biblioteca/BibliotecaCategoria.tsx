@@ -10,6 +10,10 @@ import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { useLivrosDaColecao } from '@/components/biblioteca/categoria/useLivrosDaColecao';
 import { BibliotecaCategoriaDesktopView } from '@/components/biblioteca/categoria/BibliotecaCategoriaDesktopView';
 import { BibliotecaCategoriaMobileView } from '@/components/biblioteca/categoria/BibliotecaCategoriaMobileView';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { isExploradoresDeCavernas } from '@/lib/freemiumRules';
+import { haptic } from '@/lib/nativeHaptics';
 
 const norm = (s: string) =>
   (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -39,16 +43,63 @@ const BibliotecaCategoria = () => {
   }, [colecao, areaSlug]);
 
   const { data: livros = [], isLoading } = useLivrosDaColecao(colecao);
+  const { isPremium } = useSubscription();
   const [query, setQuery] = useState('');
   const [livroAberto, setLivroAberto] = useState<LivroNormalizado | null>(null);
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+
+  const lockedIds = useMemo(() => {
+    const set = new Set<string>();
+    if (isPremium || !colecao) return set;
+
+    if (colecao.id === 'classicos') {
+      for (const l of livros) {
+        if (!isExploradoresDeCavernas(l.titulo)) set.add(String(l.id));
+      }
+      return set;
+    }
+
+    if (colecao.modo === 'categorias') {
+      const seenArea = new Set<string>();
+      for (const l of livros) {
+        const areaKey = l.area || 'Outros';
+        if (!seenArea.has(areaKey)) {
+          seenArea.add(areaKey);
+        } else {
+          set.add(String(l.id));
+        }
+      }
+      return set;
+    }
+
+    livros.forEach((l, idx) => {
+      if (idx >= 1) set.add(String(l.id));
+    });
+    return set;
+  }, [isPremium, colecao, livros]);
+
+  const handleSelectLivro = (l: LivroNormalizado | null) => {
+    if (l && lockedIds.has(String(l.id))) {
+      haptic.impact('medium');
+      setShowUpgradeSheet(true);
+      return;
+    }
+    setLivroAberto(l);
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const livroIdParam = searchParams.get('livro');
 
   useEffect(() => {
     if (!livroIdParam || livros.length === 0) return;
     const found = livros.find((l) => String(l.id) === livroIdParam);
-    if (found) setLivroAberto(found);
-  }, [livroIdParam, livros]);
+    if (found) {
+      if (lockedIds.has(String(found.id))) {
+        setShowUpgradeSheet(true);
+      } else {
+        setLivroAberto(found);
+      }
+    }
+  }, [livroIdParam, livros, lockedIds]);
 
   const handleCloseLivro = () => {
     setLivroAberto(null);
@@ -96,10 +147,55 @@ const BibliotecaCategoria = () => {
 
   const mostrarAreas = colecao.modo === 'categorias' && !areaAtiva;
 
+  const upgradeSheetNode = (
+    <FreemiumUpgradeSheet
+      open={showUpgradeSheet}
+      onClose={() => setShowUpgradeSheet(false)}
+      title={colecao.id === 'classicos' ? 'Clássicos Exclusivos Prime' : 'Biblioteca Exclusiva Prime'}
+      description={
+        colecao.id === 'classicos'
+          ? 'Em Clássicos, "O Caso dos Exploradores de Cavernas" é gratuito. Assine o Direito Prime para ler todas as obras.'
+          : 'No plano gratuito você tem acesso a 1 livro por área. Assine o Direito Prime para liberar todo o acervo.'
+      }
+      limitHint={
+        colecao.id === 'classicos'
+          ? '1 clássico gratuito · Demais obras liberadas no Prime'
+          : '1 livro gratuito por área'
+      }
+    />
+  );
+
   if (isDesktop) {
     return (
-      <BibliotecaCategoriaDesktopView
+      <>
+        <BibliotecaCategoriaDesktopView
+          colecao={colecao}
+          livros={livros}
+          livrosVisiveis={livrosVisiveis}
+          areas={areas}
+          mostrarAreas={mostrarAreas}
+          isLoading={isLoading}
+          query={query}
+          setQuery={setQuery}
+          voice={voice}
+          ultimoLivro={ultimoLivro}
+          livroAberto={livroAberto}
+          setLivroAberto={handleSelectLivro}
+          handleCloseLivro={handleCloseLivro}
+          badges={badges}
+          norm={norm}
+          lockedIds={lockedIds}
+        />
+        {upgradeSheetNode}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <BibliotecaCategoriaMobileView
         colecao={colecao}
+        areaAtiva={areaAtiva}
         livros={livros}
         livrosVisiveis={livrosVisiveis}
         areas={areas}
@@ -108,34 +204,15 @@ const BibliotecaCategoria = () => {
         query={query}
         setQuery={setQuery}
         voice={voice}
-        ultimoLivro={ultimoLivro}
         livroAberto={livroAberto}
-        setLivroAberto={setLivroAberto}
+        setLivroAberto={handleSelectLivro}
         handleCloseLivro={handleCloseLivro}
         badges={badges}
         norm={norm}
+        lockedIds={lockedIds}
       />
-    );
-  }
-
-  return (
-    <BibliotecaCategoriaMobileView
-      colecao={colecao}
-      areaAtiva={areaAtiva}
-      livros={livros}
-      livrosVisiveis={livrosVisiveis}
-      areas={areas}
-      mostrarAreas={mostrarAreas}
-      isLoading={isLoading}
-      query={query}
-      setQuery={setQuery}
-      voice={voice}
-      livroAberto={livroAberto}
-      setLivroAberto={setLivroAberto}
-      handleCloseLivro={handleCloseLivro}
-      badges={badges}
-      norm={norm}
-    />
+      {upgradeSheetNode}
+    </>
   );
 };
 

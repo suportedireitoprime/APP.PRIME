@@ -14,9 +14,12 @@ import {
 } from '@/lib/aprenderAreaLoader';
 import { 
   SlidersHorizontal, 
-  BookOpen, Play, Star
+  BookOpen, Play, Star, Crown
 } from 'lucide-react';
 import { useTrackArea } from "@/hooks/useTrackArea";
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
 import { getAreaThemePalette } from '@/lib/areasDireitoIcons';
 import { getAreaCover } from '@/lib/areasDireitoCovers';
 import { useFlashcardsResumoAreas } from '@/lib/flashcardsQueries';
@@ -36,6 +39,8 @@ const QuestoesArea = () => {
   const goBack = () => navigate('/questoes');
   const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   const [searchParams] = useSearchParams();
   const moduloIdParam = searchParams.get('moduloId');
@@ -432,8 +437,14 @@ const QuestoesArea = () => {
                 const pctTema = respondidas > 0 ? Math.round((acertos / respondidas) * 100) : 0;
                 const estrelas = respondidas === 0 ? 0 : pctTema >= 80 ? 3 : pctTema >= 50 ? 2 : 1;
                 const areaLabel = officialFlashcardArea || effectiveAreaName || area?.nome || 'Direito';
+                const isLocked = isItemLockedByIndex(idx, 2, isPremium);
 
                 const handlePraticarTema = () => {
+                  if (isLocked) {
+                    try { haptic.impact('medium'); } catch {}
+                    setShowUpgradeSheet(true);
+                    return;
+                  }
                   recordAreaActivity({
                     path: `/questoes/praticar?area=${encodeURIComponent(areaLabel)}&assunto=${encodeURIComponent(item.titulo)}&areaSlug=${slug || ''}`,
                     label: `${areaLabel} — ${item.titulo}`,
@@ -460,12 +471,14 @@ const QuestoesArea = () => {
                     {/* Número do tema */}
                     <div
                       className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-sm ${
-                        respondidas > 0 || idx === 0
+                        isLocked
+                          ? 'bg-amber-500/10 text-amber-400 border border-amber-400/35'
+                          : respondidas > 0 || idx === 0
                           ? 'bg-amber-400 text-zinc-950 shadow-sm shadow-amber-400/20'
                           : 'bg-zinc-800/90 text-zinc-400 border border-zinc-700/50'
                       }`}
                     >
-                      {idx + 1}
+                      {isLocked ? <Crown className="w-4 h-4 fill-amber-400/25" /> : idx + 1}
                     </div>
 
                     {/* Título + Estrelas + Status */}
@@ -502,10 +515,23 @@ const QuestoesArea = () => {
                         e.stopPropagation();
                         handlePraticarTema();
                       }}
-                      className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs sm:text-[13px] font-bold shadow-md shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                      className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold active:scale-95 transition-all cursor-pointer ${
+                        isLocked
+                          ? 'bg-amber-500/15 border border-amber-400/35 text-amber-400 hover:bg-amber-500/25'
+                          : 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:brightness-110'
+                      }`}
                     >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      Praticar
+                      {isLocked ? (
+                        <>
+                          <Crown className="w-3.5 h-3.5 fill-amber-400/25" />
+                          Prime
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          Praticar
+                        </>
+                      )}
                     </button>
                   </div>
                 );
@@ -529,6 +555,13 @@ const QuestoesArea = () => {
           />
         </Suspense>
       )}
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Trilhas de Questões Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras trilhas de cada matéria. Assine o Direito Prime para liberar todas."
+        limitHint="2 trilhas liberadas por matéria"
+      />
     </DesktopPageLayout>
   );
 };

@@ -35,6 +35,9 @@ import {
 import { audiobooksTracking, AudiobookRecenteItem } from "@/lib/audiobooksTracking";
 import { useAudiobookPlayer } from "@/contexts/AudiobookPlayerContext";
 import { hydrateAudiobook } from "@/lib/audiobooksLoader";
+import { useSubscription } from "@/hooks/useSubscription";
+import { FreemiumUpgradeSheet, PremiumCrownBadge } from "@/components/subscription/FreemiumUpgradeSheet";
+import { isExploradoresDeCavernas } from "@/lib/freemiumRules";
 
 export type AudiobookCategoriaTab = "classicos" | "lideranca" | "fora_da_toga" | "oratoria";
 
@@ -209,6 +212,12 @@ export const formatDuracaoComNumerosRoxos = (duracao: string) =>
 export default function AudiobooksPage() {
   const navigate = useNavigate();
   const player = useAudiobookPlayer();
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+  const isAudiobookLocked = useCallback(
+    (livro?: AudiobookLivro | null) => !isPremium && !!livro && !isExploradoresDeCavernas(livro.titulo),
+    [isPremium]
+  );
 
   // Livro aberto no Painel de Detalhes
   const [livroSelecionado, setLivroSelecionado] = useState<AudiobookLivro | null>(() => {
@@ -589,6 +598,11 @@ export default function AudiobooksPage() {
   const handleCarouselCardClick = (livro: AudiobookLivro, idx: number) => {
     if (isDraggingRef.current) return;
     pauseAutoplay();
+    if (isAudiobookLocked(livro)) {
+      haptic.impact("medium");
+      setShowUpgradeSheet(true);
+      return;
+    }
     haptic.selection();
     if (idx !== activeCarouselIndex) {
       scrollCarouselToIndex(idx);
@@ -600,6 +614,11 @@ export default function AudiobooksPage() {
   };
 
   const handleCardClick = (livro: AudiobookLivro) => {
+    if (isAudiobookLocked(livro)) {
+      haptic.impact("medium");
+      setShowUpgradeSheet(true);
+      return;
+    }
     haptic.selection();
     if (livro.status === 'disponivel' && (!livro.capitulos || livro.capitulos.length === 0)) {
       void hydrateAudiobook(livro);
@@ -729,6 +748,9 @@ export default function AudiobooksPage() {
                         strokeWidth={2}
                       />
                     </button>
+                    {isAudiobookLocked(livro) && (
+                      <PremiumCrownBadge className="absolute bottom-2 right-2 z-10 pointer-events-none" />
+                    )}
                   </div>
 
                   <p
@@ -992,6 +1014,9 @@ export default function AudiobooksPage() {
                           </div>
                         )}
                       </div>
+                      {isAudiobookLocked(livro) && (
+                        <PremiumCrownBadge className="absolute top-1.5 right-1.5 z-10 pointer-events-none" />
+                      )}
                     </div>
 
                     {/* Informações da Obra — Título e Autor com Espaço Amplo + Rodapé com Tempo, Salvar e Ouvir */}
@@ -1098,15 +1123,30 @@ export default function AudiobooksPage() {
         activeSheet={activeQuickSheet}
         onClose={() => setActiveQuickSheet(null)}
         onSelectLivro={(livro) => {
+          if (isAudiobookLocked(livro)) {
+            haptic.impact("medium");
+            setShowUpgradeSheet(true);
+            return;
+          }
           if (livro.status === 'disponivel' && (!livro.capitulos || livro.capitulos.length === 0)) {
             void hydrateAudiobook(livro);
           }
           setLivroModalidade(livro);
         }}
         onPlayLivro={(livro, idx) => {
+          if (isAudiobookLocked(livro)) {
+            haptic.impact("medium");
+            setShowUpgradeSheet(true);
+            return;
+          }
           player.tocarLivro(livro, idx ?? 0);
         }}
         onPlayResumo={(livro, idx) => {
+          if (isAudiobookLocked(livro)) {
+            haptic.impact("medium");
+            setShowUpgradeSheet(true);
+            return;
+          }
           abrirResumo(livro, idx ?? 0);
         }}
       />
@@ -1158,6 +1198,14 @@ export default function AudiobooksPage() {
         }
         isNotificado={livroSelecionado ? !!notificados[livroSelecionado.id] : false}
         onToggleNotificacao={toggleNotificacao}
+      />
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Audiobooks Exclusivos Prime"
+        description='No plano gratuito, o audiobook "O Caso dos Exploradores de Cavernas" está liberado. Assine o Direito Prime para ouvir todo o catálogo.'
+        limitHint="1 audiobook gratuito · Demais obras liberadas no Prime"
       />
     </div>
   );

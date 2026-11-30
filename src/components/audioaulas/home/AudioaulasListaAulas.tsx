@@ -35,7 +35,8 @@ import { useAudioaulasProgresso, type ProgressoAulaItem } from "@/lib/audioaulaP
 import { CapaOtimizada } from "./CapaOtimizada";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSubscription } from "@/hooks/useSubscription";
-import PremiumGate from "@/components/PremiumGate";
+import { FreemiumUpgradeSheet } from "@/components/subscription/FreemiumUpgradeSheet";
+import { isItemLockedByIndex } from "@/lib/freemiumRules";
 import { haptic } from "@/lib/nativeHaptics";
 import { cn } from "@/lib/utils";
 import { getAreaThemePalette } from "@/lib/areasDireitoIcons";
@@ -1144,11 +1145,13 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                       <div className="relative space-y-3 sm:space-y-3.5 pb-12 z-[2]">
                         <AnimatePresence mode="popLayout">
                           {aulasProcessadas.map((a, i) => {
+                            const idxNoCapitulo = aulasDoCapitulo.findIndex((item) => item.id === a.id);
                             const numero = String(
                               ordemAulas === "crono"
                                 ? i + 1
-                                : aulasDoCapitulo.findIndex((item) => item.id === a.id) + 1,
+                                : idxNoCapitulo + 1,
                             ).padStart(2, "0");
+                            const isLocked = !isPremium && (capituloIdx > 0 || isItemLockedByIndex(idxNoCapitulo >= 0 ? idxNoCapitulo : i, 2, isPremium));
                             const isFav = favoritos.has(audioIdOf(a));
                             const isTocando = atualId === a.id && tocando;
                             const prog = mapaProgresso[a.id];
@@ -1205,6 +1208,11 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                   <div
                                     className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 cursor-pointer active:scale-[0.99] transition-transform"
                                     onClick={() => {
+                                      if (isLocked) {
+                                        haptic.impact("medium");
+                                        setShowPremiumGate(true);
+                                        return;
+                                      }
                                       haptic.selection();
                                       handleTocarAula(a);
                                     }}
@@ -1213,7 +1221,9 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                     <div
                                       className={cn(
                                         "w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border transition-all shadow-sm",
-                                        isTocando
+                                        isLocked
+                                          ? "bg-amber-500/10 border-amber-400/35 text-amber-400"
+                                          : isTocando
                                           ? "bg-primary/20 border-primary text-primary"
                                           : concluida
                                           ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
@@ -1222,7 +1232,9 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                           : "bg-[#1c1d22] border-white/10 text-zinc-300 group-hover:text-white group-hover:border-white/20",
                                       )}
                                     >
-                                      {isTocando ? (
+                                      {isLocked ? (
+                                        <Crown className="w-4 h-4 text-amber-400 fill-amber-400/25" />
+                                      ) : isTocando ? (
                                         <EqualizadorAnimado cor={palette.primary} />
                                       ) : concluida ? (
                                         <Check className="w-5 h-5 text-emerald-400" strokeWidth={2.5} />
@@ -1387,11 +1399,12 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
           </AnimatePresence>
         </div>
 
-        <PremiumGate
+        <FreemiumUpgradeSheet
           open={showPremiumGate}
           onClose={() => setShowPremiumGate(false)}
-          feature="audioaula"
-          usageLabel="As 2 primeiras audioaulas desta lei são gratuitas. Assine o Prime para ouvir todos os episódios!"
+          title="Audioaulas Exclusivas Prime"
+          description="No plano gratuito você tem acesso às 2 primeiras audioaulas. Assine o Direito Prime para liberar todo o catálogo de áudio."
+          limitHint="2 audioaulas liberadas no plano gratuito"
         />
       </div>
     );
@@ -1445,7 +1458,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
           animate="show"
         >
           {listaAba.map((a, index) => {
-            const isLocked = false;
+            const isLocked = isItemLockedByIndex(index, 2, isPremium);
             const prog = mapaProgresso[a.id];
             return (
               <LinhaAula
@@ -1466,11 +1479,12 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
         </motion.div>
       )}
 
-      <PremiumGate
+      <FreemiumUpgradeSheet
         open={showPremiumGate}
         onClose={() => setShowPremiumGate(false)}
-        feature="audioaula"
-        usageLabel="As 2 primeiras audioaulas desta lei são gratuitas. Assine o Prime para ouvir todos os episódios!"
+        title="Audioaulas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras audioaulas. Assine o Direito Prime para liberar todo o catálogo de áudio."
+        limitHint="2 audioaulas liberadas no plano gratuito"
       />
     </div>
   );

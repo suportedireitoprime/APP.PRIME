@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -12,6 +12,9 @@ import {
 import type { AnimacaoHomeItem, AnimacaoTipo } from '@/data/animacoesTypes';
 import { formatAnimacaoTitulo, formatAreaCurta } from '@/data/animacoesTypes';
 import type { AnimacaoStats } from '@/hooks/useAnimacoesInteracoes';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet, PremiumCrownBadge } from '@/components/subscription/FreemiumUpgradeSheet';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface AnimacoesCarrosselProps {
@@ -21,6 +24,7 @@ interface AnimacoesCarrosselProps {
   items: AnimacaoHomeItem[];
   statsMap: Record<string, AnimacaoStats>;
   onToggleFavorito: (slug: string) => void | Promise<void>;
+  freeSlugs?: Set<string>;
 }
 
 export const AnimacoesCarrossel: React.FC<AnimacoesCarrosselProps> = ({
@@ -30,9 +34,12 @@ export const AnimacoesCarrossel: React.FC<AnimacoesCarrosselProps> = ({
   items,
   statsMap,
   onToggleFavorito,
+  freeSlugs,
 }) => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   const scrollByCards = (dir: -1 | 1) => {
     scrollRef.current?.scrollBy({ left: dir * 440, behavior: 'smooth' });
@@ -99,19 +106,26 @@ export const AnimacoesCarrossel: React.FC<AnimacoesCarrosselProps> = ({
           const st = statsMap[item.slug];
           const cover = item.capaThumbR2Url || item.capaR2Url || '';
           const title = item.artigoRef?.trim() || formatAnimacaoTitulo(item.tituloHtml || item.titulo);
+          const isLocked = freeSlugs ? (!isPremium && !freeSlugs.has(item.slug)) : isItemLockedByIndex(idx, 2, isPremium);
+          const handleOpen = () => {
+            if (isLocked) {
+              haptic.impact('medium');
+              setShowUpgradeSheet(true);
+              return;
+            }
+            haptic.selection();
+            navigate(`/animacoes/${item.slug}`);
+          };
           return (
             <div
               key={item.slug}
-              onClick={() => {
-                haptic.selection();
-                navigate(`/animacoes/${item.slug}`);
-              }}
+              onClick={handleOpen}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  navigate(`/animacoes/${item.slug}`);
+                  handleOpen();
                 }
               }}
               className="group snap-start shrink-0 w-[144px] sm:w-[166px] flex flex-col gap-2 text-left cursor-pointer active:scale-[0.98] transition-transform"
@@ -162,6 +176,9 @@ export const AnimacoesCarrossel: React.FC<AnimacoesCarrosselProps> = ({
                 <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-white/95 text-zinc-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                   <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
                 </div>
+                {isLocked && (
+                  <PremiumCrownBadge className="absolute top-2 left-2 z-10" />
+                )}
               </div>
 
               {/* Texto minimalista abaixo da capa */}
@@ -186,6 +203,14 @@ export const AnimacoesCarrossel: React.FC<AnimacoesCarrosselProps> = ({
           );
         })}
       </div>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Animações Exclusivas Prime"
+        description="No plano gratuito você tem acesso a 2 animações interativas e 2 conceituais. Assine o Direito Prime para liberar todas."
+        limitHint="2 interativas e 2 conceituais liberadas no plano gratuito"
+      />
     </section>
   );
 };

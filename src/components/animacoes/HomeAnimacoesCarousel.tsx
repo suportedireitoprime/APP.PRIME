@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clapperboard, Play } from 'lucide-react';
 import animacoesHomeRaw from '@/data/animacoesHomeCatalog.json';
@@ -10,6 +10,9 @@ import {
 } from '@/data/animacoesTypes';
 import HomeSectionHeader from '@/components/vademecum/home/sections/HomeSectionHeader';
 import { useAnimacoesVistas } from '@/hooks/useAnimacoesVistas';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet, PremiumCrownBadge } from '@/components/subscription/FreemiumUpgradeSheet';
+import { getFreeAnimacaoSlugs } from '@/lib/freemiumRules';
 import { haptic } from '@/lib/nativeHaptics';
 import { prefetchRoute } from '@/lib/routePrefetch';
 
@@ -18,6 +21,13 @@ const animacoesHome = animacoesHomeRaw as AnimacaoHomeItem[];
 export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoesCarousel() {
   const navigate = useNavigate();
   const { vistasSet } = useAnimacoesVistas();
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+
+  const freeSlugs = useMemo(
+    () => getFreeAnimacaoSlugs(animacoesHome, (i) => isAnimacaoInterativa(i)),
+    []
+  );
 
   if (!animacoesHome || animacoesHome.length === 0) return null;
 
@@ -44,12 +54,18 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
           const temaTitulo = item.artigoRef?.trim() || tituloLimpo;
           const areaDesc = item.categoria;
           const vista = vistasSet.has(item.slug);
+          const isLocked = !isPremium && !freeSlugs.has(item.slug);
           return (
             <button
               key={item.slug}
               type="button"
               onPointerEnter={() => prefetchRoute('animacoes')}
               onClick={() => {
+                if (isLocked) {
+                  haptic.impact('medium');
+                  setShowUpgradeSheet(true);
+                  return;
+                }
                 haptic.selection();
                 navigate(`/animacoes/${item.slug}`);
               }}
@@ -76,14 +92,16 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
                   </div>
                 )}
 
-                {!vista && (
+                {isLocked ? (
+                  <PremiumCrownBadge className="absolute top-2 right-2 z-10" />
+                ) : !vista ? (
                   <span
                     style={{ backgroundColor: '#10B981', color: '#09090B' }}
                     className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider"
                   >
                     NOVO
                   </span>
-                )}
+                ) : null}
 
                 <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                   <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
@@ -102,6 +120,14 @@ export const HomeAnimacoesCarousel: React.FC = React.memo(function HomeAnimacoes
           );
         })}
       </div>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Animações Exclusivas Prime"
+        description="No plano gratuito você tem acesso a 2 animações interativas e 2 conceituais. Assine o Direito Prime para liberar todas."
+        limitHint="2 interativas e 2 conceituais liberadas no plano gratuito"
+      />
     </section>
   );
 });

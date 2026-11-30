@@ -1,9 +1,24 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativo';
 
 export const LIMITE_PREMIUM_SEG = 300; // 5 minutos por dia
-export const LIMITE_FREE_SEG = 60;     // 1 minuto por mês
+export const LIMITE_FREE_SEG = 60;     // 1 minuto gratuito
+
+const ME_EXPLIQUE_FEATURE_KEY = 'me_explique_minuto';
+
+async function syncSegundosSupabase(userId: string, segundos: number) {
+  try {
+    await supabase.from('feature_usage' as any).insert({
+      user_id: userId,
+      feature_key: ME_EXPLIQUE_FEATURE_KEY,
+      ref_key: String(Math.max(0, Math.round(segundos))),
+      used_at: new Date().toISOString(),
+    });
+  } catch { /* silencia falha offline */ }
+}
 
 function getCotaStorageKey(isPremium: boolean): string {
   const d = new Date();
@@ -36,6 +51,7 @@ function salvarTempoUsado(isPremium: boolean, segundos: number): void {
 }
 
 export function useMeExpliqueCota() {
+  const { user } = useAuth();
   const { isPremium, loading: carregandoPlano } = useSubscription();
   const [tempoUsado, setTempoUsado] = useState<number>(() => lerTempoUsado(isPremium));
   const [limiteModalAberto, setLimiteModalAberto] = useState(false);
@@ -45,6 +61,36 @@ export function useMeExpliqueCota() {
   const tempoRestante = Math.max(0, limiteSegundos - tempoUsado);
   // Enquanto o plano não foi confirmado, nunca bloqueia (evita tratar assinante como grátis)
   const limiteAtingido = !carregandoPlano && tempoRestante <= 0;
+
+  // Hidrata o maior uso registrado no Supabase para impedir burla limpando cache local
+  useEffect(() => {
+    if (!user?.id || isPremium) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { data } = await supabase
+          .from('feature_usage' as any)
+          .select('ref_key')
+          .eq('user_id', user.id)
+          .eq('feature_key', ME_EXPLIQUE_FEATURE_KEY)
+          .order('used_at', { ascending: false })
+          .limit(20);
+        if (cancelled || !Array.isArray(data)) return;
+        const maxDb = data.reduce((acc, r: any) => {
+          const n = parseInt(String(r?.ref_key || '0'), 10);
+          return !isNaN(n) && n > acc ? n : acc;
+        }, 0);
+        if (maxDb > 0) {
+          setTempoUsado((prev) => {
+            const merged = Math.max(prev, maxDb);
+            salvarTempoUsado(false, merged);
+            return merged;
+          });
+        }
+      } catch { /* ignore */ }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, isPremium]);
 
   // Sincroniza com outros componentes
   useEffect(() => {
@@ -97,9 +143,13 @@ export function useMeExpliqueCota() {
         if (next % 5 === 0) {
           window.dispatchEvent(new CustomEvent('me-explique-cota-updated'));
         }
+        if (next % 10 === 0 && user?.id && !isPremium) {
+          void syncSegundosSupabase(user.id, next);
+        }
         if (next >= limiteSegundos) {
           setTimerAtivo(false);
           setLimiteModalAberto(true);
+          if (user?.id && !isPremium) void syncSegundosSupabase(user.id, next);
           void haptic.heavy();
         }
         return next;

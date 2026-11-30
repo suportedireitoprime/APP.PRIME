@@ -6,7 +6,7 @@ import { Bookmark, ChevronRight, Crown, Search, X, FileText } from "lucide-react
 import { toast } from "sonner";
 import { formatJuridicoTitle } from "@/lib/text/formatJuridicoTitle";
 import ResumoJuridicoReaderSheet, { type ResumoRow } from "@/components/resumos-juridicos/ResumoJuridicoReaderSheet";
-import PremiumGate from "@/components/PremiumGate";
+import { FreemiumUpgradeSheet } from "@/components/subscription/FreemiumUpgradeSheet";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useSubscription } from "@/hooks/useSubscription";
 import { haptic } from "@/lib/nativeHaptics";
@@ -441,11 +441,12 @@ export function ResumosTemaSheet({
         onFavoritoChange={refreshLocalState}
       />
 
-      <PremiumGate
+      <FreemiumUpgradeSheet
         open={gateOpen}
         onClose={() => setGateOpen(false)}
-        feature="resumo"
-        usageLabel="Os 2 primeiros resumos deste tema são gratuitos. Assine o Prime para acessar todos os resumos!"
+        title="Resumos Exclusivos Prime"
+        description="No plano gratuito você tem acesso aos 2 primeiros resumos por matéria. Assine o Direito Prime para liberar todos."
+        limitHint="2 resumos liberados por matéria"
       />
     </>
   );

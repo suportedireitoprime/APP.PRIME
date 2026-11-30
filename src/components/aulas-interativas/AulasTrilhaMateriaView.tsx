@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Home, Layers, Play, Search, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Crown, Home, Layers, Play, Search, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { haptic } from '@/lib/nativeHaptics';
 import { DisciplinaItem } from '@/data/disciplinasAulasCatalogo';
 import { MateriaItem, AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
 
 interface AulasTrilhaMateriaViewProps {
   disciplinaAtual: DisciplinaItem;
@@ -51,6 +54,8 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
   onAbrirDetalheAula,
   calcularProgressoCiclo,
 }) => {
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
   const navigate = useNavigate();
   const [expandedMateriaId, setExpandedMateriaId] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<FiltroStatus>('todas');
@@ -342,6 +347,20 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
                       {item.aulasDaMat.map((aula, aIdx) => {
                         const prog = calcularProgressoCiclo(aula);
                         const aulaConcluida = prog.cicloCompleto || prog.porcentagemTotal >= 100;
+                        const isLocked = isItemLockedByIndex(aIdx, 2, isPremium);
+                        const handleOpenAula = () => {
+                          if (isLocked) {
+                            try { haptic.impact('medium'); } catch {}
+                            setShowUpgradeSheet(true);
+                            return;
+                          }
+                          try { haptic.selection(); } catch {}
+                          if (onIniciarAula) {
+                            onIniciarAula(aula);
+                          } else {
+                            onSelecionarMateria(item.mat.id);
+                          }
+                        };
                         return (
                           <div
                             key={aula.id}
@@ -349,26 +368,23 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
                           >
                             <button
                               type="button"
-                              onClick={() => {
-                                try { haptic.selection(); } catch {}
-                                if (onIniciarAula) {
-                                  onIniciarAula(aula);
-                                } else {
-                                  onSelecionarMateria(item.mat.id);
-                                }
-                              }}
+                              onClick={handleOpenAula}
                               className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
                             >
                               <div
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-bold tabular-nums shrink-0 border ${
-                                  aulaConcluida
+                                  isLocked
+                                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-400'
+                                    : aulaConcluida
                                     ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
                                     : prog.porcentagemTotal > 0
                                     ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
                                     : 'bg-white/5 border-white/10 text-zinc-400'
                                 }`}
                               >
-                                {aulaConcluida ? (
+                                {isLocked ? (
+                                  <Crown className="w-3.5 h-3.5 fill-amber-400/25" />
+                                ) : aulaConcluida ? (
                                   <CheckCircle2 className="w-4 h-4" />
                                 ) : (
                                   String(aIdx + 1).padStart(2, '0')
@@ -412,21 +428,27 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
                               )}
                               <button
                                 type="button"
-                                onClick={() => {
-                                  try { haptic.selection(); } catch {}
-                                  if (onIniciarAula) {
-                                    onIniciarAula(aula);
-                                  } else {
-                                    onSelecionarMateria(item.mat.id);
-                                  }
-                                }}
-                                aria-label={`Iniciar ${aula.titulo}`}
-                                className="h-8 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                onClick={handleOpenAula}
+                                aria-label={isLocked ? `Desbloquear ${aula.titulo}` : `Iniciar ${aula.titulo}`}
+                                className={`h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                                  isLocked
+                                    ? 'bg-amber-500/15 border border-amber-400/35 text-amber-400 hover:bg-amber-500/25'
+                                    : 'bg-amber-400 hover:bg-amber-300 text-zinc-950'
+                                }`}
                               >
-                                <Play className="w-3 h-3 fill-current" />
-                                <span className="hidden sm:inline">
-                                  {prog.porcentagemTotal > 0 && !aulaConcluida ? 'Continuar' : 'Iniciar'}
-                                </span>
+                                {isLocked ? (
+                                  <>
+                                    <Crown className="w-3 h-3 fill-amber-400/25" />
+                                    <span className="hidden sm:inline">Prime</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play className="w-3 h-3 fill-current" />
+                                    <span className="hidden sm:inline">
+                                      {prog.porcentagemTotal > 0 && !aulaConcluida ? 'Continuar' : 'Iniciar'}
+                                    </span>
+                                  </>
+                                )}
                               </button>
                             </div>
                           </div>
@@ -440,6 +462,14 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
           </div>
         )}
       </main>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Aulas Interativas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras aulas de cada matéria. Assine o Direito Prime para liberar todas."
+        limitHint="2 aulas liberadas por matéria"
+      />
     </div>
   );
 };
