@@ -155,7 +155,7 @@ const HomeHeaderHero = ({
         </div>
 
         {/* Barra de Busca Global Minimalista */}
-        <div className="relative z-10 px-6 xs:px-7 sm:px-10 md:px-12 mt-3 xs:mt-3.5 sm:mt-4 pb-3.5 xs:pb-4 sm:pb-5">
+        <div className="relative z-10 px-4 sm:px-6 md:px-8 mt-3 xs:mt-3.5 sm:mt-4 pb-3.5 xs:pb-4 sm:pb-5">
           <button
             type="button"
             onClick={() => {
@@ -167,12 +167,15 @@ const HomeHeaderHero = ({
               }
             }}
             aria-label="Buscar lei, artigo, tema ou aula"
-            className="w-full max-w-[540px] md:max-w-[600px] mx-auto min-h-[54px] sm:min-h-[58px] h-[54px] sm:h-[58px] flex items-center gap-3 px-4 sm:px-5 rounded-2xl bg-black/50 hover:bg-black/65 backdrop-blur-md border border-white/15 hover:border-white/25 transition-all active:scale-[0.99] text-left cursor-pointer shadow-lg"
+            className="w-full max-w-[680px] mx-auto min-h-[54px] sm:min-h-[58px] h-[54px] sm:h-[58px] flex items-center gap-3 px-4 sm:px-5 rounded-2xl bg-black/50 hover:bg-black/65 backdrop-blur-md border border-white/15 hover:border-white/25 transition-all active:scale-[0.99] text-left cursor-pointer shadow-lg"
           >
             <Search className="w-5 h-5 text-zinc-300 shrink-0" strokeWidth={2} />
             <span className="flex-1 text-sm sm:text-[15px] text-zinc-300/90 truncate">
               Buscar lei, artigo, tema ou aula…
             </span>
+            <kbd className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-mono text-zinc-300 shrink-0">
+              Ctrl K
+            </kbd>
           </button>
         </div>
       </div>

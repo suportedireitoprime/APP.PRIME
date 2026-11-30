@@ -2,7 +2,7 @@
 import { memo } from 'react';
 import {
   Play, BookOpen, Newspaper, FileText, Film, PenLine,
-  BookMarked, Scale, Gavel, ListChecks, Stamp, Search,
+  BookMarked, Scale, Gavel, ListChecks, Stamp, Search, Clapperboard, Headphones, Sparkles,
 } from 'lucide-react';
 import type { ConteudoResultado, ConteudoTipo } from '@/hooks/useBuscaConteudo';
 import { PrimeImage } from '@/components/ui/PrimeImage';
@@ -20,6 +20,9 @@ const ICONS: Record<ConteudoTipo, React.ComponentType<{ className?: string }>> =
   tese: ListChecks,
   informativo: Gavel,
   pesquisa: Search,
+  animacao: Clapperboard,
+  audioaula: Headphones,
+  funcao: Sparkles,
 };
 
 const COLORS: Record<ConteudoTipo, string> = {
@@ -35,6 +38,9 @@ const COLORS: Record<ConteudoTipo, string> = {
   tese: '#D946EF', // fuchsia-500
   informativo: '#6366F1', // indigo-500
   pesquisa: '#14B8A6', // teal-500
+  animacao: '#EC4899', // pink-500
+  audioaula: '#FF6B4A', // coral
+  funcao: '#22C55E', // green-500
 };
 
 const LABELS: Record<ConteudoTipo, string> = {
@@ -50,6 +56,9 @@ const LABELS: Record<ConteudoTipo, string> = {
   tese: 'Tese',
   informativo: 'Informativo',
   pesquisa: 'Pesquisa pronta',
+  animacao: 'Animação',
+  audioaula: 'Audioaula',
+  funcao: 'Função do App',
 };
 
 function highlight(text: string, termo: string) {

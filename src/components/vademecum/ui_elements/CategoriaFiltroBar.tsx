@@ -15,6 +15,9 @@ const LABELS: Record<ConteudoTipo, string> = {
   tese: 'Teses',
   informativo: 'Informativos',
   pesquisa: 'Pesquisas prontas',
+  animacao: 'Animações',
+  audioaula: 'Audioaulas',
+  funcao: 'Funções',
 };
 
 export default function CategoriaFiltroBar({
@@ -25,7 +28,11 @@ export default function CategoriaFiltroBar({
   onChange: (k: CategoriaKey) => void;
   grupo?: ConteudoGrupo;
 }) {
-  const tipos = grupo === 'jurisprudencia' ? TIPOS_JURISPRUDENCIA : TIPOS_CONTEUDO;
+  const tipos = grupo === 'jurisprudencia'
+    ? TIPOS_JURISPRUDENCIA
+    : grupo === 'tudo'
+      ? [...TIPOS_CONTEUDO, ...TIPOS_JURISPRUDENCIA]
+      : TIPOS_CONTEUDO;
   const order: { key: CategoriaKey; label: string }[] = [
     { key: 'tudo', label: 'Tudo' },
     ...tipos.map((t) => ({ key: t as CategoriaKey, label: LABELS[t] })),

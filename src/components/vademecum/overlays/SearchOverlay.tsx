@@ -9,7 +9,6 @@ import {
 import { PrimeBottomSheet } from './PrimeBottomSheet';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
-import { useDebounce } from '@/hooks/useDebounce';
 
 import { useFuzzySearch } from '@/hooks/useFuzzySearch';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
@@ -28,11 +27,13 @@ interface SearchOverlayProps {
   onSelectLei: (lei: { tipo: string; leiId: string; nome: string; descricao: string; tabela_nome: string; artigoNumero?: string }) => void;
 }
 
-type UnifiedTab = 'tudo' | 'leis' | 'videoaula' | 'livro' | 'jurisprudencia' | 'blog' | 'resumo' | 'noticia' | 'obra' | 'dicionario' | 'sumula' | 'tese' | 'informativo' | 'pesquisa';
+type UnifiedTab = 'tudo' | 'leis' | 'animacao' | 'audioaula' | 'videoaula' | 'livro' | 'jurisprudencia' | 'blog' | 'resumo' | 'noticia' | 'obra' | 'dicionario' | 'sumula' | 'tese' | 'informativo' | 'pesquisa';
 
 const TAB_LABELS: Record<UnifiedTab, string> = {
   tudo: 'Tudo',
   leis: 'Leis',
+  animacao: 'Animações',
+  audioaula: 'Audioaulas',
   videoaula: 'Videoaulas',
   livro: 'Livros',
   jurisprudencia: 'Jurisprudência',
@@ -48,7 +49,7 @@ const TAB_LABELS: Record<UnifiedTab, string> = {
 };
 
 const UNIFIED_TABS: UnifiedTab[] = [
-  'tudo', 'leis', 'videoaula', 'livro', 'jurisprudencia', 'blog', 'resumo', 
+  'tudo', 'leis', 'animacao', 'audioaula', 'videoaula', 'livro', 'jurisprudencia', 'blog', 'resumo', 
   'noticia', 'obra', 'dicionario', 'sumula', 'tese', 'informativo', 'pesquisa'
 ];
 
@@ -106,10 +107,9 @@ const identificarLeiPorTexto = (text: string) => {
 };
 
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
-  const [query, setQuery] = useState('');  
+  const [query, setQuery] = useState('');
   const [forceInstant, setForceInstant] = useState(false);
-  const debouncedQueryRaw = useDebounce(query, 300);
-  const debouncedQuery = forceInstant ? query : debouncedQueryRaw;
+  const debouncedQuery = query;
   
   const [activeTab, setActiveTab] = useState<UnifiedTab>('tudo');
   
@@ -250,13 +250,13 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   }, [emitSelect, artigoQueryDigits]);
 
   const getConteudoBuscaProps = () => {
-    if (activeTab === 'tudo') return { grupo: 'conteudo' as const, categoria: 'tudo' as CategoriaKey };
+    if (activeTab === 'tudo') return { grupo: 'tudo' as const, categoria: 'tudo' as CategoriaKey };
     if (activeTab === 'jurisprudencia') return { grupo: 'jurisprudencia' as const, categoria: 'tudo' as CategoriaKey };
     
     // É uma categoria específica
     const isJurisCategory = ['sumula', 'tese', 'informativo', 'pesquisa'].includes(activeTab);
     return {
-      grupo: (isJurisCategory ? 'jurisprudencia' : 'conteudo') as 'conteudo' | 'jurisprudencia',
+      grupo: (isJurisCategory ? 'jurisprudencia' : 'conteudo') as 'tudo' | 'conteudo' | 'jurisprudencia',
       categoria: activeTab as CategoriaKey
     };
   };
@@ -303,10 +303,18 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   placeholder={placeholder}
                   className="w-full h-12 pl-11 pr-10 rounded-2xl bg-black/40 border border-white/25 text-white placeholder:text-white/50 outline-none focus:border-white/40 transition-colors"
                 />
-                {query !== debouncedQuery && (
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                    <Loader2 className="w-4 h-4 text-white/70 animate-spin" />
-                  </div>
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      inputRef.current?.focus();
+                    }}
+                    aria-label="Limpar busca"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 )}
               </div>
               <button
@@ -445,9 +453,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                     <div className="flex flex-col gap-2">
 {artigoLeis.map((lei, i) => (
                       <button
-                        key={lei.id}                        initial={{ opacity: 0, x: 40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.02, type: 'spring', stiffness: 260, damping: 22 }}
+                        key={lei.id}
                         onClick={() => openArtigoInLei(lei)}
                         className="w-full flex items-center gap-4 p-3.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left animate-in fade-in slide-in-from-right-4" style={{ animationFillMode: 'both', animationDelay: `${i * 30}ms` }}
                       >
