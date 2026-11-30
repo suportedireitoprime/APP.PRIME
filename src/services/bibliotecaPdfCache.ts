@@ -43,8 +43,36 @@ export async function isPdfCached(url: string): Promise<boolean> {
   } catch { return false; }
 }
 
+const CACHE_VERSION_KEY = 'biblioteca_pdfs_cache_version';
+const CURRENT_CACHE_VERSION = 'r2_v1';
+let versionCleanupPromise: Promise<void> | null = null;
+
+async function ensureCacheVersion(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_VERSION_KEY) === CURRENT_CACHE_VERSION) {
+      return;
+    }
+  } catch { /* ignore storage errors */ }
+
+  if (!versionCleanupPromise) {
+    versionCleanupPromise = (async () => {
+      try {
+        await Filesystem.rmdir({ path: DIR, directory: Directory.Data, recursive: true });
+      } catch { /* ignore if folder does not exist */ }
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(CACHE_VERSION_KEY, CURRENT_CACHE_VERSION);
+        }
+      } catch { /* ignore storage errors */ }
+    })();
+  }
+  await versionCleanupPromise;
+}
+
 export async function getLocalPdfUrl(url: string): Promise<string | null> {
   if (!Capacitor.isNativePlatform() || !url) return null;
+  await ensureCacheVersion();
   try {
     const stat = await Filesystem.stat({ path: `${DIR}/${pdfFileName(url)}`, directory: Directory.Data });
     return Capacitor.convertFileSrc(stat.uri);
@@ -55,6 +83,7 @@ export async function downloadPdf(
   onProgress?: (loaded: number, total: number) => void,
 ): Promise<string> {
   if (!Capacitor.isNativePlatform()) throw new Error('Download offline disponível apenas no app');
+  await ensureCacheVersion();
   const url = normalizePdfUrl(rawUrl);
   try {
     await Filesystem.mkdir({ path: DIR, directory: Directory.Data, recursive: true });

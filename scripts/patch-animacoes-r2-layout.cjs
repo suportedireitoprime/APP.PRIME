@@ -135,6 +135,43 @@ const RESIZE_SCRIPT = `<script id="app-prime-resize">
 })();
 </script>`;
 
+const AMB_CAP_SCRIPT = `<script id="app-prime-amb-cap">
+(function(){
+  var ambNodes = [];
+  function stopAmb(){
+    while(ambNodes.length){
+      var n = ambNodes.pop();
+      try{ if(n.stop) n.stop(); }catch(e){}
+      try{ if(n.pause) n.pause(); }catch(e){}
+    }
+  }
+  var origPlaySfx = window.playSfx;
+  if(typeof origPlaySfx === 'function'){
+    window.playSfx = function(key, gain, when){
+      var isAmb = typeof key === 'string' && key.indexOf('amb') === 0;
+      if(isAmb){
+        if(typeof window.sceneIdx === 'number' && window.sceneIdx >= 2) return;
+        if(typeof AC !== 'undefined' && AC && typeof sfxBuf !== 'undefined' && sfxBuf[key] && typeof soundOn !== 'undefined' && soundOn){
+          try{
+            var t0 = AC.currentTime + (when || 0);
+            var src = AC.createBufferSource(); src.buffer = sfxBuf[key];
+            var g = AC.createGain(); g.gain.value = (gain > 0 ? Math.min(gain, 0.18) : 0.18);
+            src.connect(g); g.connect(master); src.start(t0);
+            ambNodes.push(src);
+            return;
+          }catch(e){}
+        }
+        return;
+      }
+      return origPlaySfx.apply(this, arguments);
+    };
+  }
+  setInterval(function(){
+    if(typeof window.sceneIdx === 'number' && window.sceneIdx >= 2) stopAmb();
+  }, 200);
+})();
+</script>`;
+
 async function patchOne(item, idx, total) {
   const res = await fetch(`${item.htmlR2Url}?nocache=${Date.now()}`);
   if (!res.ok) throw new Error(`HTTP ${res.status} ao baixar ${item.slug}`);
@@ -143,6 +180,7 @@ async function patchOne(item, idx, total) {
   // Remove overrides antigos se existirem (idempotente)
   html = html.replace(/<style id="app-prime-override">[\s\S]*?<\/style>\s*/i, '');
   html = html.replace(/<script id="app-prime-resize">[\s\S]*?<\/script>\s*/i, '');
+  html = html.replace(/<script id="app-prime-amb-cap">[\s\S]*?<\/script>\s*/i, '');
 
   if (html.includes('</head>')) {
     html = html.replace('</head>', `${OVERRIDE_STYLE}\n</head>`);
@@ -150,10 +188,13 @@ async function patchOne(item, idx, total) {
     html = `${OVERRIDE_STYLE}\n${html}`;
   }
 
+  const isQuestao = item.htmlR2Url.includes('animacoes-questoes');
+  const tailScripts = isQuestao ? `${RESIZE_SCRIPT}\n${AMB_CAP_SCRIPT}` : RESIZE_SCRIPT;
+
   if (html.includes('</body>')) {
-    html = html.replace('</body>', `${RESIZE_SCRIPT}\n</body>`);
+    html = html.replace('</body>', `${tailScripts}\n</body>`);
   } else {
-    html = `${html}\n${RESIZE_SCRIPT}`;
+    html = `${html}\n${tailScripts}`;
   }
 
   const key = item.htmlR2Url.replace('https://pub-571d075cadcb4d2196a6545456271ce4.r2.dev/', '');

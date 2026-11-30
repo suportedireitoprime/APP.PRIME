@@ -7,7 +7,6 @@ import {
   BookmarkCheck,
   Search,
   List,
-  WandSparkles,
 } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 
@@ -36,7 +35,6 @@ export default function PdfReaderFooter({
   onToggleBookmark,
   onOpenBusca,
   onOpenSumario,
-  onOpenAssistente,
 }: PdfReaderFooterProps) {
   if (totalPages <= 0) return null;
 
@@ -100,28 +98,7 @@ export default function PdfReaderFooter({
           <Search className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
         </button>
 
-        {/* Botão 3: Assistente IA Central em Destaque */}
-        <button
-          onClick={() => {
-            haptic.selection();
-            if (onOpenAssistente) {
-              onOpenAssistente();
-            } else {
-              onOpenBusca();
-            }
-          }}
-          aria-label="Assistente IA"
-          title="Assistente IA"
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition active:opacity-70 text-white shadow-lg cursor-pointer shrink-0"
-          style={{
-            background: 'hsl(var(--primary))',
-            boxShadow: '0 8px 20px -6px hsl(var(--primary) / 0.5)',
-          }}
-        >
-          <WandSparkles className="w-5 h-5 sm:w-[20px] sm:h-[20px]" />
-        </button>
-
-        {/* Botão 4: Marcadores */}
+        {/* Botão 3: Marcadores */}
         <button
           onClick={() => {
             haptic.selection();

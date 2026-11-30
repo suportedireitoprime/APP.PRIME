@@ -96,10 +96,8 @@ const IndexMobile = () => {
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
 
-            {/* Carrossel de Animações Jurídicas antes de Legislação 360° */}
-            <Suspense fallback={null}>
-              <HomeAnimacoesCarousel />
-            </Suspense>
+            {/* Carrossel de Notícias Jurídicas antes de Legislação 360° */}
+            <HomeNoticiasCarousel />
 
             {/* Seção Em Alta abaixo de Animações Jurídicas */}
             <section className="flex flex-col gap-3">
@@ -217,8 +215,10 @@ const IndexMobile = () => {
               </div>
             </section>
 
-            {/* Carrossel de Notícias Jurídicas depois de Legislação 360° */}
-            <HomeNoticiasCarousel />
+            {/* Carrossel de Animações Jurídicas depois de Legislação 360° */}
+            <Suspense fallback={null}>
+              <HomeAnimacoesCarousel />
+            </Suspense>
 
             <MobileHomeSections hideNoticias />
           </main>
