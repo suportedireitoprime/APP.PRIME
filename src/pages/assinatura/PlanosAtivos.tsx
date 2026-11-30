@@ -1,15 +1,17 @@
-import { useNavigate } from 'react-router-dom';
-import { Navigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { Shield, CreditCard, LayoutGrid } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useGoBack } from '@/hooks/useGoBack';
 import MinhaAssinaturaView from '@/components/planos/MinhaAssinaturaView';
 import { PageHeader } from '@/components/vademecum/navigation/PageHeader';
+import { ShapeGrid } from '@/components/ui/ShapeGrid';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/lib/adminEmails';
 import { Button } from '@/components/ui/button';
 
 const PlanosAtivos = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const { session } = useAuth();
   const showDevToggle = isAdminEmail(session?.user?.email);
   const { isPremium, loading, plano, expiresAt, startedAt, source, status, isAdminOverride } = useSubscription();
@@ -20,22 +22,26 @@ const PlanosAtivos = () => {
 
   const effectivePlano = plano || (showDevToggle || isAdminOverride ? 'Direito Prime Anual (Preview Admin)' : 'Direito Prime Anual');
   const effectiveStatus = status || 'active';
-  const effectiveExpiresAt = expiresAt || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  const effectiveExpiresAt = expiresAt || (showDevToggle && !isPremium ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() : null);
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(8.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md">
+    <div className="relative min-h-dvh w-full max-w-full overflow-x-hidden bg-[#0D0D0D] pb-[calc(8.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-30">
+        <ShapeGrid />
+      </div>
+
+      <header className="sticky top-0 z-30 bg-[#0D0D0D]/90 backdrop-blur-md border-b border-white/5">
         <div className="max-w-3xl lg:max-w-5xl mx-auto">
           <PageHeader
-            title="ASSINATURA"
+            title="Minha Assinatura"
             subtitle="Gerencie seu plano Direito Prime Premium"
-            onBack={() => navigate('/', { replace: true })}
+            onBack={goBack}
+            variant="dark"
           />
         </div>
       </header>
 
-
-      <div className="max-w-3xl lg:max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
+      <div className="relative z-10 max-w-3xl lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
         {showDevToggle && (
           <div className="rounded-2xl border border-border/60 bg-card/50 p-3 space-y-2">
             <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground text-center">

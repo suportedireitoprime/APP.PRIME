@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Phone, Calendar, LogIn, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/vademecum/navigation/PageHeader';
+import { ShapeGrid } from '@/components/ui/ShapeGrid';
+import { useGoBack } from '@/hooks/useGoBack';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,8 +38,10 @@ const providerName: Record<string, string> = {
 
 const Perfil = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const { user } = useAuth();
   const sub = useSubscription();
+  const autoRenewDisabled = sub.status === 'CANCELED' && sub.isPremium && !sub.isTrial;
 
   const [profile, setProfile] = useState<{ perfil_tipos?: string[]; perfil_contexto?: string | null } | null>(null);
   const [displayName, setDisplayName] = useState(
@@ -98,32 +102,38 @@ const Perfil = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(6rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
-      <PageHeader title="Meu Perfil" onBack={() => navigate('/')} />
+    <div className="relative min-h-dvh w-full max-w-full overflow-x-hidden bg-[#0D0D0D] pb-[calc(6rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-30">
+        <ShapeGrid />
+      </div>
 
-      <div className="px-4 lg:px-8 pt-2 pb-4 space-y-5 max-w-lg lg:max-w-5xl mx-auto lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
-        <div className="space-y-5">
-          <PerfilHero
-            userId={user.id}
-            displayName={displayName}
-            avatarUrl={avatarUrl}
-            isPremium={sub.isPremium && !sub.isTrial}
-            provider={provider}
-            emailConfirmed={emailConfirmed}
-            contexto={canonicoContexto}
-            onNameChange={setDisplayName}
-          />
+      <div className="relative z-10">
+        <PageHeader title="Meu Perfil" onBack={goBack} variant="dark" />
 
-          <div className="lg:hidden">
-            <PlanoCard
+        <div className="px-4 lg:px-8 pt-2 pb-4 space-y-5 max-w-lg lg:max-w-5xl mx-auto lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+          <div className="space-y-5">
+            <PerfilHero
+              userId={user.id}
+              displayName={displayName}
+              avatarUrl={avatarUrl}
               isPremium={sub.isPremium && !sub.isTrial}
-              loading={sub.loading}
-              titulo={plano.titulo}
-              desc={plano.desc}
-              tag={plano.tag}
-              expira={expira}
+              provider={provider}
+              emailConfirmed={emailConfirmed}
+              contexto={canonicoContexto}
+              onNameChange={setDisplayName}
             />
-          </div>
+
+            <div className="lg:hidden">
+              <PlanoCard
+                isPremium={sub.isPremium && !sub.isTrial}
+                loading={sub.loading}
+                titulo={plano.titulo}
+                desc={plano.desc}
+                tag={plano.tag}
+                expira={expira}
+                autoRenewDisabled={autoRenewDisabled && !isVitalicio}
+              />
+            </div>
 
           <AtuacaoCard
             userId={user.id}
@@ -160,11 +170,12 @@ const Perfil = () => {
               desc={plano.desc}
               tag={plano.tag}
               expira={expira}
+              autoRenewDisabled={autoRenewDisabled && !isVitalicio}
             />
           </div>
 
           {provider === 'google' && !phone && (
-            <p className="text-[11px] text-muted-foreground/75 font-body text-center px-3 leading-relaxed">
+            <p className="text-[11px] text-zinc-400 font-body text-center px-3 leading-relaxed">
               O login do Google compartilha apenas nome, e-mail e foto de perfil.
             </p>
           )}
@@ -173,6 +184,7 @@ const Perfil = () => {
             <ExcluirContaButton />
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

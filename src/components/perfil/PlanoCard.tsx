@@ -10,9 +10,10 @@ interface Props {
   desc: string;
   tag: string;
   expira: string | null;
+  autoRenewDisabled?: boolean;
 }
 
-export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Props) {
+export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira, autoRenewDisabled }: Props) {
   const navigate = useNavigate();
   return (
     <button
@@ -35,15 +36,24 @@ export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Pro
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="font-display text-base font-bold text-foreground leading-tight">{titulo}</p>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 bg-white/10 text-foreground/85 border-0">
+            <p className="font-display text-base font-bold text-white leading-tight">{titulo}</p>
+            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 bg-white/10 text-white/90 border-0">
               {tag}
             </Badge>
+            {autoRenewDisabled && (
+              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 bg-amber-500/20 text-amber-300 border border-amber-500/35">
+                NÃO RENOVA
+              </Badge>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground font-body mt-0.5 leading-snug">
+          <p className="text-xs text-zinc-400 font-body mt-0.5 leading-snug">
             {loading ? 'Carregando...' : desc}
           </p>
-          {expira && <p className="text-[11px] text-muted-foreground/75 mt-0.5">Renova em {expira}</p>}
+          {expira && (
+            <p className="text-[11px] text-zinc-300 mt-1 font-medium">
+              {autoRenewDisabled ? `Acesso ativo até ${expira}` : `Renova em ${expira}`}
+            </p>
+          )}
         </div>
         <ChevronRight className="w-4 h-4 text-muted-foreground/60 shrink-0" />
       </div>
