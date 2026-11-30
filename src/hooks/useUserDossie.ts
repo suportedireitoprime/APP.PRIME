@@ -26,6 +26,20 @@ export interface FuncaoStat {
   ultimaVez: string;
 }
 
+export interface DiaAtividade {
+  date: string;
+  label: string;
+  ativo: boolean;
+  sessoes: number;
+}
+
+export interface HorarioPicoInfo {
+  horaPico: number | null;
+  faixaLabel: string;
+  turnoDominante: string;
+  turnos: { label: string; count: number; pct: number }[];
+}
+
 export interface Dossie {
   perfil: any;
   funcoes: FuncaoStat[];
@@ -34,6 +48,10 @@ export interface Dossie {
   hitsHoje: number;
   sessoesHoje: number;
   sessoesTotal: number;
+  diasAtivos30: number;
+  ultimos14Dias: DiaAtividade[];
+  horarioPico: HorarioPicoInfo;
+  rotaAtual: { label: string; route: string; lastSeenAt: string | null } | null;
   primeiraHoje?: string | null;
   ultimaHoje?: string | null;
   features: { label: string; count: number }[];
@@ -102,14 +120,15 @@ export function useUserDossie(userId: string | null) {
           assR,
           horusR,
           horusStatsR,
+          activityR,
           limitsR,
         ] = await Promise.all([
           supabase.from('profiles' as any).select('*').eq('id', userId).maybeSingle(),
           supabase
             .from('app_events' as any)
-            .select('metadata, created_at')
+            .select('event_name, metadata, created_at')
             .eq('user_id', userId)
-            .eq('event_name', 'page_view')
+            .in('event_name', ['page_view', 'screen_exit'])
             .gte('created_at', desde30)
             .order('created_at', { ascending: true })
             .limit(2000),
@@ -127,7 +146,7 @@ export function useUserDossie(userId: string | null) {
             .limit(3000),
           supabase
             .from('app_events' as any)
-            .select('event_name')
+            .select('event_name, created_at')
             .eq('user_id', userId)
             .gte('created_at', desde30)
             .limit(2000),
@@ -151,6 +170,11 @@ export function useUserDossie(userId: string | null) {
           supabase
             .from('horus_user_stats' as any)
             .select('telefone, ultima_atividade_em, dias_streak_estudo')
+            .eq('user_id', userId)
+            .maybeSingle(),
+          supabase
+            .from('user_activity_log' as any)
+            .select('current_route, last_seen_at')
             .eq('user_id', userId)
             .maybeSingle(),
           loadLimits(),
@@ -210,19 +234,35 @@ export function useUserDossie(userId: string | null) {
           diasParaRenovar: diasParaRenovar(createdAt),
         };
 
-        const logs = (logR.data as any[]) || [];
+        const logsAll = (logR.data as any[]) || [];
+        const pageViews = logsAll.filter((r) => r.event_name === 'page_view');
+        const screenExits = logsAll.filter((r) => r.event_name === 'screen_exit');
         const byFunc = new Map<string, FuncaoStat>();
+        const exitSecondsByFunc = new Map<string, number>();
         let totalSegundos = 0;
         let segundosHoje = 0;
+        let exitSegundosTotal = 0;
+        let exitSegundosHoje = 0;
         let hitsHoje = 0;
         let primeiraHoje: string | null = null;
         let ultimaHoje: string | null = null;
 
-        logs.forEach((row, i) => {
+        screenExits.forEach((row) => {
+          const route = (row.metadata as any)?.route || '/';
+          const durMs = Number((row.metadata as any)?.duration_ms || 0);
+          if (durMs <= 0) return;
+          const sec = durMs / 1000;
+          const { label } = rotaParaFuncao(route);
+          exitSecondsByFunc.set(label, (exitSecondsByFunc.get(label) || 0) + sec);
+          exitSegundosTotal += sec;
+          if (row.created_at >= desdeHoje) exitSegundosHoje += sec;
+        });
+
+        pageViews.forEach((row, i) => {
           const route = (row.metadata as any)?.route || '/';
           const { label, grupo } = rotaParaFuncao(route);
           const t = new Date(row.created_at).getTime();
-          const next = logs[i + 1] ? new Date(logs[i + 1].created_at).getTime() : t;
+          const next = pageViews[i + 1] ? new Date(pageViews[i + 1].created_at).getTime() : t;
           const delta = Math.min(Math.max(next - t, 0), GAP_MAX) / 1000;
           const cur = byFunc.get(label) || { label, grupo, hits: 0, segundos: 0, ultimaVez: row.created_at };
           cur.hits += 1;
@@ -236,12 +276,146 @@ export function useUserDossie(userId: string | null) {
           }
         });
 
+        // Prefere o tempo exato de screen_exit quando maior que a estimativa por delta
+        for (const [label, exitSec] of exitSecondsByFunc.entries()) {
+          const cur = byFunc.get(label);
+          if (cur && exitSec > cur.segundos) {
+            cur.segundos = exitSec;
+          }
+        }
+        if (exitSegundosTotal > totalSegundos) totalSegundos = exitSegundosTotal;
+        if (exitSegundosHoje > segundosHoje) segundosHoje = exitSegundosHoje;
+
         const sessoes = (sessR.data as any[]) || [];
         const sessoesDeHoje = sessoes.filter((s) => s.started_at >= desdeHoje);
         if (sessoesDeHoje.length > 0) {
           primeiraHoje = sessoesDeHoje[sessoesDeHoje.length - 1].started_at;
           ultimaHoje = sessoesDeHoje[0].started_at;
         }
+
+        const activityData = (activityR as any)?.data as { current_route?: string; last_seen_at?: string } | null;
+        const rotaAtual = activityData?.current_route
+          ? {
+              label: rotaParaFuncao(activityData.current_route).label,
+              route: activityData.current_route,
+              lastSeenAt: activityData.last_seen_at || null,
+            }
+          : null;
+
+        if (activityData?.last_seen_at && activityData.last_seen_at >= desdeHoje) {
+          if (!ultimaHoje || activityData.last_seen_at > ultimaHoje) {
+            ultimaHoje = activityData.last_seen_at;
+          }
+        }
+
+        // Fallback para usuários com sessões anteriores à ativação do page_view no app_events
+        if (byFunc.size === 0) {
+          sessoes.forEach((s) => {
+            if (!s.initial_route) return;
+            const { label, grupo } = rotaParaFuncao(s.initial_route);
+            const cur = byFunc.get(label) || { label, grupo, hits: 0, segundos: 0, ultimaVez: s.started_at };
+            cur.hits += 1;
+            if (s.started_at > cur.ultimaVez) cur.ultimaVez = s.started_at;
+            byFunc.set(label, cur);
+          });
+          if (rotaAtual) {
+            const cur = byFunc.get(rotaAtual.label) || {
+              label: rotaAtual.label,
+              grupo: rotaParaFuncao(rotaAtual.route).grupo,
+              hits: 0,
+              segundos: 0,
+              ultimaVez: rotaAtual.lastSeenAt || new Date().toISOString(),
+            };
+            cur.hits = Math.max(1, cur.hits);
+            byFunc.set(rotaAtual.label, cur);
+          }
+        }
+
+        // Dias de acesso (últimos 30 dias) e consistência (últimos 14 dias) no fuso de Brasília
+        const toSpDateKey = (iso: string) =>
+          new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Sao_Paulo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date(iso));
+
+        const sessoesPorDia = new Map<string, number>();
+        const diasAtivosSet = new Set<string>();
+        const allTimestamps: string[] = [];
+
+        sessoes.forEach((s) => {
+          if (!s.started_at) return;
+          const k = toSpDateKey(s.started_at);
+          diasAtivosSet.add(k);
+          sessoesPorDia.set(k, (sessoesPorDia.get(k) || 0) + 1);
+          allTimestamps.push(s.started_at);
+        });
+        ((evR.data as any[]) || []).forEach((ev) => {
+          if (!ev.created_at) return;
+          diasAtivosSet.add(toSpDateKey(ev.created_at));
+          allTimestamps.push(ev.created_at);
+        });
+        if (activityData?.last_seen_at && activityData.last_seen_at >= desde30) {
+          diasAtivosSet.add(toSpDateKey(activityData.last_seen_at));
+          allTimestamps.push(activityData.last_seen_at);
+        }
+
+        const ultimos14Dias: DiaAtividade[] = [];
+        for (let i = 13; i >= 0; i--) {
+          const dt = new Date(Date.now() - i * 86400_000);
+          const k = toSpDateKey(dt.toISOString());
+          const label = new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo',
+            day: '2-digit',
+            month: '2-digit',
+          }).format(dt);
+          ultimos14Dias.push({
+            date: k,
+            label,
+            ativo: diasAtivosSet.has(k),
+            sessoes: sessoesPorDia.get(k) || 0,
+          });
+        }
+
+        // Horário de pico (fuso America/Sao_Paulo)
+        const hourCounts = new Array<number>(24).fill(0);
+        const turnoCounts = { Manhã: 0, Tarde: 0, Noite: 0, Madrugada: 0 };
+        allTimestamps.forEach((ts) => {
+          const hStr = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Sao_Paulo',
+            hour: '2-digit',
+            hour12: false,
+          }).format(new Date(ts));
+          const h = Number(hStr) % 24;
+          hourCounts[h] += 1;
+          if (h >= 6 && h < 12) turnoCounts.Manhã += 1;
+          else if (h >= 12 && h < 18) turnoCounts.Tarde += 1;
+          else if (h >= 18) turnoCounts.Noite += 1;
+          else turnoCounts.Madrugada += 1;
+        });
+
+        let horaPico: number | null = null;
+        let maxHourCount = 0;
+        hourCounts.forEach((c, h) => {
+          if (c > maxHourCount) {
+            maxHourCount = c;
+            horaPico = h;
+          }
+        });
+
+        const totalTimestamps = allTimestamps.length;
+        const turnos = (['Manhã', 'Tarde', 'Noite', 'Madrugada'] as const).map((label) => ({
+          label,
+          count: turnoCounts[label],
+          pct: totalTimestamps > 0 ? Math.round((turnoCounts[label] / totalTimestamps) * 100) : 0,
+        }));
+        const turnoDominante =
+          totalTimestamps > 0 ? [...turnos].sort((a, b) => b.count - a.count)[0].label : '—';
+        const faixaLabel =
+          horaPico !== null
+            ? `${String(horaPico).padStart(2, '0')}h–${String((horaPico + 1) % 24).padStart(2, '0')}h`
+            : '—';
 
         const countBy = (arr: any[], key: string): [string, number][] => {
           const m = new Map<string, number>();
@@ -257,6 +431,15 @@ export function useUserDossie(userId: string | null) {
           hitsHoje,
           sessoesHoje: sessoesDeHoje.length,
           sessoesTotal: sessoes.length,
+          diasAtivos30: diasAtivosSet.size,
+          ultimos14Dias,
+          horarioPico: {
+            horaPico,
+            faixaLabel,
+            turnoDominante,
+            turnos,
+          },
+          rotaAtual,
           primeiraHoje,
           ultimaHoje,
           features: countBy(usageRows, 'feature_key').map(([k, count]) => ({

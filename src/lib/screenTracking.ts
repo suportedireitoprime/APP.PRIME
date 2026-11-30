@@ -6,8 +6,21 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { track, trackScreen, isNativeApp } from "./analyticsEvents";
+import { logDb } from "./appEvents";
 
 const SCROLL_MILESTONES = [25, 50, 75, 100];
+const MIN_EXIT_MS = 2000;
+const MAX_EXIT_MS = 30 * 60 * 1000;
+
+function emitScreenExit(path: string, durationMs: number) {
+  track("screen_exit", {
+    screen_path: path,
+    engagement_time_msec: durationMs,
+  });
+  if (durationMs >= MIN_EXIT_MS && durationMs <= MAX_EXIT_MS) {
+    void logDb("screen_exit", { route: path, duration_ms: Math.round(durationMs) });
+  }
+}
 
 function isDebug(): boolean {
   return typeof window !== "undefined" && new URLSearchParams(window.location.search).has("ga_debug");
@@ -26,16 +39,14 @@ export function useScreenTracking() {
 
     if (lastPathRef.current) {
       const duration = Date.now() - startTimeRef.current;
-      track("screen_exit", {
-        screen_path: lastPathRef.current,
-        engagement_time_msec: duration,
-      });
+      emitScreenExit(lastPathRef.current, duration);
     }
     lastPathRef.current = path;
     startTimeRef.current = Date.now();
     milestonesRef.current = new Set();
 
     trackScreen(path);
+    void logDb("page_view", { route: path });
 
     if (isDebug()) {
        
@@ -70,17 +81,31 @@ export function useScreenTracking() {
     return () => window.removeEventListener("scroll", handler);
   }, [location.pathname, location.search]);
 
-  // screen_exit ao desmontar/fechar
+  // screen_exit ao desmontar/fechar ou ocultar aba/app
   useEffect(() => {
-    if (isNativeApp()) return;
-    const onBeforeUnload = () => {
-      const duration = Date.now() - startTimeRef.current;
-      track("screen_exit", {
-        screen_path: lastPathRef.current,
-        engagement_time_msec: duration,
-      });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden" && lastPathRef.current) {
+        const duration = Date.now() - startTimeRef.current;
+        emitScreenExit(lastPathRef.current, duration);
+        startTimeRef.current = Date.now();
+      } else if (document.visibilityState === "visible") {
+        startTimeRef.current = Date.now();
+      }
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+    const onBeforeUnload = () => {
+      if (!lastPathRef.current) return;
+      const duration = Date.now() - startTimeRef.current;
+      emitScreenExit(lastPathRef.current, duration);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if (!isNativeApp()) {
+      window.addEventListener("beforeunload", onBeforeUnload);
+    }
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (!isNativeApp()) {
+        window.removeEventListener("beforeunload", onBeforeUnload);
+      }
+    };
   }, []);
 }

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import {
   Loader2, Clock, Activity, Flame, Star, Calendar, Crown, Phone, Mail,
   GraduationCap, LayoutGrid, MessageCircle, MapPin, Trash2, X, Ban, ShieldAlert, User, ArrowDown,
-  Target, AlertTriangle, CheckCircle2
+  Target, Sunrise, Award
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { supabase } from '@/integrations/supabase/client';
@@ -57,8 +57,14 @@ export function UserDossieSheet({ userId, nome, email, provider, avatarUrl, onCl
     }
   };
 
-  const maisAcessada = d?.funcoes[0];
+  const primeiraFuncao = d?.funcoes[0];
+  const segundaFuncao = d?.funcoes[1];
   const maisEngajada = d ? [...d.funcoes].sort((a, b) => b.segundos - a.segundos)[0] : undefined;
+  const isPremium = Boolean(
+    d?.perfil?.is_premium ||
+      d?.assinatura?.status === 'SUBSCRIPTION_STATE_ACTIVE' ||
+      d?.assinatura?.status === 'ACTIVE',
+  );
   const perfilTipos: string[] = d?.perfil?.perfil_tipos || [];
   const maxHits = Math.max(1, ...(d?.funcoes || []).map((f) => f.hits));
   const telefone =
@@ -71,11 +77,16 @@ export function UserDossieSheet({ userId, nome, email, provider, avatarUrl, onCl
   const horusVerificado = d?.horus?.verified_at || d?.horus?.linked_at || null;
   const horusVerificadoTipo = d?.horus?.verified_at ? 'Verificado' : d?.horus?.linked_at ? 'Verificado (vínculo)' : null;
 
-  const Stat = ({ icon: Icon, label, value }: any) => (
-    <div className="rounded-2xl border border-border/60 bg-secondary/30 px-3.5 py-3.5">
-      <Icon className="w-5 h-5 text-primary mb-1.5" />
-      <div className="font-display text-xl font-bold text-foreground leading-none">{value}</div>
-      <div className="font-body text-[13px] text-muted-foreground mt-1.5 leading-snug">{label}</div>
+  const Stat = ({ icon: Icon, label, value, hint }: { icon: any; label: string; value: any; hint?: string }) => (
+    <div className="rounded-2xl border border-border/60 bg-secondary/30 px-3.5 py-3 flex flex-col justify-between">
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <Icon className="w-4 h-4 text-primary shrink-0" />
+        {hint && <span className="text-[10px] font-medium text-muted-foreground/80 truncate">{hint}</span>}
+      </div>
+      <div className="font-display text-lg sm:text-xl font-bold text-foreground leading-none tabular-nums truncate">
+        {value}
+      </div>
+      <div className="font-body text-[11.5px] text-muted-foreground mt-1.5 leading-snug">{label}</div>
     </div>
   );
 
@@ -109,12 +120,31 @@ export function UserDossieSheet({ userId, nome, email, provider, avatarUrl, onCl
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <SheetTitle className="font-display text-xl font-bold text-foreground truncate">
-                  {nome || email || 'Usuário'}
-                </SheetTitle>
-                <p className="font-body text-[14px] text-muted-foreground mt-1 truncate">
+                <div className="flex items-center gap-2 min-w-0">
+                  <SheetTitle className="font-display text-lg sm:text-xl font-bold text-foreground truncate">
+                    {nome || email || 'Usuário'}
+                  </SheetTitle>
+                  {d && (
+                    <span
+                      className={cn(
+                        'shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border',
+                        isPremium
+                          ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                          : 'bg-secondary border-border/60 text-muted-foreground',
+                      )}
+                    >
+                      {isPremium ? 'Premium' : 'Gratuito'}
+                    </span>
+                  )}
+                </div>
+                <p className="font-body text-[13px] text-muted-foreground mt-0.5 truncate">
                   {email || '—'} {provider ? `· ${provider}` : ''}
                 </p>
+                {d?.rotaAtual && (
+                  <p className="font-body text-[11.5px] text-emerald-400 font-medium mt-1 truncate">
+                    Em {d.rotaAtual.label} {d.rotaAtual.lastSeenAt ? `· ${hora(d.rotaAtual.lastSeenAt)}` : ''}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -144,38 +174,158 @@ export function UserDossieSheet({ userId, nome, email, provider, avatarUrl, onCl
             <Loader2 className="w-6 h-6 animate-spin" />
           </div>
         ) : (
-          <div className="p-4 space-y-4 pb-12">
-            <div className="grid grid-cols-3 gap-2.5">
-              <Stat icon={Clock} label="Tempo de tela hoje" value={formatarDuracao(d.segundosHoje)} />
-              <Stat icon={Activity} label="Entradas hoje" value={d.sessoesHoje || d.hitsHoje} />
-              <Stat icon={Calendar} label="Tempo em 30 dias" value={formatarDuracao(d.totalSegundos)} />
+          <div className="p-4 space-y-4 pb-[calc(4.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+            {/* 4 KPIs principais */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <Stat
+                icon={Clock}
+                label="Tempo de tela hoje"
+                value={formatarDuracao(d.segundosHoje)}
+                hint={`${d.sessoesHoje || d.hitsHoje} ent.`}
+              />
+              <Stat
+                icon={Calendar}
+                label="Tempo em 30 dias"
+                value={formatarDuracao(d.totalSegundos)}
+                hint={`${d.sessoesTotal} sessões`}
+              />
+              <Stat
+                icon={Activity}
+                label="Dias ativos (30d)"
+                value={`${d.diasAtivos30}d`}
+                hint="de 30 dias"
+              />
+              <Stat
+                icon={Sunrise}
+                label="Horário de pico"
+                value={d.horarioPico.faixaLabel}
+                hint={d.horarioPico.turnoDominante}
+              />
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4 space-y-3">
-              <div className="flex items-center gap-2 font-body text-[14px] font-medium text-muted-foreground">
-                <Flame className="w-[18px] h-[18px] text-primary" /> Destaques
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="font-body text-[13px] text-muted-foreground">Função mais acessada</div>
-                  <div className="font-body text-[17px] font-semibold text-foreground leading-tight">
-                    {maisAcessada?.label || '—'}
-                  </div>
-                  <div className="font-body text-[13px] text-muted-foreground">
-                    {maisAcessada ? `${maisAcessada.hits} acessos` : ''}
-                  </div>
+            {/* Destaques: 1ª e 2ª Funções + Maior engajamento + Hoje */}
+            <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-body text-[14px] font-semibold text-foreground">
+                  <Award className="w-[18px] h-[18px] text-primary" /> Funções mais acessadas
                 </div>
+                <span className="font-body text-[11px] text-muted-foreground">Últimos 30 dias</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-primary/25 bg-primary/[0.06] p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-primary">
+                      1ª Mais acessada
+                    </span>
+                    {primeiraFuncao && (
+                      <span className="text-[11px] font-semibold text-foreground tabular-nums">
+                        {primeiraFuncao.hits}x · {formatarDuracao(primeiraFuncao.segundos)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-body text-[15px] font-semibold text-foreground mt-1 truncate">
+                    {primeiraFuncao?.label || '—'}
+                  </div>
+                  {primeiraFuncao?.grupo && (
+                    <div className="font-body text-[11.5px] text-muted-foreground truncate">
+                      {primeiraFuncao.grupo}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border/60 bg-background/40 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
+                      2ª Mais acessada
+                    </span>
+                    {segundaFuncao && (
+                      <span className="text-[11px] font-semibold text-foreground tabular-nums">
+                        {segundaFuncao.hits}x · {formatarDuracao(segundaFuncao.segundos)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-body text-[15px] font-semibold text-foreground mt-1 truncate">
+                    {segundaFuncao?.label || '—'}
+                  </div>
+                  {segundaFuncao?.grupo && (
+                    <div className="font-body text-[11.5px] text-muted-foreground truncate">
+                      {segundaFuncao.grupo}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 pt-1 border-t border-border/40">
                 <div>
-                  <div className="font-body text-[13px] text-muted-foreground">Maior engajamento</div>
-                  <div className="font-body text-[17px] font-semibold text-foreground leading-tight">
+                  <div className="font-body text-[11.5px] text-muted-foreground">Maior engajamento</div>
+                  <div className="font-body text-[13.5px] font-semibold text-foreground truncate">
                     {maisEngajada?.label || '—'}
                   </div>
-                  <div className="font-body text-[13px] text-muted-foreground">
-                    {maisEngajada ? formatarDuracao(maisEngajada.segundos) : ''}
+                  {maisEngajada && (
+                    <div className="font-body text-[11px] text-emerald-400 tabular-nums">
+                      {formatarDuracao(maisEngajada.segundos)}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <div className="font-body text-[11.5px] text-muted-foreground">1º acesso hoje</div>
+                  <div className="font-body text-[14px] font-semibold text-foreground tabular-nums">
+                    {hora(d.primeiraHoje)}
                   </div>
                 </div>
-                <Campo label="Primeiro acesso hoje" value={hora(d.primeiraHoje)} />
-                <Campo label="Último acesso hoje" value={hora(d.ultimaHoje)} />
+                <div>
+                  <div className="font-body text-[11.5px] text-muted-foreground">Último hoje</div>
+                  <div className="font-body text-[14px] font-semibold text-foreground tabular-nums">
+                    {hora(d.ultimaHoje)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Telemetria Temporal: Dias de acesso + Horários */}
+            <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-body text-[14px] font-semibold text-foreground">
+                  <Flame className="w-[18px] h-[18px] text-primary" /> Frequência & Horários
+                </div>
+                <span className="font-body text-[11px] text-muted-foreground tabular-nums">
+                  Últimos 14 dias
+                </span>
+              </div>
+
+              {/* Grade 14 dias */}
+              <div className="grid grid-cols-14 gap-1" style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}>
+                {d.ultimos14Dias.map((day) => (
+                  <div key={day.date} className="flex flex-col items-center gap-1" title={`${day.label}: ${day.sessoes} sessões`}>
+                    <div
+                      className={cn(
+                        'w-full h-6 rounded-md border transition-colors',
+                        day.ativo
+                          ? 'bg-emerald-500/80 border-emerald-400/60 shadow-[0_0_6px_rgba(16,185,129,0.25)]'
+                          : 'bg-background/50 border-border/40',
+                      )}
+                    />
+                    <span className="text-[9px] text-muted-foreground/70 tabular-nums">
+                      {day.label.slice(0, 2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Distribuição por turno */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-border/40">
+                {d.horarioPico.turnos.map((t) => (
+                  <div key={t.label} className="rounded-xl bg-background/40 border border-border/40 px-2.5 py-2 space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-foreground">{t.label}</span>
+                      <span className="text-muted-foreground tabular-nums">{t.pct}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full bg-primary/80 rounded-full" style={{ width: `${t.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
