@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
@@ -296,6 +296,7 @@ const TematicaCarrossel = memo(function TematicaCarrossel({
 
 export default function TematicaJuridica() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isDesktop = useIsDesktop();
 
   const [tipoFiltro, setTipoFiltro] = useState<TipoFiltro>('all');
@@ -336,6 +337,17 @@ export default function TematicaJuridica() {
       return (data ?? []) as TematicaJuridicaItem[];
     },
   });
+
+  // Abre diretamente em tela cheia quando navegado via carrossel (?id=...)
+  useEffect(() => {
+    const targetId = searchParams.get('id');
+    if (!targetId || !acervo.length) return;
+    const found = acervo.find((i) => i.id === targetId);
+    if (found) {
+      setSelecionado(found);
+      setSearchParams({}, { replace: true });
+    }
+  }, [acervo, searchParams, setSearchParams]);
 
   // Pré-aquecimento de cache em memória para capas instantâneas (0ms)
   useEffect(() => {

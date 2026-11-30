@@ -10,7 +10,12 @@ interface FerramentasSecondaryListProps {
 
 export const FerramentasSecondaryList: React.FC<FerramentasSecondaryListProps> = ({ onToolClick }) => {
   const secondaryTools = DESKTOP_TOOLS_FLAT.filter(
-    (t) => !PRIMARY_TOOL_IDS.includes(t.id) && t.id !== 'locais' && t.id !== 'noticias' && t.id !== 'me-explique'
+    (t) =>
+      !PRIMARY_TOOL_IDS.includes(t.id) &&
+      t.id !== 'locais' &&
+      t.id !== 'noticias' &&
+      t.id !== 'me-explique' &&
+      t.id !== 'tematica-juridica',
   );
 
   return (
