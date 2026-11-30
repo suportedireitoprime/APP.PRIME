@@ -19,6 +19,8 @@ class QuestoesNativeActivity : ComponentActivity() {
         val titulo = intent.getStringExtra("titulo") ?: "Questões"
         val startIndex = intent.getIntExtra("startIndex", 0)
         val contexto = intent.getStringExtra("contexto") ?: "pratica"
+        val isPremium = intent.getBooleanExtra("isPremium", true)
+        val remainingFree = intent.getIntExtra("remainingFree", -1)
 
         val questoesJson = NativeQuestoesPlugin.currentQuestoesJson
         val jsonArray = try { JSONArray(questoesJson) } catch (e: Exception) { JSONArray() }
@@ -52,6 +54,8 @@ class QuestoesNativeActivity : ComponentActivity() {
                 initialQuestoes = questoesList,
                 startIndex = startIndex,
                 contexto = contexto,
+                isPremium = isPremium,
+                remainingFree = remainingFree,
                 onQuestaoAnswered = { questaoId, alternativa, acertou, tempo ->
                     NativeQuestoesPlugin.instance?.emitQuestaoAnswered(questaoId, alternativa, acertou, tempo)
                 },

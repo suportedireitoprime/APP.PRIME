@@ -85,6 +85,7 @@ class ArtigoNativeActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         val paragrafosRaw = intent.getStringExtra("paragrafos") ?: "[]"
         val incisosRaw = intent.getStringExtra("incisos") ?: "[]"
         val audioUrl = intent.getStringExtra("audioUrl") ?: ""
+        val isPremium = intent.getBooleanExtra("isPremium", false)
 
         val paragrafosList = parseJsonArray(paragrafosRaw)
         val incisosList = parseJsonArray(incisosRaw)
@@ -101,6 +102,7 @@ class ArtigoNativeActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 paragrafos = paragrafosList,
                 incisos = incisosList,
                 audioUrl = audioUrl,
+                isPremium = isPremium,
                 onBack = { finish() },
                 onPlayNarration = { textToSpeak, streamUrl ->
                     playOrSpeak(textToSpeak, streamUrl)
@@ -223,6 +225,7 @@ fun ArtigoNativeScreen(
     paragrafos: List<String>,
     incisos: List<String>,
     audioUrl: String,
+    isPremium: Boolean = false,
     onBack: () -> Unit,
     onPlayNarration: (text: String, audioUrl: String) -> Unit,
     onStopNarration: () -> Unit
@@ -232,6 +235,7 @@ fun ArtigoNativeScreen(
 
     // Abas: 0 = Artigo, 1 = Jurisprudência, 2 = Anotações & Voz
     var selectedTab by remember { mutableStateOf(0) }
+    var showPrimeDialog by remember { mutableStateOf(false) }
 
     // Estado do leitor
     var fontSize by remember { mutableStateOf(17) }
@@ -403,7 +407,11 @@ fun ArtigoNativeScreen(
                             .background(if (isSelected) Color(0xFFE11D48) else Color(0xFF1E1E22))
                             .clickable {
                                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                selectedTab = index
+                                if (!isPremium && index > 0) {
+                                    showPrimeDialog = true
+                                } else {
+                                    selectedTab = index
+                                }
                             }
                             .padding(vertical = 8.dp)
                     ) {
@@ -598,6 +606,10 @@ fun ArtigoNativeScreen(
                                         .background(Color(0xFFE11D48))
                                         .clickable {
                                             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                            if (!isPremium) {
+                                                showPrimeDialog = true
+                                                return@clickable
+                                            }
                                             isNarrating = !isNarrating
                                             if (isNarrating) {
                                                 onPlayNarration(fullArticleText, audioUrl)
@@ -620,7 +632,11 @@ fun ArtigoNativeScreen(
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
                                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                            highlightMode = !highlightMode
+                                            if (!isPremium) {
+                                                showPrimeDialog = true
+                                            } else {
+                                                highlightMode = !highlightMode
+                                            }
                                         }
                                         .padding(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
@@ -973,5 +989,40 @@ fun ArtigoNativeScreen(
                 }
             }
         }
+    }
+
+    if (showPrimeDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrimeDialog = false },
+            containerColor = Color(0xFF141418),
+            titleContentColor = Color.White,
+            textContentColor = Color(0xFFD1D5DB),
+            title = {
+                Text(
+                    text = "Recurso Exclusivo Prime",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            },
+            text = {
+                Text(
+                    text = "No plano gratuito todas as leis estão liberadas para leitura. Assine o Direito Prime para usar narração, grifos, jurisprudência e anotações.",
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPrimeDialog = false
+                    onBack()
+                }) {
+                    Text("Assinar Prime", color = Color(0xFFFBBF24), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPrimeDialog = false }) {
+                    Text("Continuar lendo", color = Color(0xFF9CA3AF))
+                }
+            }
+        )
     }
 }

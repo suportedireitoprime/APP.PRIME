@@ -22,6 +22,8 @@ struct QuestoesView: View {
     let questoes: [QuestaoItemModel]
     let startIndex: Int
     let contexto: String
+    let isPremium: Bool
+    let remainingFree: Int
     let onQuestaoAnswered: (String, String, Bool, Int) -> Void
     let onSessionCompleted: (Int, Int, Int, Int) -> Void
     let onClose: () -> Void
@@ -31,6 +33,8 @@ struct QuestoesView: View {
     @State private var isAnswered: Bool = false
     @State private var acertosCount: Int = 0
     @State private var errosCount: Int = 0
+    @State private var answeredInSession: Int = 0
+    @State private var showPrimeSheet: Bool = false
     @State private var totalSeconds: Int = 0
     @State private var questionSeconds: Int = 0
     @State private var isCompleted: Bool = false
@@ -43,6 +47,8 @@ struct QuestoesView: View {
         questoes: [QuestaoItemModel],
         startIndex: Int = 0,
         contexto: String = "pratica",
+        isPremium: Bool = true,
+        remainingFree: Int = -1,
         onQuestaoAnswered: @escaping (String, String, Bool, Int) -> Void,
         onSessionCompleted: @escaping (Int, Int, Int, Int) -> Void,
         onClose: @escaping () -> Void
@@ -51,6 +57,8 @@ struct QuestoesView: View {
         self.questoes = questoes
         self.startIndex = startIndex
         self.contexto = contexto
+        self.isPremium = isPremium
+        self.remainingFree = remainingFree
         self.onQuestaoAnswered = onQuestaoAnswered
         self.onSessionCompleted = onSessionCompleted
         self.onClose = onClose
@@ -71,6 +79,11 @@ struct QuestoesView: View {
 
     private func submitAnswer() {
         guard let q = currentQuestao, let alt = selectedAlt, !isAnswered else { return }
+        if !isPremium && remainingFree >= 0 && answeredInSession >= remainingFree {
+            hapticImpact.impactOccurred()
+            showPrimeSheet = true
+            return
+        }
         hapticImpact.impactOccurred()
 
         let correta = q.gabaritoOficial.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -82,6 +95,7 @@ struct QuestoesView: View {
             errosCount += 1
         }
 
+        answeredInSession += 1
         withAnimation(.easeInOut(duration: 0.25)) {
             isAnswered = true
         }
@@ -443,6 +457,43 @@ struct QuestoesView: View {
                     .padding(.bottom, 14)
                 }
             }
+        }
+        .sheet(isPresented: $showPrimeSheet) {
+            VStack(spacing: 16) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 36))
+                    .foregroundColor(Color(red: 0.98, green: 0.75, blue: 0.14))
+                    .padding(.top, 20)
+                Text("Limite Gratuito Atingido")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(.white)
+                Text("No plano gratuito você pode responder até 10 questões. Assine o Direito Prime para resolver questões ilimitadas e acessar comentários completos.")
+                    .font(.system(size: 14))
+                    .foregroundColor(Color.white.opacity(0.72))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                Button(action: {
+                    showPrimeSheet = false
+                    onClose()
+                }) {
+                    Text("Assinar Direito Prime")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Color(red: 0.96, green: 0.62, blue: 0.04))
+                        .cornerRadius(14)
+                }
+                .padding(.horizontal, 24)
+                Button("Continuar") {
+                    showPrimeSheet = false
+                }
+                .font(.system(size: 13))
+                .foregroundColor(Color.white.opacity(0.65))
+                .padding(.bottom, 20)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(red: 0.05, green: 0.05, blue: 0.06).ignoresSafeArea())
         }
     }
 }

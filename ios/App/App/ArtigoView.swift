@@ -11,6 +11,7 @@ public struct ArtigoData {
     public let incisos: [String]
     public let audioUrl: String
     public let initialHighlights: [String] // "lineIndex:wordIndex:colorHex"
+    public let isPremium: Bool
     
     public init(
         id: String,
@@ -21,7 +22,8 @@ public struct ArtigoData {
         paragrafos: [String],
         incisos: [String],
         audioUrl: String,
-        initialHighlights: [String] = []
+        initialHighlights: [String] = [],
+        isPremium: Bool = true
     ) {
         self.id = id
         self.numero = numero
@@ -32,6 +34,7 @@ public struct ArtigoData {
         self.incisos = incisos
         self.audioUrl = audioUrl
         self.initialHighlights = initialHighlights
+        self.isPremium = isPremium
     }
 }
 
@@ -61,6 +64,7 @@ public struct ArtigoView: View {
     @State private var selectedTab = 0 // 0: Artigo, 1: Jurisprudência, 2: Anotações & Voz
     @State private var fontSize: CGFloat = 17
     @State private var highlightMode = false
+    @State private var showPrimeAlert = false
     @State private var selectedColor = "#FACC15"
     @State private var highlights: [String: String] = [:]
     
@@ -141,6 +145,48 @@ public struct ArtigoView: View {
             stopNarration()
             stopVoicePlayer()
             stopRecording()
+        }
+        .sheet(isPresented: $showPrimeSheet) {
+            VStack(spacing: 16) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 36))
+                    .foregroundColor(Color(hex: 0xFBBF24))
+                    .padding(.top, 20)
+                Text("Recurso Exclusivo Prime")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(.white)
+                Text("No plano gratuito todas as leis estão liberadas para leitura. Assine o Direito Prime para usar narração, grifos, jurisprudência e anotações.")
+                    .font(.system(size: 14))
+                    .foregroundColor(Color(hex: 0xA1A1AA))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                Button(action: {
+                    showPrimeSheet = false
+                    onClose()
+                }) {
+                    Text("Assinar Direito Prime")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Color(hex: 0xF59E0B))
+                        .cornerRadius(14)
+                }
+                .padding(.horizontal, 24)
+                Button("Continuar no plano gratuito") {
+                    showPrimeSheet = false
+                }
+                .font(.system(size: 13))
+                .foregroundColor(Color(hex: 0xA1A1AA))
+                .padding(.bottom, 20)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(hex: 0x0D0D0F).ignoresSafeArea())
+        }
+        .alert("Recurso Exclusivo Prime", isPresented: $showPrimeAlert) {
+            Button("Fechar", role: .cancel) {}
+        } message: {
+            Text("No plano gratuito todas as leis estão liberadas para leitura. Assine o Direito Prime para usar narração, grifos, jurisprudência e anotações.")
         }
     }
     
@@ -225,6 +271,10 @@ public struct ArtigoView: View {
         let isSelected = selectedTab == index
         return Button(action: {
             haptic()
+            if !artigo.isPremium && index > 0 {
+                showPrimeAlert = true
+                return
+            }
             withAnimation(.easeInOut(duration: 0.2)) {
                 selectedTab = index
             }
@@ -521,6 +571,10 @@ public struct ArtigoView: View {
             
             Button(action: {
                 haptic()
+                if !artigo.isPremium {
+                    showPrimeAlert = true
+                    return
+                }
                 toggleNarration()
             }) {
                 ZStack {
@@ -550,6 +604,10 @@ public struct ArtigoView: View {
                         )
                         .onTapGesture {
                             haptic()
+                            if !artigo.isPremium {
+                                showPrimeAlert = true
+                                return
+                            }
                             selectedColor = hex
                             highlightMode = true
                         }

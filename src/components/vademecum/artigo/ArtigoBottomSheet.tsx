@@ -512,6 +512,7 @@ const ArtigoBottomSheet = ({
               incisos: artigo.incisos || [],
               highlights: [],
               audioUrl: narracaoUrl || "",
+              isPremium: Boolean(isPremium),
             });
             onCloseRef.current();
           } catch (e) {

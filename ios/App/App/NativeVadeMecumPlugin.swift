@@ -17,6 +17,8 @@ public class NativeVadeMecumPlugin: CAPPlugin {
         let paragrafos = call.getArray("paragrafos", String.self) ?? []
         let incisos = call.getArray("incisos", String.self) ?? []
         let audioUrl = call.getString("audioUrl") ?? ""
+        let isPremium = call.getBool("isPremium") ?? false
+        let isPremium = call.getBool("isPremium") ?? true
         
         let initialHighlights = (call.getArray("highlights", JSObject.self) ?? []).compactMap { obj -> String? in
             guard let line = obj["lineIndex"] as? Int,
@@ -34,7 +36,8 @@ public class NativeVadeMecumPlugin: CAPPlugin {
             paragrafos: paragrafos,
             incisos: incisos,
             audioUrl: audioUrl,
-            initialHighlights: initialHighlights
+            initialHighlights: initialHighlights,
+            isPremium: isPremium
         )
         
         DispatchQueue.main.async { [weak self] in

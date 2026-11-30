@@ -23,6 +23,8 @@ export interface NativeQuestoesSessionData {
   questoes: NativeQuestaoItem[];
   startIndex?: number;
   contexto?: string;
+  isPremium?: boolean;
+  remainingFree?: number;
 }
 
 export interface NativeQuestoesPlugin {

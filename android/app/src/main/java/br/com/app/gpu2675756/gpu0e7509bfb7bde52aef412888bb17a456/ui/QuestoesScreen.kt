@@ -38,7 +38,9 @@ fun QuestoesScreen(
     initialQuestoes: List<QuestaoModel>,
     startIndex: Int = 0,
     contexto: String = "pratica",
-    onQuestaoAnswered: (questaoId: String, alternativa: String, acertou: boolean, tempoSegundos: Int) -> Unit,
+    isPremium: Boolean = true,
+    remainingFree: Int = -1,
+    onQuestaoAnswered: (questaoId: String, alternativa: String, acertou: Boolean, tempoSegundos: Int) -> Unit,
     onSessionCompleted: (total: Int, acertos: Int, erros: Int, tempoTotalSegundos: Int) -> Unit,
     onClose: () -> Unit
 ) {
@@ -49,6 +51,8 @@ fun QuestoesScreen(
     var isAnswered by remember { mutableStateOf(false) }
     var acertosCount by remember { mutableStateOf(0) }
     var errosCount by remember { mutableStateOf(0) }
+    var answeredInSession by remember { mutableStateOf(0) }
+    var showLimitDialog by remember { mutableStateOf(false) }
     var totalSeconds by remember { mutableStateOf(0) }
     var questionSeconds by remember { mutableStateOf(0) }
     var isCompleted by remember { mutableStateOf(initialQuestoes.isEmpty() || startIndex >= initialQuestoes.size) }
@@ -74,6 +78,11 @@ fun QuestoesScreen(
 
     fun submitAnswer() {
         if (currentQuestao == null || selectedAlt == null || isAnswered) return
+        if (!isPremium && remainingFree >= 0 && answeredInSession >= remainingFree) {
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            showPrimeDialog = true
+            return
+        }
         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 
         val correta = currentQuestao.gabaritoOficial.trim().uppercase()
@@ -85,6 +94,7 @@ fun QuestoesScreen(
             errosCount++
         }
 
+        answeredInSession++
         isAnswered = true
         onQuestaoAnswered(currentQuestao.id, selectedAlt!!, acertou, questionSeconds)
     }
@@ -498,5 +508,39 @@ fun QuestoesScreen(
                 }
             }
         }
+    }
+
+    if (showPrimeDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrimeDialog = false },
+            containerColor = Color(0xFF141418),
+            titleContentColor = Color.White,
+            textContentColor = Color(0xFFD4D4D8),
+            title = {
+                Text(
+                    text = "Limite Gratuito Atingido",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text("No plano gratuito você pode responder até 10 questões. Assine o Direito Prime para resolver questões ilimitadas e acessar comentários completos.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showPrimeDialog = false
+                        onClose()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B))
+                ) {
+                    Text("Assinar Prime", color = Color.Black, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPrimeDialog = false }) {
+                    Text("Continuar", color = Color(0xFF9CA3AF))
+                }
+            }
+        )
     }
 }

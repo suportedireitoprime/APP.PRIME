@@ -29,6 +29,8 @@ class NativeQuestoesPlugin : Plugin() {
         val questoesArray = call.getArray("questoes")?.toString() ?: "[]"
         val startIndex = call.getInt("startIndex", 0) ?: 0
         val contexto = call.getString("contexto") ?: "pratica"
+        val isPremium = call.getBoolean("isPremium", true) ?: true
+        val remainingFree = call.getInt("remainingFree", -1) ?: -1
 
         currentSessionTitle = titulo
         currentQuestoesJson = questoesArray
@@ -39,6 +41,8 @@ class NativeQuestoesPlugin : Plugin() {
             putExtra("titulo", titulo)
             putExtra("startIndex", startIndex)
             putExtra("contexto", contexto)
+            putExtra("isPremium", isPremium)
+            putExtra("remainingFree", remainingFree)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
 

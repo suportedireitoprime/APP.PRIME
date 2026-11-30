@@ -8,6 +8,7 @@ import { useGoBack } from '@/hooks/useGoBack';
 import { Capacitor } from '@capacitor/core';
 import { NativeQuestoes } from '@/plugins/NativeQuestoesPlugin';
 import { salvarProgressoTopico } from '@/lib/questoesTrilhaProgress';
+import { useGatedFeature } from '@/hooks/useGatedFeature';
 
 const QuestoesPraticar = () => {
   const navigate = useNavigate();
@@ -40,6 +41,7 @@ const QuestoesPraticar = () => {
   const { questoes, loading, recarregar, registrar, sessaoIdAtiva } = useQuestoesSessao({
     area, nivel, cargoId, limite, novas: !filtro, filtro, sessaoId,
   });
+  const gateQuestoes = useGatedFeature('questoes', 'questoes');
 
   const handleRegistrar = useCallback((questaoId: string, alternativa: string, acertou: boolean, contexto = 'pratica') => {
     registrar(questaoId, alternativa, acertou, contexto);
@@ -50,7 +52,8 @@ const QuestoesPraticar = () => {
 
   // Ponte 100% Nativa (Jetpack Compose / SwiftUI) no mobile
   useEffect(() => {
-    if (!loading && questoes.length > 0 && Capacitor.isNativePlatform()) {
+    const hasFullAccess = gateQuestoes.isPremium || gateQuestoes.isAdmin;
+    if (!loading && questoes.length > 0 && Capacitor.isNativePlatform() && !gateQuestoes.blocked) {
       const sessionData = {
         titulo: area || 'Questões OAB / Concursos',
         questoes: questoes.map(q => ({
@@ -71,10 +74,13 @@ const QuestoesPraticar = () => {
         })),
         startIndex: 0,
         contexto: 'pratica',
+        isPremium: hasFullAccess,
+        remainingFree: hasFullAccess ? -1 : gateQuestoes.remaining,
       };
 
       const subQuestao = NativeQuestoes.addListener('onQuestaoAnswered', ({ questaoId, alternativa, acertou }) => {
         handleRegistrar(questaoId, alternativa, acertou, 'pratica');
+        void gateQuestoes.run();
       });
 
       const subClose = NativeQuestoes.addListener('onClose', () => {
@@ -90,7 +96,7 @@ const QuestoesPraticar = () => {
         subClose.then(h => h.remove()).catch(() => {});
       };
     }
-  }, [loading, questoes.length, handleRegistrar, goBack]);
+  }, [loading, questoes.length, handleRegistrar, goBack, gateQuestoes.blocked, gateQuestoes.isPremium, gateQuestoes.isAdmin, gateQuestoes.remaining]);
 
   return (
     <div className="theme-questoes min-h-screen bg-background pb-safe">

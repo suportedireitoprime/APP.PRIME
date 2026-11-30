@@ -10,6 +10,8 @@ public class NativeQuestoesPlugin: CAPPlugin {
         let titulo = call.getString("titulo") ?? "Questões"
         let startIndex = call.getInt("startIndex") ?? 0
         let contexto = call.getString("contexto") ?? "pratica"
+        let isPremium = call.getBool("isPremium") ?? true
+        let remainingFree = call.getInt("remainingFree") ?? -1
         let questoesRaw = call.getArray("questoes", JSObject.self) ?? []
 
         let questoes: [QuestaoItemModel] = questoesRaw.compactMap { obj in
@@ -44,6 +46,8 @@ public class NativeQuestoesPlugin: CAPPlugin {
                 questoes: questoes,
                 startIndex: startIndex,
                 contexto: contexto,
+                isPremium: isPremium,
+                remainingFree: remainingFree,
                 onQuestaoAnswered: { [weak self] questaoId, alternativa, acertou, tempo in
                     self?.notifyListeners("onQuestaoAnswered", data: [
                         "questaoId": questaoId,

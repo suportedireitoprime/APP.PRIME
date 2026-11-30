@@ -32,6 +32,7 @@ class NativeVadeMecumPlugin : Plugin() {
         val highlights = call.getArray("highlights")?.toString() ?: "[]"
         val audioUrl = call.getString("audioUrl") ?: ""
         val accessToken = call.getString("accessToken") ?: ""
+        val isPremium = call.getBoolean("isPremium", false) ?: false
 
         activeCall = call
 
@@ -46,6 +47,7 @@ class NativeVadeMecumPlugin : Plugin() {
             putExtra("highlights", highlights)
             putExtra("audioUrl", audioUrl)
             putExtra("accessToken", accessToken)
+            putExtra("isPremium", isPremium)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
 

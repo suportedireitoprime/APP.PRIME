@@ -17,6 +17,7 @@ export interface OpenArtigoOptions {
   }>;
   audioUrl?: string;
   accessToken?: string;
+  isPremium?: boolean;
 }
 
 export interface NativeVadeMecumPluginInterface {
