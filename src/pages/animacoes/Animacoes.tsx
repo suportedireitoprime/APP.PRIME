@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Search, Star, X } from 'lucide-react';
 import animacoesHomeRaw from '@/data/animacoesHomeCatalog.json';
-import type { AnimacaoHomeItem, AnimacaoItem } from '@/data/animacoesTypes';
+import type { AnimacaoHomeItem } from '@/data/animacoesTypes';
 import { formatAnimacaoTitulo, isAnimacaoInterativa } from '@/data/animacoesTypes';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { useAnimacoesInteracoes } from '@/hooks/useAnimacoesInteracoes';
@@ -22,7 +22,7 @@ const Animacoes: React.FC = () => {
   const isDesktop = useIsDesktop();
 
   const [busca, setBusca] = useState('');
-  const [ativaDetalhe, setAtivaDetalhe] = useState<AnimacaoItem | null>(null);
+  const [gabaritoAtivo, setGabaritoAtivo] = useState<string | null>(null);
 
   const ativa = useMemo(
     () => (slug ? animacoesCatalog.find((a) => a.slug === slug) || null : null),
@@ -30,20 +30,20 @@ const Animacoes: React.FC = () => {
   );
 
   useEffect(() => {
-    if (!slug) {
-      setAtivaDetalhe(null);
-      return;
-    }
+    setGabaritoAtivo(null);
+    if (!ativa?.htmlR2Url || !isAnimacaoInterativa(ativa)) return;
     let active = true;
-    import('@/data/animacoesCatalog.json').then((mod) => {
-      if (!active) return;
-      const full = (mod.default as AnimacaoItem[]).find((a) => a.slug === slug) || null;
-      setAtivaDetalhe(full);
-    });
+    const questaoUrl = ativa.htmlR2Url.replace(/\/index\.html$/, '/questao.json');
+    fetch(questaoUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q) => {
+        if (active && q?.gabarito) setGabaritoAtivo(String(q.gabarito));
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [ativa]);
 
   const proximaDaArea = useMemo(() => {
     if (!ativa) return null;
@@ -162,7 +162,7 @@ const Animacoes: React.FC = () => {
                 <p className="text-xs text-zinc-400 truncate">
                   {ativa.categoria}
                   {ativa.artigoRef ? ` • ${ativa.artigoRef}` : ''}
-                  {ativaDetalhe?.gabarito ? ` • Gabarito ${ativaDetalhe.gabarito}` : ''}
+                  {gabaritoAtivo ? ` • Gabarito ${gabaritoAtivo}` : ''}
                 </p>
               </div>
             </div>
@@ -182,7 +182,6 @@ const Animacoes: React.FC = () => {
         {ativa ? (
           <AnimacoesPlayer
             ativa={ativa}
-            ativaDetalhe={ativaDetalhe}
             proximaDaArea={proximaDaArea}
             activeStats={activeStats}
             comentarios={comentarios}

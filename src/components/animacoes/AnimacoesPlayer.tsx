@@ -10,7 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { AnimacaoHomeItem, AnimacaoItem } from '@/data/animacoesTypes';
+import type { AnimacaoHomeItem } from '@/data/animacoesTypes';
 import { formatAnimacaoTitulo } from '@/data/animacoesTypes';
 import type { AnimacaoComentario, AnimacaoStats } from '@/hooks/useAnimacoesInteracoes';
 import { haptic } from '@/lib/nativeHaptics';
@@ -18,7 +18,6 @@ import { resetGlobalScroll } from '@/lib/scrollUtils';
 
 interface AnimacoesPlayerProps {
   ativa: AnimacaoHomeItem;
-  ativaDetalhe: AnimacaoItem | null;
   proximaDaArea: AnimacaoHomeItem | null;
   activeStats?: AnimacaoStats;
   comentarios: AnimacaoComentario[];
@@ -46,7 +45,6 @@ function formatarDataCurta(iso: string) {
 
 export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
   ativa,
-  ativaDetalhe,
   proximaDaArea,
   activeStats,
   comentarios,
@@ -113,10 +111,10 @@ export const AnimacoesPlayer: React.FC<AnimacoesPlayerProps> = ({
       {/* Coluna do Player */}
       <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center w-full space-y-3">
         <div className="relative w-full max-w-[560px] mx-auto overflow-hidden bg-[#0b1220] sm:rounded-2xl sm:border sm:border-zinc-800">
-          {ativaDetalhe?.htmlR2Url ? (
+          {ativa.htmlR2Url ? (
             <iframe
               key={ativa.slug}
-              src={`${ativaDetalhe.htmlR2Url}?v=6`}
+              src={`${ativa.htmlR2Url}?v=6`}
               title={formatAnimacaoTitulo(ativa.tituloHtml || ativa.titulo)}
               allow="autoplay; fullscreen"
               scrolling="no"
