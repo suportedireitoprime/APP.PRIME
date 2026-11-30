@@ -1,7 +1,6 @@
 // @ts-nocheck
-import { FlashcardDeckItem } from '@/components/flashcards/FlashcardDeckItem';
 import { ModalTemasMateriaFullscreen } from '@/components/flashcards/ModalTemasMateriaFullscreen';
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useState, useRef, useCallback, lazy, Suspense } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useFlashcardsAreaFavorites } from '@/hooks/useFlashcardsAreaFavorites';
@@ -19,7 +18,7 @@ import {
 } from '@/lib/aprenderAreaLoader';
 import { prefetchAprenderAula } from '@/lib/aprenderAulaPrefetch';
 import { toast } from 'sonner';
-import { BookOpenText, GraduationCap, ListChecks, Layers, ArrowRight, Search, Landmark, Scale, ScrollText, Heart } from 'lucide-react';
+import { BookOpen, Play, Star, SlidersHorizontal, Landmark, Heart } from 'lucide-react';
 import { FlashcardsIcon } from '@/components/icons/FlashcardsIcon';
 import { useTrackArea } from "@/hooks/useTrackArea";
 import { areaIconFor, getAreaThemePalette } from '@/lib/areasDireitoIcons';
@@ -33,10 +32,6 @@ import PremiumGate from '@/components/PremiumGate';
 import { cn } from '@/lib/utils';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { motion, AnimatePresence } from 'framer-motion';
-import greciaFilosofosFundo from '@/assets/grecia-filosofos-fundo.webp';
-import direitoAdministrativoFundo from '@/assets/direito-administrativo-fundo.webp';
-import greciaTrilhaRodape from '@/assets/grecia-trilha-rodape.webp';
-import { FallingLotusPetals } from '@/components/flashcards/FallingLotusPetals';
 import { ModalOrdemCronologica } from '@/components/flashcards/ModalOrdemCronologica';
 import { getDisciplinaVisualTheme, DisciplinaVisualTheme } from '@/lib/disciplinasTheme';
 import { formatarNomeArea } from '@/lib/flashcardsConstants';
@@ -45,6 +40,9 @@ import {
   MATERIAS_FLASHCARDS_INDEX,
   type AulaTemaFlashcardsIndexItem,
 } from '@/data/materiasFlashcardsIndex';
+import type { FlashcardsFiltro } from '@/components/flashcards/FlashcardsFiltroSheet';
+
+const FlashcardsFiltroSheet = lazy(() => import('@/components/flashcards/FlashcardsFiltroSheet'));
 
 function getDisciplinaIdFromSlug(s?: string): string {
   if (!s) return 'administrativo';
@@ -778,7 +776,7 @@ const FlashcardsArea = () => {
         totalCards: totalCardsMat,
         compreendidos: compreendidosMat,
         pct: pctMat,
-        capaInicial: items[0]?.capaUrl || greciaFilosofosFundo,
+        capaInicial: items[0]?.capaUrl || '',
       };
     });
   }, [
@@ -794,22 +792,7 @@ const FlashcardsArea = () => {
     slug,
   ]);
 
-  // 5. Imagem de fundo ativa (muda e sobrepõe de forma fluida conforme a pessoa rola a trilha)
-  const [fundoAtivoUrl, setFundoAtivoUrl] = useState<string>(() => {
-    return materiasComTemas[0]?.capaInicial || greciaFilosofosFundo;
-  });
-
-  const fundoAtivoUrlRef = useRef(fundoAtivoUrl);
-  fundoAtivoUrlRef.current = fundoAtivoUrl;
-
-  const materiaAtivaIdRef = useRef(materiaAtivaId);
-  materiaAtivaIdRef.current = materiaAtivaId;
-
-  useEffect(() => {
-    if (materiasComTemas.length > 0 && (!fundoAtivoUrl || fundoAtivoUrl === greciaFilosofosFundo)) {
-      setFundoAtivoUrl(materiasComTemas[0].capaInicial);
-    }
-  }, [materiasComTemas]);
+  const [filtroAberto, setFiltroAberto] = useState(false);
 
   // Modal Fullscreen dos Temas da Matéria Selecionada
   const [materiaModal, setMateriaModal] = useState<typeof materiasComTemas[0] | null>(null);
@@ -887,6 +870,11 @@ const FlashcardsArea = () => {
   const activeSectionCompreendidos = 0;
   const activeSectionPct = 0;
 
+  const totalConcluidosGeral = useMemo(() => {
+    return (materiasComTemas || []).reduce((acc, m) => acc + (m.compreendidos || 0), 0);
+  }, [materiasComTemas]);
+  const progressoPctArea = totalCardsCountGeral > 0 ? Math.min(100, Math.round((totalConcluidosGeral / totalCardsCountGeral) * 100)) : 0;
+
   return (
     <DesktopPageLayout
       wide
@@ -895,24 +883,11 @@ const FlashcardsArea = () => {
       subtitle="Trilha de Flashcards"
       mobileHeader={mobileHeader}
     >
-      {/* Fundo Oficial Fixo da Área com Nitidez Máxima (Ofuscamento Mínimo) e Escurecimento Suave */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#0a0705]">
-        <img
-          src={fundoAreaOficial}
-          alt={officialFlashcardArea || area?.nome || effectiveAreaName || "Capa da Disciplina"}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          className="w-full h-full object-cover object-top select-none pointer-events-none filter blur-[0.5px] brightness-[0.98] contrast-[1.02] transition-opacity duration-500"
-        />
-        {/* Escurecimento suave mínimo */}
-        <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-45">
+        <ShapeGrid />
       </div>
 
-      {/* Pétalas e Flores de Lótus Douradas Caindo Suavemente pela Montanha (120fps GPU) */}
-      <FallingLotusPetals />
-
-      <div className="relative z-10 w-full max-w-[720px] mx-auto px-2 xs:px-3 sm:px-6 pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] pt-2 min-w-0 overflow-x-hidden box-border">
+      <div className="relative z-10 w-full max-w-[600px] md:max-w-[720px] mx-auto px-3.5 sm:px-6 pb-28 pt-2 min-w-0 overflow-x-hidden box-border">
         {loading && !data && !effectiveAreaName ? (
           <div className="space-y-4 px-4 py-5 sm:px-6">
             <div className="h-44 rounded-2xl bg-muted animate-pulse" />
@@ -924,194 +899,200 @@ const FlashcardsArea = () => {
           </div>
         ) : (
           <>
-            {isFlash && loadingFlashcards && totalDecksCount === 0 ? (
-              <div className="space-y-4 py-6">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-36 rounded-2xl bg-muted/40 animate-pulse border border-white/5" />
-                ))}
-              </div>
-            ) : (
-              /* Trilha Serpenteante Oficial de Matérias */
-              <div className="relative py-2 sm:py-4 w-full min-w-0 max-w-full overflow-hidden">
-                <div className="w-full min-w-0 relative z-[2] flex flex-col items-center">
-                  {/* ── CUME DA TRILHA: O TEMPLO DA ACRÓPOLE ── */}
-                  <div className="w-full flex flex-col items-center justify-center pt-2 pb-4">
-                    <div className="relative flex flex-col items-center">
-                      {/* Halo solar suave atrás do Parthenon */}
-                      <div 
-                        className="absolute -top-4 w-40 h-28 rounded-full pointer-events-none"
-                        style={{
-                          background: `radial-gradient(ellipse at center, ${theme.glow} 0%, ${theme.glowSoft} 60%, transparent 100%)`,
-                          filter: 'blur(16px)',
-                        }}
-                      />
-
-                      {/* Ícone Monumental Oficial da Disciplina (Idêntico ao das Listas) */}
-                      <div 
-                        className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border flex items-center justify-center shadow-2xl mb-2"
-                        style={{
-                          background: theme.bgCard,
-                          borderColor: theme.border,
-                          boxShadow: `0 0 24px ${theme.glowSoft}, inset 0 2px 4px rgba(255, 255, 255, 0.15)`,
-                        }}
-                      >
-                        <AreaIconComponent 
-                          className="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-md" 
-                          style={{ color: theme.accent, filter: `drop-shadow(0 2px 8px ${theme.glow})` }}
-                        />
-                      </div>
-
-                      {/* Placa com o Nome da Disciplina */}
-                      <div 
-                        className="px-4 py-1.5 rounded-full border flex items-center gap-2 backdrop-blur-md"
-                        style={{
-                          background: theme.bgCard,
-                          borderColor: theme.border,
-                          boxShadow: '0 8px 24px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.1)',
-                        }}
-                      >
-                        <span 
-                          className="w-1.5 h-1.5 rounded-full" 
-                          style={{ backgroundColor: theme.accent, boxShadow: `0 0 6px ${theme.accent}` }}
-                        />
-                        <span 
-                          className="text-[11px] sm:text-xs font-serif font-black tracking-widest uppercase"
-                          style={{ color: theme.highlight }}
-                        >
-                          {formatarNomeArea(officialFlashcardArea || area?.nome || effectiveAreaName || 'Direito')}
-                        </span>
-                      </div>
-
-                      {/* Descrição Elegante com Setas: Matérias → Temas → Cards */}
-                      <div 
-                        className="flex items-center gap-1.5 text-[10.5px] sm:text-[11.5px] font-serif font-semibold mt-2 px-3 py-1 rounded-full border backdrop-blur-md"
-                        style={{
-                          background: theme.bgCard,
-                          borderColor: theme.borderSubtle,
-                          boxShadow: '0 8px 24px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.08)',
-                          color: theme.highlight,
-                        }}
-                      >
-                        <span>{totalMateriasCount} matérias</span>
-                        <span className="font-bold" style={{ color: theme.accent }}>→</span>
-                        <span>{totalTemasCount} temas</span>
-                        <span className="font-bold" style={{ color: theme.accent }}>→</span>
-                        <span className="font-mono font-bold" style={{ color: theme.accent }}>{totalCardsCountGeral} cards</span>
-                      </div>
-
-                      {/* Início da Estrada saindo do templo */}
-                      <div 
-                        className="w-1.5 h-6 my-2 rounded-full"
-                        style={{
-                          background: theme.roadGradient,
-                          boxShadow: theme.roadShadow,
-                        }}
-                      />
-                    </div>
+            {/* ── Barra Superior com Indicador da Área, Filtros & Progresso (estilo Questões) ── */}
+            <div className="flex flex-col gap-3 mb-6 p-4 sm:p-5 rounded-2xl bg-zinc-900/85 border border-white/10 backdrop-blur-md shadow-xl">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#2563EB]/15 text-[#60A5FA] border border-[#2563EB]/30 shrink-0">
+                    <BookOpen className="w-5 h-5" />
                   </div>
+                  <div className="min-w-0">
+                    <p className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-sm sm:text-base font-bold text-white truncate">
+                      {formatarNomeArea(officialFlashcardArea || effectiveAreaName || area?.nome || 'Direito')}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-zinc-400">
+                      {totalConcluidosGeral} de {totalCardsCountGeral} cards ({progressoPctArea}%)
+                    </p>
+                  </div>
+                </div>
 
-                  {/* Nós Serpenteantes: Cada Nó é uma Matéria Oficial */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { haptic.selection(); } catch {}
+                    setFiltroAberto(true);
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] shadow-[0_0_16px_rgba(37,99,235,0.45)] transition-all shrink-0 active:scale-95 cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Filtros</span>
+                </button>
+              </div>
+
+              {/* Barra de Progresso */}
+              <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden border border-white/5">
+                <div
+                  className="h-full rounded-full transition-all duration-700 ease-out"
+                  style={{
+                    width: `${Math.max(progressoPctArea, 1)}%`,
+                    background: 'linear-gradient(90deg, #2563EB, #60A5FA)',
+                    boxShadow: '0 0 10px rgba(37, 99, 235, 0.7)',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* ════════════════════════════════════════════════════════════════
+                LISTA LIMPA DE MATÉRIAS (ESTILO TRILHA DE QUESTÕES)
+            ════════════════════════════════════════════════════════════════ */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+                  Matérias ({materiasComTemas.length})
+                </h2>
+                <span className="text-[11px] text-zinc-400 font-medium">
+                  Escolha uma matéria para estudar
+                </span>
+              </div>
+
+              {isFlash && loadingFlashcards && totalDecksCount === 0 ? (
+                <div className="rounded-2xl bg-zinc-900/80 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-3.5 px-4 py-4 animate-pulse">
+                      <div className="w-9 h-9 rounded-xl bg-white/10 shrink-0" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 w-3/4 rounded bg-white/10" />
+                        <div className="h-3 w-1/3 rounded bg-white/5" />
+                      </div>
+                      <div className="w-24 h-9 rounded-full bg-white/10 shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-zinc-900/80 border border-white/10 divide-y divide-white/[0.06] overflow-hidden shadow-xl">
                   {materiasComTemas.map((mat, matIdx) => {
-                    const isLast = matIdx === materiasComTemas.length - 1;
-                    // Apenas a matéria atual que a pessoa está estudando fica destacada (mais clara), sem mudar com o scroll
-                    const isActive = matIdx === 0;
-                    const isLocked = false;
-                    // Título conciso sem redundâncias ("do Direito Administrativo" etc)
                     const tituloCurto = formatarTituloMateriaCurto(mat.titulo);
-
                     const totalCardsMat = mat.totalCards || (mat.items.length * 36);
                     const concluidasMat = mat.compreendidos || 0;
-                    const pctMat = mat.pct !== undefined ? mat.pct : (totalCardsMat > 0 ? Math.min(100, Math.round((concluidasMat / totalCardsMat) * 100)) : 0);
+                    const pctMat = mat.pct !== undefined
+                      ? mat.pct
+                      : (totalCardsMat > 0 ? Math.min(100, Math.round((concluidasMat / totalCardsMat) * 100)) : 0);
+                    const estrelas = concluidasMat === 0 ? 0 : pctMat >= 80 ? 3 : pctMat >= 50 ? 2 : 1;
 
-                    const itemData = {
-                      key: mat.id,
-                      titulo: tituloCurto,
-                      badgeLabel: `Matéria ${String(matIdx + 1).padStart(2, '0')}`,
-                      ordemStr: String(matIdx + 1).padStart(2, '0'),
-                      displayTotal: totalCardsMat,
-                      temasCount: mat.items.length,
-                      displayConcluidas: concluidasMat,
-                      displayPct: pctMat,
-                      isLocked,
-                      onClick: () => {
-                        if (isLocked) {
-                          try { haptic.impact('medium'); } catch {}
-                          setLockedMateriaTarget(mat);
-                          setIsOrdemCronologicaOpen(true);
-                        } else {
-                          openMateriaTemas(mat);
-                        }
-                      },
+                    const handleAbrirMateria = () => {
+                      openMateriaTemas(mat);
                     };
 
                     return (
                       <div
                         key={mat.id}
-                        id={`materia-section-${mat.id}`}
-                        data-track-theme="true"
-                        data-bg-url={mat.capaInicial}
-                        data-materia-id={mat.id}
-                        className="w-full flex flex-col items-center"
+                        onClick={handleAbrirMateria}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleAbrirMateria();
+                          }
+                        }}
+                        className="group flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-white/[0.03] active:bg-white/[0.05] transition-colors cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.05]"
                       >
-                        <FlashcardDeckItem
-                          item={itemData}
-                          i={matIdx}
-                          palette={palette}
-                          isLast={isLast}
-                          isActive={isActive}
-                          theme={theme}
-                        />
+                        {/* Número da matéria */}
+                        <div
+                          className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-sm ${
+                            concluidasMat > 0 || matIdx === 0
+                              ? 'bg-amber-400 text-zinc-950 shadow-sm shadow-amber-400/20'
+                              : 'bg-zinc-800/90 text-zinc-400 border border-zinc-700/50'
+                          }`}
+                        >
+                          {matIdx + 1}
+                        </div>
+
+                        {/* Título + Estrelas + Status */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm sm:text-[15px] font-bold text-white leading-snug group-hover:text-primary transition-colors">
+                            {tituloCurto}
+                          </p>
+
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3].map((starIdx) => (
+                                <Star
+                                  key={starIdx}
+                                  className={`w-3.5 h-3.5 ${
+                                    starIdx <= estrelas
+                                      ? 'text-amber-400 fill-amber-400'
+                                      : 'text-zinc-600'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-[11px] text-zinc-400 font-medium">
+                              {concluidasMat > 0
+                                ? `${pctMat}% • ${mat.items.length} temas • ${totalCardsMat} cards`
+                                : `${mat.items.length} temas • ${totalCardsMat} cards`}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Botão Pill Estudar */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAbrirMateria();
+                          }}
+                          className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs sm:text-[13px] font-bold shadow-md shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          Estudar
+                        </button>
                       </div>
                     );
                   })}
-
-                  {/* Louros da Vitória Clássicos no Rodapé da Trilha */}
-                  <div className="w-full flex items-center justify-between px-6 pt-8 pb-4" style={{ color: theme.borderSubtle }}>
-                    <svg className="w-9 h-9 -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 4.03-9 9-9" />
-                      <path d="M7 6c1 1 2 2 2 4s-1 3-2 4" />
-                      <path d="M4 11c1 1 2 2 2 4s-1 3-2 4" />
-                    </svg>
-                    <span 
-                      className="text-[10px] font-serif font-semibold tracking-widest uppercase"
-                      style={{ color: theme.accent, opacity: 0.75 }}
-                    >
-                      Trilha da Sabedoria • {formatarNomeArea(officialFlashcardArea || area?.nome || effectiveAreaName || 'Direito')}
-                    </span>
-                    <svg className="w-9 h-9 rotate-12 scale-x-[-1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 4.03-9 9-9" />
-                      <path d="M7 6c1 1 2 2 2 4s-1 3-2 4" />
-                      <path d="M4 11c1 1 2 2 2 4s-1 3-2 4" />
-                    </svg>
-                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </>
         )}
       </div>
 
-      {/* ── Rodapé Helênico: exibido apenas para disciplinas que usam o templo padrão de fundo ── */}
-      {!theme.isCustomFundo && (
-        <div className="fixed bottom-0 left-0 right-0 z-20 pointer-events-none flex flex-col justify-end items-center select-none overflow-hidden h-20 sm:h-26">
-          {/* Gradiente de opacidade para a trilha surgir suavemente por trás */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#120b07] via-[#120b07]/60 to-transparent pointer-events-none" />
-          
-          {/* Fachada do Templo com Louros: Edge-to-Edge sem margens laterais */}
-          <div className="relative w-full h-15 sm:h-20 flex items-end">
-            <img
-              src={greciaTrilhaRodape}
-              alt="Templo Clássico e Louros Helênicos"
-              loading="eager"
-              decoding="async"
-              className="w-full h-full object-cover object-bottom opacity-95 drop-shadow-[0_-4px_16px_rgba(0,0,0,0.9)]"
-              style={{
-                maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%)',
-                WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%)',
-              }}
-            />
-          </div>
-        </div>
+      {/* Sheet de Filtro da Área (igual Questões) */}
+      {filtroAberto && (
+        <Suspense fallback={null}>
+          <FlashcardsFiltroSheet
+            aberto={filtroAberto}
+            onFechar={() => setFiltroAberto(false)}
+            disciplinaInicial={officialFlashcardArea || area?.nome || effectiveAreaName}
+            onAplicar={(filtro: FlashcardsFiltro) => {
+              setFiltroAberto(false);
+              const params = new URLSearchParams();
+              if (filtro.disciplinas && filtro.disciplinas.length > 0) {
+                params.set('area', filtro.disciplinas[0]);
+                params.set('areas', filtro.disciplinas.join('|'));
+                params.set('disciplinas', filtro.disciplinas.join(','));
+              }
+              if (filtro.assuntos && filtro.assuntos.length > 0) {
+                params.set('temas', filtro.assuntos.join('|'));
+                params.set('assuntos', filtro.assuntos.join(','));
+              }
+              if (filtro.tipos && filtro.tipos.length > 0) {
+                params.set('tipos', filtro.tipos.join('|'));
+              }
+              if (filtro.status && filtro.status.length > 0) {
+                params.set('modo', filtro.status[0]);
+                params.set('status', filtro.status[0]);
+              }
+              if (filtro.quantidade && filtro.quantidade > 0) {
+                params.set('quantidade', filtro.quantidade.toString());
+                params.set('limite', filtro.quantidade.toString());
+              }
+              navigate(`/flashcards/estudar?${params.toString()}`, {
+                state: { from: `/flashcards/area/${slug}` },
+              });
+            }}
+          />
+        </Suspense>
       )}
 
       <PremiumGate
