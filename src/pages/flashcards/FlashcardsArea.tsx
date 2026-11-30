@@ -28,7 +28,7 @@ import { FALLBACK_FLASHCARDS_AREAS } from '@/lib/flashcardsConstants';
 import { CANONICAL_AREA_TOPICS } from '@/data/canonicalAreaTopics';
 import { haptic } from '@/lib/nativeHaptics';
 import { useSubscription } from '@/hooks/useSubscription';
-import PremiumGate from '@/components/PremiumGate';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 import { cn } from '@/lib/utils';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1095,11 +1095,12 @@ const FlashcardsArea = () => {
         </Suspense>
       )}
 
-      <PremiumGate
+      <FreemiumUpgradeSheet
         open={premiumGateOpen}
         onClose={() => setPremiumGateOpen(false)}
-        feature="flashcards"
-        usageLabel="Os 2 primeiros decks deste tema são gratuitos. Assine o Prime para estudar todos os decks!"
+        title="Flashcards Exclusivos Prime"
+        description="No plano gratuito você tem acesso aos 2 primeiros decks por matéria. Assine o Direito Prime para liberar todos."
+        limitHint="2 decks liberados por matéria"
       />
 
       {/* Modal Tela Cheia 100% Fiel ao Design (Capa no Topo + Lista de Temas Encadeada com Louros) */}

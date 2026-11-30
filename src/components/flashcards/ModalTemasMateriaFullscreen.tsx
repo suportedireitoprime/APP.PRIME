@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Play, Lock } from 'lucide-react';
+import { ChevronLeft, Play, Lock, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/nativeHaptics';
 import { ModalOrdemCronologica } from '@/components/flashcards/ModalOrdemCronologica';
@@ -197,7 +197,8 @@ export const ModalTemasMateriaFullscreen: React.FC<ModalTemasMateriaFullscreenPr
             <div className="w-full flex flex-col">
               {currentTemas.map((item, idx) => {
                 const isFirst = pageIndex === 0 && idx === 0;
-                const isLocked = !isFirst;
+                const isFreemiumLocked = !!item.isLocked;
+                const isLocked = isFreemiumLocked || !isFirst;
                 const cleanTitle = (item.titulo || '')
                   .replace(/^\d+[\.\-\s_:]+/, '')
                   .replace(/\s+(do|de|no|da|em)\s+Direito\s+([a-zA-ZÀ-ÿ]+)/gi, '')
@@ -213,7 +214,10 @@ export const ModalTemasMateriaFullscreen: React.FC<ModalTemasMateriaFullscreenPr
                   <div
                     key={item.key || item.id}
                     onClick={() => {
-                      if (isLocked) {
+                      if (isFreemiumLocked) {
+                        try { haptic.impact('medium'); } catch {}
+                        onSelectTema(item);
+                      } else if (isLocked) {
                         try { haptic.impact('medium'); } catch {}
                         setLockedTemaTarget(item);
                         setIsOrdemTemaModalOpen(true);
@@ -259,7 +263,9 @@ export const ModalTemasMateriaFullscreen: React.FC<ModalTemasMateriaFullscreenPr
                           }
                         }
                       >
-                        {isLocked ? (
+                        {isFreemiumLocked ? (
+                          <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400/25" />
+                        ) : isLocked ? (
                           <Lock className="w-3.5 h-3.5" style={{ color: activeTheme.accent }} />
                         ) : (
                           <Play 
