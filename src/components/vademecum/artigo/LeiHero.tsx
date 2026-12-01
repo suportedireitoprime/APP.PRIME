@@ -69,7 +69,7 @@ const LeiHero: React.FC<LeiHeroProps> = ({
     <>
       {/* Shell sólido com cantos inferiores arredondados idêntico ao painel inicial do Vade Mecum */}
       <div
-        className="bg-hero-panel relative overflow-hidden rounded-b-[30px] xs:rounded-b-[34px] sm:rounded-b-[38px] shadow-2xl shadow-black/80 flex flex-col justify-between z-20 min-h-[290px] xs:min-h-[310px] sm:min-h-[335px] md:min-h-[360px] lg:min-h-[380px]"
+        className="bg-hero-panel relative overflow-hidden rounded-b-[30px] xs:rounded-b-[34px] sm:rounded-b-[38px] shadow-2xl shadow-black/80 pt-[var(--sai-top,env(safe-area-inset-top,0px))] flex flex-col justify-between z-20 min-h-[290px] xs:min-h-[310px] sm:min-h-[335px] md:min-h-[360px] lg:min-h-[380px]"
         style={{
           transform: 'translateZ(0)',
           backgroundColor: '#050505',
@@ -96,7 +96,7 @@ const LeiHero: React.FC<LeiHeroProps> = ({
         <HeroAnimatedWave themeColor={leiColor} />
 
         {/* Barra superior de navegação: Botão Voltar */}
-        <header className="relative z-20 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] px-4 pb-1.5 flex items-center justify-between min-h-[64px]">
+        <header className="relative z-20 pt-2.5 sm:pt-3.5 px-3.5 sm:px-5 pb-0.5 flex items-center justify-between">
           <div>
             {!hideBackButton && (
               <button
@@ -113,20 +113,20 @@ const LeiHero: React.FC<LeiHeroProps> = ({
         </header>
 
         {/* Conteúdo do Painel: Título e Identificação da Lei à Esquerda alinhado ao padrão Vade Mecum */}
-        <div className="relative z-10 py-2 sm:py-4 flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-[74%] sm:max-w-lg lg:max-w-2xl">
-          <h1 className="font-display text-white text-lg xs:text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+        <div className="relative z-10 py-1 sm:py-2.5 flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-[74%] sm:max-w-lg lg:max-w-2xl">
+          <h1 className="font-display text-white text-base xs:text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
             {selectedLeiNome}
           </h1>
 
           {selectedLeiDescricao && (
-            <p className="text-white/90 text-xs sm:text-sm mt-1.5 leading-snug line-clamp-2 font-medium drop-shadow">
+            <p className="text-white/90 text-[11px] xs:text-xs sm:text-sm mt-1 leading-snug line-clamp-1 sm:line-clamp-2 font-medium drop-shadow">
               {selectedLeiDescricao}
             </p>
           )}
 
           {/* Traço de destaque da marca na cor temática da lei */}
           <div
-            className="w-10 h-1 rounded-full mt-2.5 transition-all duration-300"
+            className="w-9 sm:w-10 h-1 rounded-full mt-1.5 sm:mt-2.5 transition-all duration-300"
             style={{
               backgroundColor: leiColor,
               boxShadow: `0 0 10px ${leiColor}99`,
@@ -135,8 +135,8 @@ const LeiHero: React.FC<LeiHeroProps> = ({
         </div>
 
         {/* Atalhos Rápidos na Base do Painel */}
-        <div className="relative z-10 px-3 sm:px-5 pt-1 pb-3 w-full max-w-2xl mx-auto">
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 mx-1 bg-black/45 backdrop-blur-md border border-white/10 rounded-3xl p-1.5 sm:p-2 shadow-2xl">
+        <div className="relative z-10 px-3 sm:px-5 pt-0.5 pb-2.5 xs:pb-3 sm:pb-4 w-full max-w-2xl mx-auto">
+          <div className="flex items-center justify-between gap-1 sm:gap-2 mx-1 bg-black/45 backdrop-blur-md border border-white/10 rounded-2xl sm:rounded-3xl p-1 sm:p-1.5 shadow-2xl">
             {/* 1. FAVORITOS DE ARTIGOS */}
             <button
               type="button"

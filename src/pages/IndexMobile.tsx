@@ -96,7 +96,7 @@ const IndexMobile = () => {
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
 
-            {/* Seção Em Alta antes de Notícias — apenas Vade Mecum e Biblioteca */}
+            {/* Seção Em Alta antes de Notícias — Vade Mecum, Biblioteca, Me Explique e Chat */}
             <section className="flex flex-col gap-2.5">
               <HomeSectionHeader title="EM ALTA" />
 
@@ -113,6 +113,18 @@ const IndexMobile = () => {
                     label: 'Biblioteca',
                     route: '/bibliotecas',
                     icon: BookOpen,
+                  },
+                  {
+                    id: 'me-explique-atalho',
+                    label: 'Me Explique',
+                    route: '/me-explique',
+                    icon: Speech,
+                  },
+                  {
+                    id: 'chat-atalho',
+                    label: 'Chat',
+                    route: '/chat-juridico',
+                    icon: MessageCircle,
                   },
                 ].map(({ id, label, route, icon: Icon }) => (
                   <button
@@ -146,8 +158,6 @@ const IndexMobile = () => {
             <section className="flex flex-col gap-2.5">
               <div className="grid grid-cols-2 gap-2.5 md:gap-4">
                 {[
-                  { id: 'me-explique-atalho', label: 'Me Explique', route: '/me-explique', icon: Speech },
-                  { id: 'chat-atalho', label: 'Chat', route: '/chat-juridico', icon: MessageCircle },
                   { id: 'audioaulas-atalho', label: 'Audioaulas', route: '/audioaulas', icon: Headphones },
                   { id: 'pilulas-atalho', label: 'Pílulas', route: '/pilulas', icon: Sparkles },
                 ].map(({ id, label, route, icon: Icon }) => (
