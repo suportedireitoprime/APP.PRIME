@@ -36,7 +36,7 @@ export const DESKTOP_TOOL_GROUPS: DesktopToolGroup[] = [
     hint: 'Tutores jurídicos e ferramentas com inteligência artificial',
     tools: [
       { id: 'assistente', label: 'Hórus', desc: 'Assistente jurídico inteligente', icon: Bird, route: '/assistente-horus', color: '#A855F7' },
-      { id: 'me-explique', label: 'Me Explique (IA)', desc: 'Explicações jurídicas com voz e tutor interativo', icon: Speech, route: '/me-explique', color: '#F97316' },
+      { id: 'me-explique', label: 'Tutor (IA)', desc: 'Explicações jurídicas simples com voz e tutor interativo', icon: Speech, route: '/me-explique', color: '#F97316' },
     ],
   },
   {

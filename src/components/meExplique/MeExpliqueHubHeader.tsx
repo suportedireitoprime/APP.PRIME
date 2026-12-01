@@ -12,8 +12,8 @@ interface Props {
 }
 
 export const MeExpliqueHubHeader: React.FC<Props> = ({
-  titulo = 'Me Explique',
-  subtitulo = 'Aprenda Direito com didática de 6 anos',
+  titulo = 'Tutor',
+  subtitulo = 'Explicação simples, direta e sem juridiquês',
   onVoltar,
   onOpenConfig,
   mostrarCota = true,

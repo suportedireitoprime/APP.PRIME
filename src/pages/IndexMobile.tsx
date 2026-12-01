@@ -135,18 +135,18 @@ const IndexMobile = () => {
                       haptic.selection();
                       navigate(route);
                     }}
-                    className="group relative flex items-center justify-between w-full min-h-[70px] sm:min-h-[74px] px-3.5 sm:px-4 py-3 rounded-2xl bg-gradient-to-br from-[#881337]/90 via-[#9F1239]/85 to-[#4C0519]/95 hover:brightness-110 text-white border border-rose-500/35 shadow-lg shadow-rose-950/50 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
+                    className="group relative flex items-center justify-between w-full min-h-[70px] sm:min-h-[74px] px-3.5 sm:px-4 py-3 rounded-2xl bg-primary hover:brightness-110 text-primary-foreground border border-primary/40 shadow-md shadow-primary/30 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
-                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
+                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-primary-foreground shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
                         strokeWidth={2}
                       />
-                      <span className="font-card text-white font-bold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+                      <span className="font-card text-primary-foreground font-bold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-white/85 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-4 h-4 text-primary-foreground/90 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:translate-x-0.5" />
                   </button>
                 ))}
               </div>
