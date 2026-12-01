@@ -26,7 +26,7 @@ const config: CapacitorConfig = {
     // allowMixedContent removido — hardening. Todas as chamadas usam HTTPS.
     // Debug do WebView desabilitado em release (evita inspeção via chrome://inspect
     // por qualquer USB conectado no aparelho do usuário).
-    webContentsDebuggingEnabled: false,
+    webContentsDebuggingEnabled: Boolean(CAPACITOR_SERVER_URL),
     // 🔗 Deep Links / App Links — permite abrir o app direto de:
     //   - estudosjuridicos://lei/cf88/art-5 (esquema legado: direitoprime://)
     //   - br.com.app.gpu2675756.gpu0e7509bfb7bde52aef412888bb17a456://qualquer-caminho

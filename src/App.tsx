@@ -236,7 +236,7 @@ const App = () => (
                     <HorusTakeoverNoticeDialog />
                   </Suspense>
                   <ForceUpdateWrapper />
-                  <AppSplashScreen />
+                  {!Capacitor.isNativePlatform() && <AppSplashScreen />}
                   
                   <Suspense fallback={<div className="min-h-screen bg-[#0D0F12]" />}>
                     <AnimatedRoutes />

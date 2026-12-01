@@ -1,10 +1,18 @@
 import { useLocation } from "react-router-dom";
 import { useLayoutEffect, Suspense } from "react";
-import { lazyWithRetry } from "@/utils/lazyWithRetry";
-import { useAuth } from "@/hooks/useAuth";
+import Index from "@/pages/Index";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
 
-const Index = lazyWithRetry(() => import("@/pages/Index"));
+const HomeSkeletonFallback = () => (
+  <div className="min-h-dvh bg-[#0D0D0D] px-4 pt-12 pb-24 space-y-5">
+    <div className="h-44 w-full rounded-2xl bg-[#16181D] animate-pulse" />
+    <div className="grid grid-cols-2 gap-3">
+      <div className="h-24 rounded-xl bg-[#16181D] animate-pulse" />
+      <div className="h-24 rounded-xl bg-[#16181D] animate-pulse" />
+    </div>
+    <div className="h-32 w-full rounded-2xl bg-[#16181D] animate-pulse" />
+  </div>
+);
 
 const HEAVY_GPU_PATHS = new Set([
   "/admin/laboratorio",
@@ -21,7 +29,6 @@ const HEAVY_GPU_PATHS = new Set([
  */
 const PersistentHome = () => {
   const location = useLocation();
-  const { user, loading } = useAuth();
 
   // Ao sair da Home (ou alternar rotas), zera imediatamente o scroll do documento antes do paint
   useLayoutEffect(() => {
@@ -29,9 +36,6 @@ const PersistentHome = () => {
       resetGlobalScroll();
     }
   }, [location.pathname]);
-
-  // Só monta depois que a auth resolveu (login desativado temporariamente)
-  if (loading) return null;
 
   // Se o usuário acabou de se cadastrar, a triagem vai assumir a tela.
   // Esconde a Home proativamente para evitar piscar antes do redirecionamento.
@@ -79,7 +83,7 @@ const PersistentHome = () => {
       style={{ display: visible ? "block" : "none" }}
       aria-hidden={!visible}
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSkeletonFallback />}>
         <Index />
       </Suspense>
     </div>

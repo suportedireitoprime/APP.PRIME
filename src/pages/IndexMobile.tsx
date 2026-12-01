@@ -50,7 +50,7 @@ const IndexMobile = () => {
   const { data: profileSummary } = useProfileSummary();
   const { isPremium, isTrial } = useSubscription();
 
-  useHideSplashScreen(250, Boolean(profileSummary !== undefined || !Capacitor.isNativePlatform()));
+  useHideSplashScreen(100, true);
 
   // Invocação Híbrida desativada: A View Nativa (Swift/Compose) sobrepunha a UI e ocultava o menu de rodapé (BottomNav).
   // Agora o app renderizará o layout React padrão com o BottomNav para garantir a UX correta no mobile nativo.
