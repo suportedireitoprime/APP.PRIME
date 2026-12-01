@@ -48,8 +48,8 @@ import {
   formatarTituloAula,
 } from "./lista/audioaulasListaUtils";
 import { LinhaAula } from "./lista/LinhaAula";
-import { TrilhaZigueZagueCapitulos } from "./lista/TrilhaZigueZagueCapitulos";
-import { TrilhaZigueZagueAulas } from "./lista/TrilhaZigueZagueAulas";
+import { AudioaulasCapitulosLista } from "./lista/AudioaulasCapitulosLista";
+import { AudioaulasPastaTabs, type OrdemAudioaulas } from "./lista/AudioaulasPastaTabs";
 
 interface AudioaulasListaAulasProps {
   areaAtual: string | null;
@@ -93,14 +93,14 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
   const [capituloLocal, setCapituloLocal] = useState<string | null>(null);
   const [isShimmering, setIsShimmering] = useState(false);
   const [isAbaShimmering, setIsAbaShimmering] = useState(false);
-  const [modoVisualizacao, setModoVisualizacao] = useState<"trilha" | "lista" | "recentes">(
-    "trilha",
+  const [modoVisualizacao, setModoVisualizacao] = useState<"lista" | "recentes">(
+    "lista",
   );
   const [filtroStatus, setFiltroStatus] = useState<
     "todas" | "pendentes" | "andamento" | "concluidas"
   >("todas");
   const [buscaAula, setBuscaAula] = useState("");
-  const [ordemAulas, setOrdemAulas] = useState<"crono" | "alpha" | "fav">("crono");
+  const [ordemAulas, setOrdemAulas] = useState<OrdemAudioaulas>("crono");
 
   const handleAlternarConcluidaComFeedback = useCallback(
     (id: number) => {
@@ -147,7 +147,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
       setIsShimmering(true);
       setCapituloSelecionado(tema);
       if (modoVisualizacao === "recentes") {
-        setModoVisualizacao("trilha");
+        setModoVisualizacao("lista");
       }
       const timer = setTimeout(() => {
         setIsShimmering(false);
@@ -449,27 +449,6 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
           </div>
         )}
 
-        {/* Imagem Majestosa da Deusa Têmis Vazada no Fundo Central da Trilha (Apenas no Hub) */}
-        {capituloSelecionado === null && (
-          <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden z-0 select-none">
-            <img
-              src="/images/gamificacao/deusa_temis_vazada.webp"
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className="w-[320px] sm:w-[440px] md:w-[500px] max-w-[88vw] h-auto object-contain opacity-20 filter drop-shadow-[0_0_55px_rgba(234,179,8,0.28)] pointer-events-none"
-              style={{
-                maskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
-              }}
-            />
-          </div>
-        )}
-
         <div className="relative z-10 space-y-3 sm:space-y-4">
           {/* Painel Compacto de Produtividade da Disciplina (exibido apenas na lista de capítulos) */}
           {capituloSelecionado === null && metricasArea.total > 0 && (
@@ -639,25 +618,8 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                     </p>
                   </div>
 
-                  {/* Alternador de Modo de Visualização: Trilha vs Grade vs Recentes */}
+                  {/* Alternador de Modo de Visualização: Lista de Temas vs Recentes */}
                   <div className="inline-flex items-center p-1 rounded-xl bg-white/5 border border-white/10 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        haptic.selection();
-                        setModoVisualizacao("trilha");
-                      }}
-                      className={cn(
-                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition",
-                        modoVisualizacao === "trilha"
-                          ? "bg-gradient-to-r from-[#ff6b4a] to-[#ffa285] text-white shadow-sm shadow-[#ff6b4a]/30"
-                          : "text-zinc-400 hover:text-white",
-                      )}
-                      title="Visualizar em Trilha Serpenteante"
-                    >
-                      <Route className="w-3.5 h-3.5" />
-                      <span>Trilha</span>
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -665,15 +627,15 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                         setModoVisualizacao("lista");
                       }}
                       className={cn(
-                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition",
+                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer",
                         modoVisualizacao === "lista"
                           ? "bg-gradient-to-r from-[#ff6b4a] to-[#ffa285] text-white shadow-sm shadow-[#ff6b4a]/30"
                           : "text-zinc-400 hover:text-white",
                       )}
-                      title="Visualizar em Grade Tradicional"
+                      title="Visualizar Temas em Lista"
                     >
                       <List className="w-3.5 h-3.5" />
-                      <span>Grade</span>
+                      <span>Temas</span>
                     </button>
                     <button
                       type="button"
@@ -682,7 +644,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                         setModoVisualizacao("recentes");
                       }}
                       className={cn(
-                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition",
+                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer",
                         modoVisualizacao === "recentes"
                           ? "bg-gradient-to-r from-[#ff6b4a] to-[#ffa285] text-white shadow-sm shadow-[#ff6b4a]/30"
                           : "text-zinc-400 hover:text-white",
@@ -695,9 +657,9 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                   </div>
                 </div>
 
-                {/* Conteúdo: Trilha em Zigue-Zague, Grade de Capítulos ou Recentes */}
-                {modoVisualizacao === "trilha" ? (
-                  <TrilhaZigueZagueCapitulos
+                {/* Conteúdo: Lista Organizada de Temas/Capítulos ou Recentes */}
+                {modoVisualizacao === "lista" ? (
+                  <AudioaulasCapitulosLista
                     capitulos={listaCapitulosAtiva}
                     atualId={atualId}
                     coverUrl={coverUrl}
@@ -706,111 +668,6 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                     onSelectCapitulo={handleSelecionarCapitulo}
                     mapaProgresso={mapaProgresso}
                   />
-                ) : modoVisualizacao === "lista" ? (
-                  /* Grid de Capítulos Tradicional com Métricas e Barras de Progresso */
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                    {listaCapitulosAtiva.map(([tema, lista], i) => {
-                      const contemAulaTocando = lista.some((a) => a.id === atualId);
-                      const { tituloLimpo, faixaArtigos } = decomporTituloCapitulo(tema);
-                      const aulasConcluidas = lista.filter((a) => mapaProgresso[a.id]?.concluida).length;
-                      const totalCapAulas = lista.length;
-                      const pctCapitulo =
-                        totalCapAulas > 0 ? Math.round((aulasConcluidas / totalCapAulas) * 100) : 0;
-
-                      return (
-                        <motion.button
-                          key={tema}
-                          whileHover={{ scale: 1.015 }}
-                          whileTap={{ scale: 0.985 }}
-                          onClick={() => handleSelecionarCapitulo(tema)}
-                          className={`group relative flex flex-col justify-between gap-3 p-4 sm:p-4.5 rounded-2xl text-left border transition-all duration-200 ${
-                            contemAulaTocando
-                              ? "bg-[#181e2b] border-primary/60 shadow-lg shadow-primary/15"
-                              : "bg-[#141518] hover:bg-[#181920] border-white/10 hover:border-primary/40"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3 w-full">
-                            <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                              <span
-                                className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-sm font-bold shadow-md ${
-                                  contemAulaTocando
-                                    ? "bg-primary text-primary-foreground"
-                                    : pctCapitulo === 100
-                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
-                                    : "bg-white/5 text-zinc-300 border border-white/10 group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                                }`}
-                              >
-                                {pctCapitulo === 100 ? (
-                                  <Check className="w-5 h-5 text-emerald-400" strokeWidth={2.5} />
-                                ) : (
-                                  i + 1
-                                )}
-                              </span>
-
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm sm:text-[15px] font-sans! font-medium text-white leading-snug wrap-break-word group-hover:text-primary transition-colors tracking-normal normal-case">
-                                  {tituloLimpo}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                                  {subAbaEfetiva === "pecas" && (
-                                    <span className="inline-flex items-center text-[10px] font-bold text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-md">
-                                      Peça Prática
-                                    </span>
-                                  )}
-                                  {faixaArtigos && (
-                                    <span className="inline-flex items-center text-[11px] font-semibold text-zinc-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-                                      {faixaArtigos}
-                                    </span>
-                                  )}
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400">
-                                    <Headphones className="w-3 h-3 text-primary" />
-                                    {lista.length} {lista.length === 1 ? "aula" : "aulas"}
-                                  </span>
-
-                                  {/* Métrica de Progresso */}
-                                  <span
-                                    className={cn(
-                                      "inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border",
-                                      pctCapitulo === 100
-                                        ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                                        : pctCapitulo > 0
-                                        ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
-                                        : "bg-white/5 text-zinc-400 border-white/10",
-                                    )}
-                                  >
-                                    {aulasConcluidas}/{totalCapAulas} ouvidas ({pctCapitulo}%)
-                                  </span>
-
-                                  {contemAulaTocando && (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary px-2 py-0.5 rounded-full bg-primary/20 border border-primary/30 animate-pulse">
-                                      <Sparkles className="w-2.5 h-2.5" /> Tocando agora
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            <span className="w-8 h-8 shrink-0 rounded-full bg-white/5 group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center text-zinc-400 transition-colors">
-                              <ChevronRight className="w-4 h-4" />
-                            </span>
-                          </div>
-
-                          {/* Barra de Progresso do Capítulo */}
-                          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all duration-500",
-                                pctCapitulo === 100
-                                  ? "bg-linear-to-r from-emerald-500 to-teal-400"
-                                  : "bg-linear-to-r from-primary to-amber-400",
-                              )}
-                              style={{ width: `${Math.max(pctCapitulo > 0 ? 6 : 0, pctCapitulo)}%` }}
-                            />
-                          </div>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
                 ) : (
                   /* ── VISTA DE AULAS RECENTES ── */
                   <div className="space-y-3">
@@ -830,11 +687,11 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                           type="button"
                           onClick={() => {
                             haptic.selection();
-                            setModoVisualizacao("trilha");
+                            setModoVisualizacao("lista");
                           }}
-                          className="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:brightness-110 transition shadow-md shadow-primary/20"
+                          className="mt-2 px-4 py-2 rounded-xl text-xs font-medium bg-primary text-primary-foreground hover:brightness-110 transition shadow-md shadow-primary/20"
                         >
-                          Explorar Aulas na Trilha
+                          Explorar Temas
                         </button>
                       </div>
                     ) : (
@@ -929,66 +786,10 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                     </div>
 
                     {/* Abas 3D de Pastas: CRONOLÓGICA | ALFABÉTICA | FAVORITOS */}
-                    <div className="flex w-full relative px-1 sm:px-2 h-11 sm:h-12 mt-3 items-end">
-                      {([
-                        { id: "crono", label: "Cronológica" },
-                        { id: "alpha", label: "Alfabética" },
-                        { id: "fav", label: "Favoritos" },
-                      ] as const).map((o, index) => {
-                        const ativo = ordemAulas === o.id;
-                        const zIndex = ativo ? 30 : 20 - index;
-                        return (
-                          <button
-                            key={o.id}
-                            type="button"
-                            onClick={() => {
-                              haptic.selection();
-                              setOrdemAulas(o.id);
-                            }}
-                            className={cn(
-                              "relative flex-1 flex justify-center items-center rounded-t-2xl transition-all duration-300 ease-out border-x border-t border-white/5 font-bold text-[9px] sm:text-[10px] uppercase tracking-wider",
-                              ativo
-                                ? "h-full bg-[#1A1A1A] text-white shadow-[0_-8px_20px_rgba(0,0,0,0.5)]"
-                                : "h-[75%] bg-[#0A0A0A] text-muted-foreground hover:bg-[#121212] shadow-[inset_0_-4px_10px_rgba(0,0,0,0.8)] hover:text-white",
-                            )}
-                            style={{
-                              zIndex,
-                              marginLeft: index > 0 ? "-12px" : "0",
-                            }}
-                          >
-                            <div className="absolute inset-0 rounded-t-2xl overflow-hidden pointer-events-none">
-                              {ativo && (
-                                <div className="absolute inset-0 bg-gradient-to-t from-transparent via-white/5 to-white/10 opacity-50" />
-                              )}
-                            </div>
-                            <span
-                              className={cn(
-                                "relative z-10 transition-transform duration-300",
-                                ativo ? "scale-105" : "scale-100",
-                              )}
-                              style={{ color: ativo ? palette.primary : undefined }}
-                            >
-                              {o.label}
-                            </span>
-                            {ativo && (
-                              <motion.div
-                                layoutId="activeFolderTabAudioaulas"
-                                className="absolute inset-0 rounded-t-2xl border-x border-t pointer-events-none"
-                                style={{
-                                  borderColor: `${palette.primary}80`,
-                                  boxShadow: `inset 0 2px 10px ${palette.primary}26`,
-                                }}
-                                initial={false}
-                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div
-                      className="w-full h-px bg-[#1A1A1A] relative z-20"
-                      style={{ boxShadow: `0 -1px 0 ${palette.primary}4D` }}
+                    <AudioaulasPastaTabs
+                      ordemAulas={ordemAulas}
+                      onChangeOrdem={setOrdemAulas}
+                      accentColor={palette.primary}
                     />
                   </div>
                 </div>
@@ -1247,8 +1048,8 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                     <div className="min-w-0 flex-1 flex flex-col justify-center">
                                       <h3
                                         className={cn(
-                                          "text-sm sm:text-base font-medium font-sans wrap-break-word leading-snug line-clamp-2 transition-colors",
-                                          isTocando ? "text-primary font-bold" : "text-zinc-100 group-hover:text-white",
+                                          "text-sm sm:text-base font-normal font-sans wrap-break-word leading-snug line-clamp-2 transition-colors",
+                                          isTocando ? "text-primary font-medium" : "text-zinc-100 group-hover:text-white",
                                         )}
                                       >
                                         {formatarTituloAula(a.titulo) || a.titulo}

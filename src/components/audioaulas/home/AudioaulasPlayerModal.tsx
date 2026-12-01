@@ -16,6 +16,7 @@ import { BotaoDownloadAudio } from "./BotaoDownloadAudio";
 import { capaDaArea, fmt, VELOCIDADES, decomporTituloCapitulo } from "@/lib/audioaulasHelper";
 import { CapaOtimizada } from "./CapaOtimizada";
 import { haptic } from "@/lib/nativeHaptics";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 function extrairArtigoInfo(aula: AulaAudio) {
   const rawTitulo = (aula.titulo || "").trim();
@@ -137,6 +138,8 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
   setVelocidade,
   tocandoIntro = false,
 }: AudioaulasPlayerModalProps) {
+  useBodyScrollLock(aberto);
+
   const artigoInfo = useMemo(() => {
     return atual ? extrairArtigoInfo(atual) : null;
   }, [atual]);
@@ -154,10 +157,10 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
       />
 
       <div
-        className={`fixed inset-0 z-[55] flex flex-col transition-all duration-300 ease-out lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:w-full lg:max-w-xl lg:h-[88vh] lg:max-h-[720px] lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl lg:shadow-black/90 lg:overflow-hidden ${
+        className={`fixed inset-0 z-[55] flex flex-col transition-all duration-300 ease-out lg:inset-auto lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-xl lg:h-[86vh] lg:max-h-[720px] lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl lg:shadow-black/90 lg:overflow-hidden ${
           aberto
-            ? "translate-y-0 opacity-100 scale-100"
-            : "translate-y-full lg:translate-y-[-40%] lg:scale-95 opacity-0 pointer-events-none"
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
         }`}
       >
         <div className="absolute inset-0 -z-10 bg-zinc-950">
