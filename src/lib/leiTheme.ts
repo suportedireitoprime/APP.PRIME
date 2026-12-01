@@ -36,15 +36,16 @@ function hash(id: string): string {
   return FALLBACK[h % FALLBACK.length];
 }
 
-export function getLeiColor(id?: string | null, tipo?: string | null): string {
-  const cleanId = id?.toLowerCase();
+export function getLeiColor(id?: string | number | null, tipo?: string | null): string {
+  const rawId = id != null ? String(id) : '';
+  const cleanId = rawId.toLowerCase();
   if (cleanId && COLOR_MAP[cleanId]) return COLOR_MAP[cleanId];
   if (cleanId) {
     const catalogItem = LEIS_CATALOG.find((l) => l.id.toLowerCase() === cleanId);
     if (catalogItem?.iconColor) return catalogItem.iconColor;
   }
   if (tipo && TIPO_COLOR[tipo]) return TIPO_COLOR[tipo];
-  return hash(id || tipo || 'default');
+  return hash(rawId || tipo || 'default');
 }
 
 const COVER_MAP: Record<string, string> = {
@@ -69,8 +70,9 @@ const COVER_MAP: Record<string, string> = {
 };
 
 
-export function getLeiCover(id?: string | null, _tipo?: string | null): string {
-  if (id && COVER_MAP[id]) return COVER_MAP[id];
+export function getLeiCover(id?: string | number | null, _tipo?: string | null): string {
+  const key = id != null ? String(id).toLowerCase() : '';
+  if (key && COVER_MAP[key]) return COVER_MAP[key];
   return COVERS.default;
 }
 
