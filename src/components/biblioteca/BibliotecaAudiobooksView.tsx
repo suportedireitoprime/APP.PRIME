@@ -2,9 +2,8 @@ import React, { memo, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, Headphones, Clock, ChevronRight } from 'lucide-react';
 import { AUDIOBOOKS_CATALOGO_META } from '@/data/audiobooksMeta';
-import { directImg } from '@/lib/cdnImg';
+import { resolveAudiobookCover, AUDIOBOOK_FALLBACK_COVER } from '@/lib/audiobookCovers';
 import { haptic } from '@/lib/nativeHaptics';
-import bibliotecaCoverImg from '@/assets/biblioteca-cover.webp';
 
 export const BibliotecaAudiobooksView: React.FC = memo(() => {
   const navigate = useNavigate();
@@ -83,12 +82,12 @@ export const BibliotecaAudiobooksView: React.FC = memo(() => {
             >
               <div className="relative w-[68px] sm:w-[76px] aspect-[3/4.2] rounded-xl overflow-hidden bg-zinc-950 border border-white/10 shrink-0">
                 <img
-                  src={item.capaUrl ? directImg(item.capaUrl, 240) : bibliotecaCoverImg}
+                  src={resolveAudiobookCover(item.capaUrl)}
                   alt={item.titulo}
                   loading={idx < 6 ? 'eager' : 'lazy'}
                   decoding="async"
                   onError={(e) => {
-                    e.currentTarget.src = bibliotecaCoverImg;
+                    e.currentTarget.src = AUDIOBOOK_FALLBACK_COVER;
                   }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
