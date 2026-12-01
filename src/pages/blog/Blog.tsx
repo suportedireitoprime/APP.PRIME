@@ -439,9 +439,9 @@ const Blog = () => {
                   }}
                   className="group relative flex items-start gap-3 p-3 rounded-2xl bg-[#141416]/95 hover:bg-[#1A1A1E] border border-white/10 hover:border-sky-400/30 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg shadow-black/30 backdrop-blur-md h-full flex-col justify-between"
                 >
-                  <div className="flex items-center gap-3 w-full">
-                    {/* Capa compacta (3:4) com cantos curvados */}
-                    <div className="relative w-16 h-20 sm:w-[72px] sm:h-[92px] shrink-0 rounded-xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md">
+                  <div className="flex items-start gap-3 w-full">
+                    {/* Capa compacta (3:4) com numeração discreta no canto superior esquerdo */}
+                    <div className="relative w-16 h-[84px] sm:w-[72px] sm:h-[96px] shrink-0 rounded-xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md">
                       <img
                         src={post.imagem_thumb_url || blogThumb(post.imagem_url, 320)}
                         alt={post.titulo}
@@ -454,14 +454,17 @@ const Blog = () => {
                         }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                      <span className="absolute top-1.5 left-1.5 min-w-[20px] h-5 px-1 rounded-md bg-black/75 backdrop-blur-sm border border-white/15 text-[10px] font-bold font-mono text-sky-300 flex items-center justify-center tabular-nums pointer-events-none">
+                        {idx + 1}
+                      </span>
                     </div>
 
-                    {/* Informações Editoriais Minimalistas com Numeração */}
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs font-bold font-mono text-sky-300 tabular-nums">
-                          {idx + 1}
-                        </span>
+                    {/* Informações Editoriais: Título + 2 linhas de prévia + Bookmark */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-serif font-bold text-[15px] sm:text-base text-white leading-snug group-hover:text-sky-300 transition-colors line-clamp-2 drop-shadow-sm">
+                          {post.titulo}
+                        </h3>
 
                         {/* Botão Salvar / Estante */}
                         <button
@@ -470,7 +473,7 @@ const Blog = () => {
                             handleToggleFavorite(post.id);
                           }}
                           aria-label="Salvar artigo"
-                          className="w-8 h-8 -mr-1 rounded-full flex items-center justify-center shrink-0 hover:bg-sky-500/15 active:scale-90 text-zinc-400 hover:text-sky-300 transition-all cursor-pointer"
+                          className="w-8 h-8 -mt-1 -mr-1 rounded-full flex items-center justify-center shrink-0 hover:bg-sky-500/15 active:scale-90 text-zinc-400 hover:text-sky-300 transition-all cursor-pointer"
                         >
                           <Bookmark
                             className={`w-4 h-4 transition-transform ${
@@ -481,10 +484,11 @@ const Blog = () => {
                         </button>
                       </div>
 
-                      {/* Título do Artigo em Playfair Display / Serif */}
-                      <h3 className="font-serif font-bold text-[15px] sm:text-base text-white leading-snug group-hover:text-sky-300 transition-colors line-clamp-2 drop-shadow-sm">
-                        {post.titulo}
-                      </h3>
+                      {post.resumo && (
+                        <p className="font-sans text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                          {post.resumo}
+                        </p>
+                      )}
                     </div>
                   </div>
 
