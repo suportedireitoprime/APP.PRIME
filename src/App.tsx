@@ -46,7 +46,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { routePrefetch, prefetchRoute } from "@/lib/routePrefetch";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import OfflineStatusBadge from "@/components/OfflineStatusBadge";
-import OfflineWatcher from "@/components/OfflineWatcher";
+const OfflineWatcher = lazy(() => import("@/components/OfflineWatcher"));
 import BackToTop from "@/components/ui/back-to-top";
 import ScrollToTop from "@/components/ScrollToTop";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -83,7 +83,7 @@ import { useAppUpdateStore } from "@/lib/appUpdateStore";
 import { scheduleAppWarmup } from "@/services/appWarmupService";
 import { scheduleBackgroundImageWarmup } from "@/services/imageBackgroundSync";
 import { populateFTS5FromBundle } from "@/services/fts5Populator";
-import { GlobalDelayedPrompts } from "@/components/GlobalDelayedPrompts";
+const GlobalDelayedPrompts = lazy(() => import("@/components/GlobalDelayedPrompts").then((m) => ({ default: m.GlobalDelayedPrompts })));
 const AppSplashScreen = lazy(() => import("@/components/ui/AppSplashScreen"));
 import { useBoletimNotificacaoLocal } from "@/hooks/useBoletimNotificacaoLocal";
 
@@ -225,11 +225,11 @@ const App = () => (
                   </Suspense>
 
                   <OfflineStatusBadge />
-                  <OfflineWatcher />
                   <AppWarmupInitializer />
-                  <GlobalDelayedPrompts />
                   
                   <Suspense fallback={null}>
+                    <OfflineWatcher />
+                    <GlobalDelayedPrompts />
                     <GeofencePresenceBanner />
                     <ReminderInAppBanner />
                     <InAppPushPopup />
