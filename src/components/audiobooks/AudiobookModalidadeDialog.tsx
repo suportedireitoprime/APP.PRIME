@@ -9,6 +9,7 @@ import { haptic } from '@/lib/nativeHaptics';
 import { AudiobookLivro } from '@/data/audiobooksCatalogo';
 import { getResumoForLivro } from '@/data/audiobooksResumosMap';
 import { getAudiobookDuracaoBadge } from '@/pages/audiobooks/Audiobooks';
+import { resolveAudiobookCover, AUDIOBOOK_FALLBACK_COVER } from '@/lib/audiobookCovers';
 
 interface AudiobookModalidadeDialogProps {
   open: boolean;
@@ -116,10 +117,13 @@ export const AudiobookModalidadeDialog: React.FC<AudiobookModalidadeDialogProps>
               {/* Capa Limpa Sem Nenhuma Tag Interna */}
               <div className="relative w-14 sm:w-16 aspect-[3/4] rounded-lg overflow-hidden bg-black/60 border border-[#7C3AED]/40 shrink-0 shadow-md group-hover:border-[#A855F7] transition-colors">
                 <img
-                  src={livro.capaUrl}
+                  src={resolveAudiobookCover(livro.capaUrl)}
                   alt={livro.titulo}
                   loading="eager"
                   decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.src = AUDIOBOOK_FALLBACK_COVER;
+                  }}
                   className="w-full h-full object-cover brightness-[1.05]"
                 />
                 <div className="absolute inset-y-0 left-0 w-0.5 bg-gradient-to-r from-white/30 to-transparent pointer-events-none" />
@@ -157,10 +161,13 @@ export const AudiobookModalidadeDialog: React.FC<AudiobookModalidadeDialogProps>
               {/* Capa Limpa Sem Nenhuma Tag Interna */}
               <div className="relative w-14 sm:w-16 aspect-[3/4] rounded-lg overflow-hidden bg-black/60 border border-amber-500/40 shrink-0 shadow-md group-hover:border-amber-300 transition-colors">
                 <img
-                  src={livro.capaUrl}
+                  src={resolveAudiobookCover(livro.capaUrl)}
                   alt={livro.titulo}
                   loading="eager"
                   decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.src = AUDIOBOOK_FALLBACK_COVER;
+                  }}
                   className="w-full h-full object-cover brightness-[1.05]"
                 />
                 <div className="absolute inset-y-0 left-0 w-0.5 bg-gradient-to-r from-amber-200/40 to-transparent pointer-events-none" />

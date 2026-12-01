@@ -16,6 +16,7 @@ import { PrimeBottomSheet } from '@/components/vademecum/overlays/PrimeBottomShe
 import { haptic } from '@/lib/nativeHaptics';
 import { AudiobookLivro } from '@/data/audiobooksCatalogo';
 import { getResumoForLivro, getResumoCapitulos } from '@/data/audiobooksResumosMap';
+import { resolveAudiobookCover, AUDIOBOOK_FALLBACK_COVER } from '@/lib/audiobookCovers';
 import { useIsDesktop } from '@/hooks/use-desktop';
 
 interface AudiobookDetailSheetProps {
@@ -107,7 +108,7 @@ export const AudiobookDetailSheet: React.FC<AudiobookDetailSheetProps> = ({
       return `https://pub-571d075cadcb4d2196a6545456271ce4.r2.dev/audiobooks/${livro.id}/imagens-de-cena/capitulo-01.png`;
     }
 
-    return livro.capaUrl;
+    return resolveAudiobookCover(livro.capaUrl);
   }, [livro]);
 
   if (!livro) return null;
@@ -177,8 +178,11 @@ export const AudiobookDetailSheet: React.FC<AudiobookDetailSheetProps> = ({
             alt="Cenário dos Capítulos"
             onError={(e) => {
               const target = e.currentTarget as HTMLImageElement;
-              if (target.src !== livro.capaUrl) {
-                target.src = livro.capaUrl;
+              const fallback = resolveAudiobookCover(livro.capaUrl);
+              if (target.src !== fallback) {
+                target.src = fallback;
+              } else {
+                target.src = AUDIOBOOK_FALLBACK_COVER;
               }
             }}
             className="absolute inset-0 w-full h-full object-cover opacity-65 scale-105"
@@ -192,8 +196,11 @@ export const AudiobookDetailSheet: React.FC<AudiobookDetailSheetProps> = ({
           <div className="relative h-full flex items-end justify-center pb-4 z-10">
             <div className="w-[110px] sm:w-[130px] aspect-[3/4] rounded-xl overflow-hidden shadow-2xl border border-white/25 bg-black relative group shadow-black">
               <img
-                src={livro.capaUrl}
+                src={resolveAudiobookCover(livro.capaUrl)}
                 alt={livro.titulo}
+                onError={(e) => {
+                  e.currentTarget.src = AUDIOBOOK_FALLBACK_COVER;
+                }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-1.5">

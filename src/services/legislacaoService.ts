@@ -96,6 +96,18 @@ export async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefi
 }
 
 
+const FALSE_STRUCTURAL_NUM_RE = /^(?:CAP[ÍI]TULO|T[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\b.*(?:\b(?:DO|DA|DOS|DAS|DE|DESTE|DESTA|LIVRO)\.?|[.,;])$/i;
+const FALSE_STRUCTURAL_BODY_RE = /[,;]|devendo\s+o\s+respectivo|\n[IVXLCDM]+\s*[-–]/i;
+
+function resolveNumeroComSufixo(rawNumero: string | null | undefined, texto: string): string {
+  const base = normalizeArtigoLabel(rawNumero);
+  const m = texto.match(/^\s*Art\.?\s*(\d+[º°]?\s*-\s*[A-Za-z]+)/i);
+  if (m) {
+    return normalizeArtigoLabel(`Art. ${m[1].replace(/\s+/g, '')}`);
+  }
+  return base;
+}
+
 async function fetchFromVadeMecum(leiId: string, offset: number, limit: number): Promise<ArtigoLei[]> {
   try {
     const res = await fetch(
@@ -114,20 +126,44 @@ async function fetchFromVadeMecum(leiId: string, offset: number, limit: number):
       return [];
     }
     const rows = await res.json();
-    return (rows || [])
-      .map((r: any) => ({
-        id: r.id,
-        numero: normalizeArtigoLabel(r.numero),
-        caput: cleanArticleText(r.texto),
-        titulo: r.epigrafe ? fixMojibake(r.epigrafe) : undefined,
-        nomen_juris: r.epigrafe ? fixMojibake(r.epigrafe) : undefined,
-        capitulo: undefined,
-        ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
-        explicacao_resumido: r.explicacao_resumido || undefined,
-        exemplo: r.exemplo || undefined,
-        termos: r.termos || undefined,
-      }))
+    const mapped: ArtigoLei[] = (rows || [])
+      .map((r: any) => {
+        const caput = cleanArticleText(r.texto);
+        return {
+          id: r.id,
+          numero: resolveNumeroComSufixo(r.numero, caput),
+          caput,
+          titulo: r.epigrafe ? fixMojibake(r.epigrafe) : undefined,
+          nomen_juris: r.epigrafe ? fixMojibake(r.epigrafe) : undefined,
+          capitulo: undefined,
+          ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
+          explicacao_resumido: r.explicacao_resumido || undefined,
+          exemplo: r.exemplo || undefined,
+          termos: r.termos || undefined,
+        };
+      })
       .filter((a: ArtigoLei) => a.caput.trim() !== '');
+
+    // Funde quebras falsas de CAPÍTULO/TÍTULO no meio de frases (ex: Art. 6º V e Art. 8º do CPP)
+    const sanitized: ArtigoLei[] = [];
+    for (const item of mapped) {
+      const prev = sanitized[sanitized.length - 1];
+      const isFalseBreak =
+        prev &&
+        /^Art\./i.test(prev.numero) &&
+        (FALSE_STRUCTURAL_NUM_RE.test(item.numero.trim()) ||
+          (/^(?:CAP[ÍI]TULO|T[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\b/i.test(item.numero.trim()) &&
+            FALSE_STRUCTURAL_BODY_RE.test(item.caput)));
+
+      if (isFalseBreak) {
+        const joinedCaput = item.caput.replace(/\n+/g, (m) => (m.length > 1 ? '\n' : ' '));
+        prev.caput = `${prev.caput.trimEnd()} ${joinedCaput.trimStart()}`;
+        continue;
+      }
+      sanitized.push(item);
+    }
+
+    return sanitized;
   } catch (e) {
     console.error('fetchFromVadeMecum error', e);
     return [];

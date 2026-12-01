@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, ArrowRight, X } from "lucide-react";
 import { useAudiobookPlayer } from "@/contexts/AudiobookPlayerContext";
+import { resolveAudiobookCover, AUDIOBOOK_FALLBACK_COVER } from "@/lib/audiobookCovers";
 import { haptic } from "@/lib/nativeHaptics";
 
 /**
@@ -114,8 +115,11 @@ export const GlobalAudiobookMiniPlayer: React.FC = memo(() => {
               className="flex-shrink-0 w-8 h-8 rounded-full overflow-hidden border border-purple-400/40 relative z-10 shadow-sm"
             >
               <img
-                src={livroAtual.capaUrl}
+                src={resolveAudiobookCover(livroAtual.capaUrl)}
                 alt={livroAtual.titulo}
+                onError={(e) => {
+                  e.currentTarget.src = AUDIOBOOK_FALLBACK_COVER;
+                }}
                 className="w-full h-full object-cover"
               />
             </button>
