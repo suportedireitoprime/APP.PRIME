@@ -43,6 +43,20 @@ export function useSessionTracker() {
 
         const geo = await coletarGeo();
 
+        let ua = typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 240) : '';
+        if (Capacitor.isNativePlatform()) {
+          try {
+            const { Device } = await import('@capacitor/device');
+            const info = await Device.getInfo();
+            const modelStr = [info.manufacturer, info.model].filter(Boolean).join(' ').trim();
+            if (modelStr) {
+              ua = `[Device: ${modelStr}] ${ua}`.slice(0, 300);
+            }
+          } catch {
+            /* fallback para userAgent padrão */
+          }
+        }
+
         const { error } = await supabase.from('user_sessions').insert({
           pais: geo.pais,
           uf: geo.uf,
@@ -54,8 +68,7 @@ export function useSessionTracker() {
           display_name: displayName,
           initial_route: routeRef.current,
           platform,
-          user_agent:
-            typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 300) : null,
+          user_agent: ua || null,
         });
         if (!error) sessionStorage.setItem(key, String(Date.now()));
 
