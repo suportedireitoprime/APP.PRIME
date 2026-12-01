@@ -22,7 +22,7 @@ const baseConfig = defineConfig({
           server.middlewares.use((req, res, next) => {
             if (req.url && (req.url.startsWith("/lousa-magica") || req.url.startsWith("/lousa-magica/"))) {
               const cleanUrl = req.url.split("?")[0];
-              let targetPath = path.join(__dirname, "public", cleanUrl);
+              let targetPath = path.join(import.meta.dirname, "public", cleanUrl);
               if (!path.extname(targetPath)) {
                 targetPath = path.join(targetPath, "index.html");
               }
@@ -33,7 +33,7 @@ const baseConfig = defineConfig({
             }
             if (req.url && req.url.startsWith("/offline-bundle/")) {
               const cleanUrl = req.url.split("?")[0];
-              const filePath = path.join(__dirname, "public", cleanUrl);
+              const filePath = path.join(import.meta.dirname, "public", cleanUrl);
               if (fs.existsSync(filePath)) {
                 res.setHeader("Content-Type", "application/json");
                 return fs.createReadStream(filePath).pipe(res);
@@ -41,7 +41,7 @@ const baseConfig = defineConfig({
             }
             if (req.url && req.url.startsWith("/questoes-animadas/")) {
               const cleanUrl = req.url.split("?")[0];
-              const filePath = path.join(__dirname, "public", cleanUrl);
+              const filePath = path.join(import.meta.dirname, "public", cleanUrl);
               if (fs.existsSync(filePath)) {
                 const ext = path.extname(filePath).toLowerCase();
                 const mimeTypes: Record<string, string> = {
@@ -66,15 +66,15 @@ const baseConfig = defineConfig({
       alias: [
         {
           find: "react-router-dom",
-          replacement: path.resolve(__dirname, "src/lib/router-compat.tsx"),
+          replacement: path.resolve(import.meta.dirname, "src/lib/router-compat.tsx"),
         },
         {
           find: /^use-sync-external-store\/shim\/with-selector(\.js)?$/,
-          replacement: path.resolve(__dirname, "src/lib/useSyncExternalStoreShim.ts"),
+          replacement: path.resolve(import.meta.dirname, "src/lib/useSyncExternalStoreShim.ts"),
         },
         {
           find: /^use-sync-external-store\/with-selector(\.js)?$/,
-          replacement: path.resolve(__dirname, "src/lib/useSyncExternalStoreShim.ts"),
+          replacement: path.resolve(import.meta.dirname, "src/lib/useSyncExternalStoreShim.ts"),
         },
       ],
     },
