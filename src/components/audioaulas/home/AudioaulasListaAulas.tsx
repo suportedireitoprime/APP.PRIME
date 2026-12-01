@@ -733,13 +733,13 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                 )}
               </motion.div>
             ) : (
-              /* ════════════ VISTA 2: AULAS DO CAPÍTULO SELECIONADO (ESTILO RESUMOS JURÍDICOS) ════════════ */
+              /* ════════════ VISTA 2: AULAS DO CAPÍTULO SELECIONADO (SOBE DE BAIXO PARA CIMA) ════════════ */
               <motion.div
                 key="vista-aulas-resumos"
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0.4, y: "100%" }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, y: "100%" }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 className="space-y-4"
               >
                 {/* Header Sticky idêntico aos Resumos Jurídicos */}
@@ -770,7 +770,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                         value={buscaAula}
                         onChange={(e) => setBuscaAula(e.target.value)}
                         placeholder={placeholderAula}
-                        className="pl-12 pr-12 h-14 rounded-2xl bg-[#141518] border border-white/10 focus:border-primary/50 text-[15px] font-medium text-white placeholder:text-zinc-400 shadow-sm transition-all"
+                        className="pl-12 pr-12 h-14 rounded-2xl bg-card border border-border/60 focus:border-primary/50 text-[15px] font-normal text-white placeholder:text-muted-foreground shadow-sm transition-all"
                       />
                       <button
                         type="button"
@@ -798,7 +798,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                 <div className="max-w-5xl mx-auto px-1 sm:px-4 pt-2">
                   {/* Card Resumo de Métricas e Progresso do Capítulo */}
                   {!isShimmering && contagemStatus.todas > 0 && (
-                    <div className="mb-4 sm:mb-5 p-3.5 sm:p-4.5 rounded-2xl bg-[#141518] border border-white/10 shadow-lg space-y-3">
+                    <div className="mb-4 sm:mb-5 p-3.5 sm:p-4.5 rounded-2xl bg-card border border-border/60 shadow-sm space-y-3">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
                         <div className="flex items-center gap-3 min-w-0">
                           <div
@@ -808,7 +808,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                             <Headphones className="w-5 h-5" style={{ color: palette.primary }} />
                           </div>
                           <div className="min-w-0">
-                            <h4 className="text-sm sm:text-base font-bold text-white leading-tight truncate">
+                            <h4 className="text-sm sm:text-base font-sans font-medium text-white leading-tight truncate">
                               Progresso do Capítulo
                             </h4>
                             <p className="text-xs text-zinc-400 mt-0.5">
@@ -975,25 +975,14 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                 transition={{ duration: 0.18 }}
                                 className="w-full"
                               >
-                                {/* Card da Aula 100% Sólido e Responsivo */}
+                                {/* Card da Aula no padrão visual da Home */}
                                 <div
                                   className={cn(
-                                    "relative w-full overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border transition-all text-left group shadow-md select-none",
+                                    "relative w-full overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border transition-all text-left group shadow-sm select-none",
                                     isTocando
-                                      ? "border-primary/80 bg-[#161b26] shadow-primary/10"
-                                      : isFav
-                                      ? "bg-[#18151b] shadow-sm border-rose-500/40"
-                                      : concluida
-                                      ? "border-emerald-500/40 bg-[#121915] hover:bg-[#142018]"
-                                      : "border-white/10 bg-[#141518] hover:bg-[#191a20]",
+                                      ? "border-primary/70 bg-secondary/70"
+                                      : "border-border/60 bg-card hover:bg-secondary/60",
                                   )}
-                                  style={{
-                                    borderColor: isTocando
-                                      ? palette.primary
-                                      : isFav
-                                      ? `${palette.primary}99`
-                                      : undefined,
-                                  }}
                                 >
                                   {/* Indicador de reprodução ativo */}
                                   {isTocando && (
