@@ -104,7 +104,71 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
       {activeActionMenu && (() => {
         let funcoesItems = [
           {
+            id: 'me-explique',
+            category: 'Estudo & IA',
+            icon: MessageCircle,
+            label: 'Me explique',
+            desc: 'Entenda este artigo com a IA',
+            color: '#A855F7',
+            exclusive: true,
+            onClick: () => {
+              if (!requireOnline('Me explique')) return;
+              gateFeature('explicacao', 'explicacao', 'Me explique', () =>
+                setShowMeExpliqueChoice(true)
+              );
+            },
+          },
+          {
+            id: 'videoaulas',
+            category: 'Estudo & IA',
+            icon: Play,
+            label: 'Videoaulas',
+            desc: 'Aulas em vídeo sobre este artigo',
+            color: 'hsl(348 78% 38%)',
+            exclusive: true,
+            onClick: () => {
+              setActiveActionMenu(null);
+              if (!requireOnline('Videoaulas')) return;
+              gateFeature('videoaula', 'videoaula', 'Videoaulas', () =>
+                setShowVideoaulasListSheet(true)
+              );
+            },
+          },
+          {
+            id: 'audioaulas',
+            category: 'Estudo & IA',
+            icon: GraduationCap,
+            label: 'Áudio Aulas',
+            desc: 'Podcast e explicação em áudio do tema',
+            color: '#10B981',
+            exclusive: true,
+            onClick: () => {
+              setActiveActionMenu(null);
+              const cleanArt = String(artigoNumero || '').replace(/^art(?:igo)?\.?\s*/i, '').replace(/[º°ª]/g, '').trim();
+              gateFeature('audioaula', 'audioaula', 'Áudio Aulas', () =>
+                navigate(`/audioaulas?artigo=${encodeURIComponent(cleanArt)}&busca=${encodeURIComponent('Art. ' + cleanArt)}`)
+              );
+            },
+          },
+          {
+            id: 'audioleis',
+            category: 'Estudo & IA',
+            icon: Volume2,
+            label: 'Áudio Leis',
+            desc: 'Ouvir narração em estúdio deste artigo',
+            color: '#3B82F6',
+            exclusive: true,
+            onClick: () => {
+              setActiveActionMenu(null);
+              const cleanArt = String(artigoNumero || '').replace(/^art(?:igo)?\.?\s*/i, '').replace(/[º°ª]/g, '').trim();
+              gateFeature('narracao', 'narracao', 'Áudio Leis', () =>
+                navigate(`/audiobooks?tabela=${encodeURIComponent(tabelaNome || '')}&artigo=${encodeURIComponent(cleanArt)}`)
+              );
+            },
+          },
+          {
             id: 'juris',
+            category: 'Consulta Jurídica',
             icon: Scale,
             label: 'Jurisprudência',
             desc: 'Súmulas, temas e acórdãos do STF/STJ',
@@ -123,48 +187,8 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
             },
           },
           {
-            icon: Play,
-            label: 'Videoaulas',
-            desc: 'Aulas em vídeo sobre este artigo',
-            color: 'hsl(348 78% 38%)',
-            exclusive: true,
-            onClick: () => {
-              setActiveActionMenu(null);
-              if (!requireOnline('Videoaulas')) return;
-              gateFeature('videoaula', 'videoaula', 'Videoaulas', () =>
-                setShowVideoaulasListSheet(true)
-              );
-            },
-          },
-          {
-            icon: Volume2,
-            label: 'Áudio Leis',
-            desc: 'Ouvir narração em estúdio deste artigo',
-            color: '#3B82F6',
-            exclusive: true,
-            onClick: () => {
-              setActiveActionMenu(null);
-              const cleanArt = String(artigoNumero || '').replace(/^art(?:igo)?\.?\s*/i, '').replace(/[º°ª]/g, '').trim();
-              gateFeature('narracao', 'narracao', 'Áudio Leis', () =>
-                navigate(`/audiobooks?tabela=${encodeURIComponent(tabelaNome || '')}&artigo=${encodeURIComponent(cleanArt)}`)
-              );
-            },
-          },
-          {
-            icon: GraduationCap,
-            label: 'Áudio Aulas',
-            desc: 'Podcast e explicação em áudio do tema',
-            color: '#10B981',
-            exclusive: true,
-            onClick: () => {
-              setActiveActionMenu(null);
-              const cleanArt = String(artigoNumero || '').replace(/^art(?:igo)?\.?\s*/i, '').replace(/[º°ª]/g, '').trim();
-              gateFeature('audioaula', 'audioaula', 'Áudio Aulas', () =>
-                navigate(`/audioaulas?artigo=${encodeURIComponent(cleanArt)}&busca=${encodeURIComponent('Art. ' + cleanArt)}`)
-              );
-            },
-          },
-          {
+            id: 'historico',
+            category: 'Consulta Jurídica',
             icon: History,
             label: 'Histórico',
             desc: 'Linha do tempo e alterações do artigo',
@@ -178,19 +202,8 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
             },
           },
           {
-            icon: MessageCircle,
-            label: 'Me explique',
-            desc: 'Entenda este artigo com a IA',
-            color: '#A855F7',
-            exclusive: true,
-            onClick: () => {
-              if (!requireOnline('Me explique')) return;
-              gateFeature('explicacao', 'explicacao', 'Me explique', () =>
-                setShowMeExpliqueChoice(true)
-              );
-            },
-          },
-          {
+            id: 'copiar',
+            category: 'Utilidades',
             icon: Copy,
             label: 'Copiar artigo',
             desc: 'Texto para a área de transferência',
@@ -200,8 +213,9 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
               handleCopy();
             },
           },
-
           {
+            id: 'baixar',
+            category: 'Utilidades',
             icon: Download,
             label: 'Baixar artigo',
             desc: 'PDF ou imagem, lei seca ou comentado',
@@ -215,6 +229,8 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
             },
           },
           {
+            id: 'compartilhar',
+            category: 'Utilidades',
             icon: Share2,
             label: 'Compartilhar',
             desc: 'Enviar para outro app',
@@ -368,7 +384,7 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
               data-artigo-menu=""
               style={{ pointerEvents: 'auto', zIndex: 100006 }}
               transition={{ type: 'spring', damping: 32, stiffness: 350, mass: 0.8 }}
-              className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-safe min-h-[74vh] max-h-[92vh] mx-auto max-w-lg md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl md:min-h-0"
+              className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-safe max-h-[86vh] mx-auto max-w-lg md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl"
             >
               <div className="pt-3 pb-2 flex justify-center">
                 <span className="w-10 h-1 rounded-full bg-border" />
@@ -395,15 +411,23 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto py-2">
-                {items.map((item, i, arr) => {
+              <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-1.5">
+                {items.map((item: any, i, arr) => {
                   const Icon = item.icon;
+                  const showCategory = item.category && (i === 0 || (arr[i - 1] as any)?.category !== item.category);
                   return (
-                    <div key={i}>
+                    <React.Fragment key={i}>
+                      {showCategory && (
+                        <div className="px-2 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                          {item.category}
+                        </div>
+                      )}
                       <button
                         onClick={item.onClick}
-                        className={`w-full min-h-[68px] flex items-center gap-3 px-5 py-3.5 transition-colors text-left ${
-                          (item as any).active ? 'bg-primary/10' : 'hover:bg-secondary/60'
+                        className={`w-full min-h-[58px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border transition-colors text-left ${
+                          item.active
+                            ? 'bg-primary/10 border-primary/30'
+                            : 'bg-secondary/35 hover:bg-secondary/70 border-white/[0.04]'
                         }`}
                       >
                         <span
@@ -445,8 +469,7 @@ export const ArtigoActionMenuSheet = memo(function ArtigoActionMenuSheet({
                           </div>
                         )}
                       </button>
-                      {i < arr.length - 1 && <div className="mx-5 h-px bg-border/60" />}
-                    </div>
+                    </React.Fragment>
                   );
                 })}
                 {isGrifar && (

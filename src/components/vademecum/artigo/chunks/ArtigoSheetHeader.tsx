@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { memo, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,6 +7,7 @@ import {
   Type,
   Minus,
   Plus,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   X,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import HighlightColorBar from '@/components/vademecum/grifos_ocr/HighlightColorBar';
 import ShareButtons from '@/components/vademecum/navigation/ShareButtons';
+import type { PremiumFeatureKey } from '@/components/PremiumGate';
 import { MAGIC_COLORS, type VadeMecumFontFamily, type VadeMecumLineHeight } from '../artigoConstants';
 import { BreadcrumbData, toTitleCase } from '../artigoBreadcrumbs';
 
@@ -34,7 +35,7 @@ interface ArtigoSheetHeaderProps {
   isFavorito: boolean;
   onToggleFavorito?: () => void;
   isPremium: boolean;
-  openPremiumGate: (feature: any) => void;
+  openPremiumGate: (feature: PremiumFeatureKey) => void;
   showRedacao: boolean;
   setShowRedacao: React.Dispatch<React.SetStateAction<boolean>>;
   showFontControls: boolean;
@@ -60,6 +61,10 @@ interface ArtigoSheetHeaderProps {
   clearAll: () => void;
   magicMode: boolean;
   magicHighlights: Array<{ id?: string; cor: string; [key: string]: any }>;
+  onPrevArtigo?: () => void;
+  onNextArtigo?: () => void;
+  hasPrev?: boolean;
+  hasNext?: boolean;
 }
 
 export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
@@ -95,6 +100,10 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
   clearAll,
   magicMode,
   magicHighlights,
+  onPrevArtigo,
+  onNextArtigo,
+  hasPrev = false,
+  hasNext = false,
 }: ArtigoSheetHeaderProps) {
   const timelineItems = useMemo(() => {
     const items: Array<{ label: string }> = [];
@@ -144,10 +153,10 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
   }, [breadcrumb, artigo.titulo, artigo.capitulo, tabelaNome]);
 
   return (
-    <>
-      {/* Top bar: heart/eye (left) + online count + close (right) */}
-      <div className="px-4 pt-1 pb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <div className="relative">
+      {/* Faixa 1: Ações rápidas (Esquerda) + Planalto discreto & Fechar (Direita) */}
+      <div className="px-4 sm:px-6 pt-1.5 pb-1 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
           {!highlightMode && (
             <>
               <motion.button
@@ -156,7 +165,7 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
                     .then(({ appEvents }) =>
                       appEvents.favoritarArtigo({
                         tabela: tabelaNome || '',
-                        numero: artigo.numero,
+                        numero: String(artigo.numero),
                         on: !isFavorito,
                       })
                     )
@@ -164,7 +173,7 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
                   onToggleFavorito?.();
                 }}
                 whileTap={{ scale: 0.85 }}
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+                className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors ${
                   isFavorito ? 'bg-rose-500/15' : 'hover:bg-secondary active:bg-secondary'
                 }`}
                 title={isFavorito ? 'Remover favorito' : 'Favoritar'}
@@ -178,7 +187,7 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
                   className="inline-flex"
                 >
                   <Heart
-                    className={`w-6 h-6 transition-colors ${
+                    className={`w-5 h-5 transition-colors ${
                       isFavorito
                         ? 'text-rose-500 fill-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.55)]'
                         : 'text-muted-foreground'
@@ -191,23 +200,23 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
               <motion.button
                 onClick={() => setShowRedacao((prev) => !prev)}
                 whileTap={{ scale: 0.9 }}
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+                className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors ${
                   showRedacao ? 'bg-primary/20' : 'hover:bg-secondary active:bg-secondary'
                 }`}
                 title={showRedacao ? 'Ocultar redações' : 'Mostrar redações'}
                 aria-label={showRedacao ? 'Ocultar redações' : 'Mostrar redações'}
               >
                 {showRedacao ? (
-                  <Eye className="w-6 h-6 text-primary" />
+                  <Eye className="w-5 h-5 text-primary" />
                 ) : (
-                  <EyeOff className="w-6 h-6 text-muted-foreground" />
+                  <EyeOff className="w-5 h-5 text-muted-foreground" />
                 )}
               </motion.button>
 
               <motion.button
                 onClick={() => setShowFontControls((v) => !v)}
                 whileTap={{ scale: 0.9 }}
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+                className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors ${
                   showFontControls
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'hover:bg-secondary active:bg-secondary text-muted-foreground'
@@ -228,10 +237,23 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
               {onlineCount}
             </span>
           )}
+          {planaltoUrl && !highlightMode && (
+            <a
+              href={planaltoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-full bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 active:opacity-70 transition shrink-0"
+              aria-label="Ver no Planalto"
+              title="Abrir texto oficial no Planalto"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-medium whitespace-nowrap">Planalto</span>
+            </a>
+          )}
           {!highlightMode && (
             <button
               onClick={onClose}
-              className="w-11 h-11 rounded-full bg-primary hover:bg-primary/90 transition-colors flex items-center justify-center"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-primary hover:bg-primary/90 transition-colors flex items-center justify-center shrink-0 shadow-md shadow-primary/25"
               aria-label="Fechar"
             >
               <X className="w-5 h-5 text-primary-foreground" />
@@ -241,8 +263,8 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
       </div>
 
       {showFontControls && (
-        <div className="overflow-hidden px-4 pb-2.5 border-t border-border/50 pt-2.5 mt-2 bg-background/50 backdrop-blur-md">
-            <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-secondary/90 border border-border/80 backdrop-blur-md shadow-lg">
+        <div className="absolute left-3 right-3 sm:left-5 sm:right-5 top-[54px] z-40 overflow-hidden">
+            <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-zinc-900/95 border border-white/15 backdrop-blur-xl shadow-2xl">
               {/* Linha 1: Tamanho da Fonte + Espaçamento (Leading) */}
               <div className="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
                 {/* Stepper Tamanho */}
@@ -372,22 +394,49 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
           </div>
         )}
 
-      {/* Big Art. Nº + Ver no Planalto */}
-      <div className="px-5 pt-1 pb-1.5 flex items-center justify-between gap-3">
-        <h3 className="font-display text-3xl font-bold text-foreground">
-          {/^\d/.test(String(artigo.numero)) ? `Art. ${artigo.numero}` : artigo.numero}
-        </h3>
-        {planaltoUrl && !highlightMode && (
-          <a
-            href={planaltoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 pl-3.5 pr-4 py-2 rounded-full bg-neutral-900/85 border border-white/10 shadow-lg shadow-black/40 text-white/90 hover:text-white hover:bg-neutral-800 active:opacity-70 transition shrink-0"
-            aria-label="Ver no Planalto"
-          >
-            <ExternalLink className="w-4 h-4" />
-            <span className="text-[13px] font-medium whitespace-nowrap">Ver no Planalto</span>
-          </a>
+      {/* Faixa 2: Art. Nº + Breadcrumb compacto + Navegação Anterior/Próximo */}
+      <div className="px-4 sm:px-6 pt-0.5 pb-2 flex items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight leading-none">
+            {/^\d/.test(String(artigo.numero)) ? `Art. ${artigo.numero}` : artigo.numero}
+          </h3>
+          {timelineItems.length > 0 && (
+            <div className="mt-1 flex items-center flex-wrap gap-1 text-[11px] font-medium text-zinc-400 leading-snug">
+              {timelineItems.map((item, idx) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 && (
+                    <ChevronRight className="w-3 h-3 text-zinc-500/80 shrink-0" strokeWidth={2.2} />
+                  )}
+                  <span className="truncate">{item.label}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {(hasPrev || hasNext) && !highlightMode && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onPrevArtigo}
+              disabled={!hasPrev}
+              aria-label="Artigo anterior"
+              title="Artigo anterior"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.06] border border-white/10 text-zinc-200 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onNextArtigo}
+              disabled={!hasNext}
+              aria-label="Próximo artigo"
+              title="Próximo artigo"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.06] border border-white/10 text-zinc-200 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         )}
       </div>
 
@@ -398,7 +447,7 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="px-5 pb-2 overflow-hidden"
+            className="px-4 sm:px-6 pb-2 overflow-hidden"
           >
             <ShareButtons
               artigoNumero={String(artigo.numero)}
@@ -408,22 +457,6 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Linha do tempo hierárquica cronológica (Parte > Livro > Título > Capítulo > Seção) */}
-      {timelineItems.length > 0 && (
-        <div className="px-5 pb-3 flex items-center flex-wrap gap-1.5 text-[11px] font-medium leading-relaxed">
-          {timelineItems.map((item, idx) => (
-            <React.Fragment key={idx}>
-              {idx > 0 && (
-                <ChevronRight className="w-3.5 h-3.5 text-zinc-500/80 shrink-0" strokeWidth={2.2} />
-              )}
-              <span className="text-zinc-300 font-medium tracking-wide">
-                {item.label}
-              </span>
-            </React.Fragment>
-          ))}
-        </div>
-      )}
 
       <AnimatePresence>
         {(highlightMode || voiceGrifoActive) && (
@@ -475,6 +508,6 @@ export const ArtigoSheetHeader = memo(function ArtigoSheetHeader({
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 });

@@ -150,6 +150,37 @@ const ArtigoBottomSheet = ({
     if (forceShowRedacao !== undefined) setShowRedacao(forceShowRedacao);
   }, [forceShowRedacao, artigo?.id]);
 
+  // Reset scroll e barra de progresso ao trocar de artigo
+  useEffect(() => {
+    if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
+    if (readingProgressRef.current) readingProgressRef.current.style.transform = "scaleX(0)";
+  }, [artigo?.id]);
+
+  // Atalhos de teclado no desktop: ← / → entre artigos
+  useEffect(() => {
+    if (!artigo || (!rest.onPrevArtigo && !rest.onNextArtigo)) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft" && rest.hasPrev && rest.onPrevArtigo) {
+        e.preventDefault();
+        rest.onPrevArtigo();
+      } else if (e.key === "ArrowRight" && rest.hasNext && rest.onNextArtigo) {
+        e.preventDefault();
+        rest.onNextArtigo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [artigo, rest.hasPrev, rest.hasNext, rest.onPrevArtigo, rest.onNextArtigo]);
+
   // Item 2: Scroll lock resiliente para modais aninhados e proteção do fundo
   useBodyScrollLock(Boolean(artigo), "artigo-bottom-sheet");
 
@@ -283,6 +314,7 @@ const ArtigoBottomSheet = ({
   const [tooltipData, setTooltipData] = useState<{ id: string; rect: DOMRect } | null>(null);
   const tooltipTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const readingProgressRef = useRef<HTMLDivElement>(null);
   const sheetContentRef = useRef<HTMLDivElement | null>(null);
   const [sheetNode, setSheetNode] = useState<HTMLDivElement | null>(null);
 
@@ -1155,12 +1187,29 @@ const ArtigoBottomSheet = ({
             }
           }}
         >
-          <div className="shrink-0 flex justify-center pt-2 pb-0.5 bg-[#0f0f0f] sm:hidden">
+          <div className="shrink-0 flex justify-center pt-1.5 pb-0.5 bg-[#0f0f0f] sm:hidden">
             <div className="w-8 h-1 rounded-full bg-muted-foreground/20" />
+          </div>
+
+          {/* Barra sutil de progresso de leitura (GPU transform, zero re-render) */}
+          <div className="shrink-0 h-[2px] w-full bg-white/[0.04] overflow-hidden">
+            <div
+              ref={readingProgressRef}
+              className="h-full w-full bg-primary origin-left transition-transform duration-75 ease-out"
+              style={{ transform: "scaleX(0)" }}
+            />
           </div>
 
           <div
             ref={scrollContainerRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const max = el.scrollHeight - el.clientHeight;
+              const pct = max > 20 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+              if (readingProgressRef.current) {
+                readingProgressRef.current.style.transform = `scaleX(${pct})`;
+              }
+            }}
             className="flex-1 overflow-y-auto min-h-0 relative overscroll-contain"
           >
             <ArtigoSheetHeader
@@ -1202,6 +1251,10 @@ const ArtigoBottomSheet = ({
               clearAll={handleClearAllGrifos}
               magicMode={magicMode}
               magicHighlights={magicHighlights}
+              onPrevArtigo={rest.onPrevArtigo}
+              onNextArtigo={rest.onNextArtigo}
+              hasPrev={rest.hasPrev}
+              hasNext={rest.hasNext}
             />
 
             <Tabs
@@ -1234,7 +1287,7 @@ const ArtigoBottomSheet = ({
 
               <TabsContent
                 value="artigo"
-                className="px-5 pb-[calc(9rem+var(--sai-bottom,0px))] pt-4 relative"
+                className="px-4 sm:px-6 pb-[calc(8.5rem+var(--sai-bottom,0px))] pt-3.5 relative"
               >
 
                 <div
@@ -1247,12 +1300,11 @@ const ArtigoBottomSheet = ({
                     aria-hidden="true"
                     loading="lazy"
                     decoding="async"
-                    style={{ contain: "paint layout", willChange: "transform" }}
-                    className="w-48 h-48 opacity-[0.06] object-contain pointer-events-none select-none"
+                    className="w-44 h-44 opacity-[0.045] object-contain pointer-events-none select-none"
                   />
                 </div>
 
-                <div>
+                <div className="max-w-[68ch] mx-auto">
                   {nomenJuris && (
                     <div className="mb-3">
                       <h4 className="text-primary font-bold text-base">

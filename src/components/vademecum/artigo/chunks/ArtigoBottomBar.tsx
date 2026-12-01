@@ -74,14 +74,14 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
           : "shrink-0 relative z-[55] bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800/80 rounded-t-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.6)] transition-[padding] duration-200 pb-[var(--sai-bottom,env(safe-area-inset-bottom,0px))]"
       }
     >
-      <div className="relative grid grid-cols-5 items-end px-2 py-1 max-w-lg mx-auto">
+      <div className="relative grid grid-cols-5 items-end px-3 sm:px-5 py-1 max-w-lg mx-auto">
         {highlightMode || voiceGrifoActive ? (
           <button
             onClick={() => setShowEraseSheet(true)}
-            className="flex flex-col items-center justify-end gap-1.5 py-1.5 text-zinc-300 hover:text-red-400 transition-colors"
+            className="flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 text-zinc-300 hover:text-red-400 transition-colors"
           >
             <svg
-              className="w-7 h-7 sm:w-8 sm:h-8 text-red-400"
+              className="w-6 h-6 sm:w-7 sm:h-7 text-red-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -98,11 +98,11 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
         ) : (
           <button
             onClick={() => setActiveActionMenu('funcoes')}
-            className={`flex flex-col items-center justify-end gap-1 py-2 transition-colors ${
+            className={`flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 transition-colors ${
               activeActionMenu === 'funcoes' ? 'text-primary' : 'text-zinc-300 hover:text-white'
             }`}
           >
-            <LayoutGrid className="w-7 h-7 sm:w-8 sm:h-8" />
+            <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7" />
             <span className="font-body text-[11px] sm:text-[12px] leading-tight">Funções</span>
           </button>
         )}
@@ -118,9 +118,9 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
               }
               setShowPraticarSheet(true);
             }}
-            className="flex flex-col items-center justify-end gap-1 py-2 text-zinc-300 hover:text-white transition-colors"
+            className="flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 text-zinc-300 hover:text-white transition-colors"
           >
-            <Target className="w-7 h-7 sm:w-8 sm:h-8" />
+            <Target className="w-6 h-6 sm:w-7 sm:h-7" />
             <span className="font-body text-[11px] sm:text-[12px] leading-tight">Praticar</span>
           </button>
         )}
@@ -136,10 +136,10 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
             className="relative z-[80] flex flex-col items-center justify-end gap-1 py-2 touch-manipulation select-none"
             aria-label={voicePhase === 'recording' ? 'Parar gravação' : 'Gravar voz'}
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 invisible" aria-hidden="true" />
-            <div className="absolute bottom-[28px] sm:bottom-[32px] pointer-events-none">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 invisible" aria-hidden="true" />
+            <div className="absolute bottom-[26px] sm:bottom-[30px] pointer-events-none">
               <span
-                className={`relative w-[4rem] h-[4rem] sm:w-[4.5rem] sm:h-[4.5rem] rounded-full flex items-center justify-center shadow-lg ring-4 ring-zinc-900 transition-all duration-300 pointer-events-auto ${
+                className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-lg ring-4 ring-zinc-900 transition-all duration-300 pointer-events-auto ${
                   voicePhase === 'recording'
                     ? 'bg-red-500 shadow-red-500/40 scale-105'
                     : voicePhase === 'processing'
@@ -148,16 +148,10 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
                 }`}
               >
                 {voicePhase === 'recording' && (
-                  <>
-                    <span
-                      className="absolute inset-0 rounded-full bg-red-500/40 animate-ping"
-                      style={{ animationDuration: '1.2s' }}
-                    />
-                    <span
-                      className="absolute -inset-1 rounded-full bg-red-500/20 animate-ping"
-                      style={{ animationDuration: '1.8s', animationDelay: '0.2s' }}
-                    />
-                  </>
+                  <span
+                    className="absolute inset-0 rounded-full bg-red-500/35 animate-ping motion-reduce:animate-none"
+                    style={{ animationDuration: '1.4s' }}
+                  />
                 )}
                 {voicePhase === 'processing' ? (
                   <Loader2 className="w-8 h-8 sm:w-9 sm:h-9 text-foreground animate-spin relative z-20" />
@@ -187,10 +181,10 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
             }`}
             aria-label={narracaoPlaying ? 'Pausar áudio' : narracaoUrl ? 'Ouvir narração' : 'Sem áudio disponível'}
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 invisible" aria-hidden="true" />
-            <div className="absolute bottom-[28px] sm:bottom-[32px] pointer-events-none">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 invisible" aria-hidden="true" />
+            <div className="absolute bottom-[26px] sm:bottom-[30px] pointer-events-none">
               <span
-                className={`relative w-[4rem] h-[4rem] sm:w-[4.5rem] sm:h-[4.5rem] rounded-full flex items-center justify-center shadow-lg ring-4 ring-zinc-900 transition-all duration-300 pointer-events-auto ${
+                className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-lg ring-4 ring-zinc-900 transition-all duration-300 pointer-events-auto ${
                   narracaoPlaying
                     ? 'bg-primary shadow-primary/40 scale-105'
                     : narracaoUrl
@@ -199,16 +193,10 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
                 }`}
               >
                 {narracaoPlaying && (
-                  <>
-                    <span
-                      className="absolute inset-0 rounded-full bg-primary/30 animate-ping"
-                      style={{ animationDuration: '1.5s' }}
-                    />
-                    <span
-                      className="absolute -inset-1 rounded-full bg-primary/15 animate-ping"
-                      style={{ animationDuration: '2s', animationDelay: '0.3s' }}
-                    />
-                  </>
+                  <span
+                    className="absolute inset-0 rounded-full bg-primary/25 animate-ping motion-reduce:animate-none"
+                    style={{ animationDuration: '1.6s' }}
+                  />
                 )}
                 {narracaoPlaying && (
                   <svg
@@ -271,10 +259,10 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
               setShowAnotacoesSheet(true);
               setShowFontControls(false);
             }}
-            className="relative flex flex-col items-center justify-end gap-1 py-2 text-zinc-300 hover:text-white transition-colors"
+            className="relative flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 text-zinc-300 hover:text-white transition-colors"
           >
             <span className="relative">
-              <StickyNote className="w-7 h-7 sm:w-8 sm:h-8" />
+              <StickyNote className="w-6 h-6 sm:w-7 sm:h-7" />
               {anotacoesCount > 0 && (
                 <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center leading-none shadow-md ring-2 ring-zinc-900">
                   {anotacoesCount > 99 ? '99+' : anotacoesCount}
@@ -297,9 +285,9 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
                 toggleMode();
               }
             }}
-            className="flex flex-col items-center justify-end gap-1.5 py-1.5 text-primary hover:text-primary-light transition-colors"
+            className="flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 text-primary hover:text-primary-light transition-colors"
           >
-            <X className="w-7 h-7 sm:w-8 sm:h-8" />
+            <X className="w-6 h-6 sm:w-7 sm:h-7" />
             <span className="font-body text-[11px] sm:text-[12px] font-semibold leading-tight">
               Fechar
             </span>
@@ -313,14 +301,14 @@ export const ArtigoBottomBar = memo(function ArtigoBottomBar({
               }
               setActiveActionMenu('grifar');
             }}
-            className={`relative flex flex-col items-center justify-end gap-1 py-2 transition-colors ${
+            className={`relative flex flex-col items-center justify-end gap-1 min-h-[48px] py-1.5 transition-colors ${
               activeActionMenu === 'grifar' || magicMode || highlightMode
                 ? 'text-primary'
                 : 'text-zinc-300 hover:text-white'
             }`}
           >
             <span className="relative">
-              <Feather className={`w-7 h-7 sm:w-8 sm:h-8 ${magicLoading ? 'animate-spin' : ''}`} />
+              <Feather className={`w-6 h-6 sm:w-7 sm:h-7 ${magicLoading ? 'animate-spin' : ''}`} />
               {highlightsCount > 0 && (
                 <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center leading-none shadow-md ring-2 ring-card">
                   {highlightsCount > 99 ? '99+' : highlightsCount}

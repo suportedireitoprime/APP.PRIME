@@ -25,6 +25,10 @@ export interface ArtigoBottomSheetProps {
   forceShowRedacao?: boolean;
   modificationInfo?: ModificationInfo | null;
   breadcrumb?: BreadcrumbData | null;
+  onPrevArtigo?: () => void;
+  onNextArtigo?: () => void;
+  hasPrev?: boolean;
+  hasNext?: boolean;
   [key: string]: any;
 }
 
