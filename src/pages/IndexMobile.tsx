@@ -97,7 +97,7 @@ const IndexMobile = () => {
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
 
-            {/* Seção Em Alta antes de Notícias — Vade Mecum, Biblioteca, Me Explique e Chat */}
+            {/* Seção Em Alta antes de Notícias — Vade Mecum e Biblioteca (altura igual Informativo, largura maior) + Tutor e Chat */}
             <section className="flex flex-col gap-2.5">
               <HomeSectionHeader title="EM ALTA" />
 
@@ -106,15 +106,46 @@ const IndexMobile = () => {
                   {
                     id: 'vade-mecum-atalho',
                     label: 'Vade Mecum',
+                    desc: 'Legislação atualizada',
                     route: '/vade-mecum',
                     icon: Scale,
                   },
                   {
                     id: 'biblioteca-atalho',
                     label: 'Biblioteca',
+                    desc: 'Acervo jurídico',
                     route: '/bibliotecas',
                     icon: BookOpen,
                   },
+                ].map(({ id, label, desc, route, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      haptic.selection();
+                      navigate(route);
+                    }}
+                    className="group relative flex flex-col justify-between w-full h-[116px] sm:h-[122px] p-3.5 rounded-2xl bg-gradient-to-br from-[#BE123C] via-[#9F1239] to-[#881337] hover:brightness-110 text-white border border-rose-500/40 shadow-md shadow-rose-950/40 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2 w-full">
+                      <Icon
+                        className="w-7 h-7 sm:w-8 sm:h-8 text-white shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
+                        strokeWidth={1.6}
+                      />
+                      <ChevronRight className="w-4 h-4 text-white/80 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </div>
+                    <div className="pt-2 min-w-0">
+                      <p className="font-display text-white text-sm sm:text-[15px] font-bold leading-tight truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+                        {label}
+                      </p>
+                      <p className="font-body text-white/80 text-[10.5px] sm:text-[11.5px] leading-snug truncate mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+                        {desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
+                {[
                   {
                     id: 'me-explique-atalho',
                     label: 'Tutor',
@@ -135,18 +166,18 @@ const IndexMobile = () => {
                       haptic.selection();
                       navigate(route);
                     }}
-                    className="group relative flex items-center justify-between w-full min-h-[70px] sm:min-h-[74px] px-3.5 sm:px-4 py-3 rounded-2xl bg-primary hover:brightness-110 text-primary-foreground border border-primary/40 shadow-md shadow-primary/30 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
+                    className="group relative flex items-center justify-between w-full min-h-[62px] sm:min-h-[66px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#BE123C] via-[#9F1239] to-[#881337] hover:brightness-110 text-white border border-rose-500/40 shadow-md shadow-rose-950/40 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
-                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-primary-foreground shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
+                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
                         strokeWidth={2}
                       />
-                      <span className="font-card text-primary-foreground font-bold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+                      <span className="font-card text-white font-bold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-primary-foreground/90 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-4 h-4 text-white/85 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:translate-x-0.5" />
                   </button>
                 ))}
               </div>

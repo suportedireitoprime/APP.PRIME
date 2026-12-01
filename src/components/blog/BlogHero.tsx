@@ -155,16 +155,11 @@ export const BlogHero: React.FC<BlogHeroProps> = memo(function BlogHero({
                   item.onClick?.();
                 }}
                 aria-label={`Abrir ${item.label}`}
-                className="group min-h-[52px] sm:min-h-[58px] py-3.5 sm:py-4 px-1.5 sm:px-3 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] font-bold tracking-tight text-white/85 hover:text-white hover:bg-sky-600/25 active:bg-sky-600/35 transition-colors cursor-pointer min-w-0 touch-manipulation"
+                className="group min-h-[54px] sm:min-h-[60px] py-3.5 sm:py-4 px-2 sm:px-3 flex items-center justify-center gap-1.5 sm:gap-2 text-[13px] sm:text-[14px] font-bold tracking-tight text-white/90 hover:text-white hover:bg-sky-600/25 active:bg-sky-600/35 transition-colors cursor-pointer min-w-0 touch-manipulation"
               >
-                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 text-sky-300" strokeWidth={2} />
+                <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 text-sky-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" strokeWidth={2.1} />
                 <span className="truncate">{item.label}</span>
-                {item.badge > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-sky-500 text-[10px] font-extrabold text-white leading-tight">
-                    {item.badge}
-                  </span>
-                )}
-                <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-white/40 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-white/50 group-hover:text-white/90 group-hover:translate-x-0.5 transition-all" />
               </button>
             );
           })}

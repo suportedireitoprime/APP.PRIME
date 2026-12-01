@@ -364,8 +364,8 @@ const Blog = () => {
           )}
         </div>
 
-        {/* Menu de Alternância: Todos | Pendentes | Favoritos */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+        {/* Menu de Alternância: Todos | Pendentes | Favoritos (ponta a ponta) */}
+        <div className="grid grid-cols-3 w-full gap-2 pb-2 mb-5">
           {[
             { id: "todos", label: "Todos" },
             { id: "pendentes", label: "Pendentes" },
@@ -379,7 +379,7 @@ const Blog = () => {
                   haptic.selection();
                   setActiveCategory(tab.id);
                 }}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer shrink-0 ${
+                className={`w-full min-h-[42px] px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-center whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer ${
                   isActive
                     ? "bg-gradient-to-r from-sky-500 to-sky-600 text-white shadow-lg shadow-sky-500/30 border border-sky-400/40"
                     : "bg-[#141416] text-zinc-300 hover:text-white border border-white/10 hover:bg-[#1A1A1E]"
@@ -437,11 +437,11 @@ const Blog = () => {
                   onTouchStart={() => {
                     if (post.imagem_url) prefetchImage(blogHero(post.imagem_url));
                   }}
-                  className="group relative flex items-start gap-4 p-4 rounded-3xl bg-[#141416]/95 hover:bg-[#1A1A1E] border border-white/10 hover:border-sky-400/30 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg shadow-black/30 backdrop-blur-md h-full flex-col justify-between"
+                  className="group relative flex items-start gap-3 p-3 rounded-2xl bg-[#141416]/95 hover:bg-[#1A1A1E] border border-white/10 hover:border-sky-400/30 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg shadow-black/30 backdrop-blur-md h-full flex-col justify-between"
                 >
-                  <div className="flex items-start gap-3.5 sm:gap-4 w-full">
-                    {/* Capa em Proporção de Livro / Audiobook (3:4) com cantos curvados */}
-                    <div className="relative w-[76px] h-[102px] sm:w-[84px] sm:h-[112px] shrink-0 rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md">
+                  <div className="flex items-center gap-3 w-full">
+                    {/* Capa compacta (3:4) com cantos curvados */}
+                    <div className="relative w-16 h-20 sm:w-[72px] sm:h-[92px] shrink-0 rounded-xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md">
                       <img
                         src={post.imagem_thumb_url || blogThumb(post.imagem_url, 320)}
                         alt={post.titulo}
@@ -456,12 +456,11 @@ const Blog = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                     </div>
 
-                    {/* Informações Editoriais no Padrão de Audiobook */}
+                    {/* Informações Editoriais Minimalistas com Numeração */}
                     <div className="flex-1 min-w-0 pr-1">
-                      {/* Categoria / Tema em Badge Azul Claro e Botão Salvar na mesma linha */}
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/25 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-300 font-sans truncate">
-                          {post.tema || "Doutrina"}
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs font-bold font-mono text-sky-300 tabular-nums">
+                          {idx + 1}
                         </span>
 
                         {/* Botão Salvar / Estante */}
@@ -483,21 +482,14 @@ const Blog = () => {
                       </div>
 
                       {/* Título do Artigo em Playfair Display / Serif */}
-                      <h3 className="font-serif font-bold text-base sm:text-[17px] text-white leading-snug group-hover:text-sky-300 transition-colors line-clamp-2 drop-shadow-sm">
+                      <h3 className="font-serif font-bold text-[15px] sm:text-base text-white leading-snug group-hover:text-sky-300 transition-colors line-clamp-2 drop-shadow-sm">
                         {post.titulo}
                       </h3>
-
-                      {/* Resumo sutil em 1-2 linhas */}
-                      {post.resumo && (
-                        <p className="font-sans text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
-                          {post.resumo}
-                        </p>
-                      )}
                     </div>
                   </div>
 
                   {/* Metadados no Rodapé do Card */}
-                  <div className="w-full flex items-center justify-between flex-wrap gap-2 pt-2.5 mt-2 border-t border-white/[0.06] text-xs text-zinc-400 font-sans">
+                  <div className="w-full flex items-center justify-between flex-wrap gap-2 pt-2 mt-1.5 border-t border-white/[0.06] text-[11px] text-zinc-400 font-sans">
                     {post.autor ? (
                       <span className="font-serif italic text-zinc-300 text-xs truncate max-w-[150px]">
                         {post.autor}

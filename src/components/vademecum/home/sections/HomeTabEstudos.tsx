@@ -6,7 +6,7 @@ import HomeCard from '@/components/vademecum/home/HomeCard';
 import { toast } from '@/hooks/use-toast';
 import HomeNoticiasCarousel from '@/components/vademecum/home/HomeNoticiasCarousel';
 import HomeLivrosCarousel from '@/components/ferramentas/FerramentasLivrosCarrossel';
-import HomeBoletinsList from './HomeBoletinsList';
+import HomeBlogList from './HomeBlogList';
 import HomeSectionHeader from './HomeSectionHeader';
 import { GRID_CATS, EMALTA_CATS, Cat } from './homeSectionsData';
 interface HomeTabEstudosProps {
@@ -121,8 +121,8 @@ const HomeTabEstudos = ({
           {/* Carrossel de Biblioteca Jurídica */}
           {!hideNoticias && <HomeLivrosCarousel />}
 
-          {/* Boletins Jurídicos em Lista Vertical */}
-          <HomeBoletinsList />
+          {/* Artigos Explicativos do Blog em Lista Vertical */}
+          <HomeBlogList />
         </div>
       )}
     </motion.div>
