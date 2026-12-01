@@ -219,10 +219,13 @@ export const PlatformBadge = ({
   if (!platform) return null;
   const p = platform.toLowerCase();
 
+  const devLower = (deviceDetail || '').toLowerCase();
+  const isAppleWeb = p === 'web' && (devLower.includes('iphone') || devLower.includes('ipad'));
+
   const cfg =
     p === 'ios'
       ? {
-          label: 'App Apple',
+          label: 'App Apple (iOS)',
           cls: 'bg-zinc-500/15 text-zinc-200 border-zinc-400/30',
           icon: (
             <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current shrink-0">
@@ -237,14 +240,16 @@ export const PlatformBadge = ({
             icon: <Smartphone className="w-3 h-3 shrink-0" />,
           }
         : {
-            label: 'Web (Fora do App)',
+            label: isAppleWeb ? 'Web (iOS)' : 'Web (Fora do App)',
             cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
             icon: <Globe className="w-3 h-3 shrink-0" />,
           };
 
+  const displayDetail = deviceDetail || (p === 'ios' ? 'iPhone' : null);
+
   return (
     <span
-      title={deviceDetail ? `${cfg.label} • ${deviceDetail}` : cfg.label}
+      title={displayDetail ? `${cfg.label} • ${displayDetail}` : cfg.label}
       className={cn(
         'inline-flex items-center gap-1 rounded-full border px-2 py-[2px] font-body text-[10px] font-medium shrink-0',
         cfg.cls,
@@ -253,7 +258,7 @@ export const PlatformBadge = ({
       {cfg.icon}
       <span>
         {cfg.label}
-        {deviceDetail ? ` · ${deviceDetail}` : ''}
+        {displayDetail ? ` · ${displayDetail}` : ''}
       </span>
     </span>
   );

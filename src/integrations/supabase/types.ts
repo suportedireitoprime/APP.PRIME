@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -9332,28 +9332,34 @@ export type Database = {
         Row: {
           created_at: string
           current_route: string | null
+          device_model: string | null
           display_name: string | null
           email: string | null
           id: string
           last_seen_at: string
+          platform: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           current_route?: string | null
+          device_model?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
           last_seen_at?: string
+          platform?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           current_route?: string | null
+          device_model?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
           last_seen_at?: string
+          platform?: string | null
           user_id?: string
         }
         Relationships: []

@@ -1538,6 +1538,8 @@ export function AdminHojeCards() {
           { data: acts },
           { data: pwEvents },
           { data: userSessionsPeriodo },
+          { data: latestSessions },
+          { data: activityDevices },
           { data: profs },
           { data: userAsaasSubs },
           { data: userPlaySubs },
@@ -1551,6 +1553,8 @@ export function AdminHojeCards() {
             ? supabase.from('app_events').select('user_id, email, created_at').in('event_name', id === 'viu_planos' ? ['trial_click', 'checkout_pix_gerado', 'checkout_cc_enviado', 'checkout_cc_recusado', 'checkout_cc_aprovado'] : ['assinatura_aberta', 'paywall_view', 'trial_click']).in('user_id', ids).gte('created_at', minD.toISOString()).lt('created_at', maxD.toISOString())
             : Promise.resolve({ data: [] }),
           supabase.from('user_sessions').select('user_id, initial_route, started_at, platform, user_agent').in('user_id', ids).gte('started_at', minD.toISOString()).lt('started_at', maxD.toISOString()).order('started_at', { ascending: false }),
+          supabase.from('user_sessions').select('user_id, platform, user_agent').in('user_id', ids).order('started_at', { ascending: false }).limit(200),
+          supabase.from('user_activity_log').select('user_id, platform, device_model').in('user_id', ids),
           supabase.from('profiles').select('id, created_at, faixa_etaria, is_premium, avatar_url, display_name, email').in('id', ids),
           supabase.from('asaas_subscriptions').select('user_id, plano, status, expires_at, started_at, created_at').in('user_id', ids),
           supabase.from('play_subscriptions').select('user_id, product_id, status, expires_at, created_at').in('user_id', ids),
@@ -1752,17 +1756,28 @@ export function AdminHojeCards() {
           return null;
         };
 
-        if (userSessionsPeriodo) {
-          (userSessionsPeriodo as any[]).forEach((s) => {
-            if (!s.user_id || platformMap.has(s.user_id)) return;
-            if (s.platform) {
-              platformMap.set(s.user_id, {
-                platform: String(s.platform).toLowerCase(),
-                deviceDetail: parseDeviceDetail(s.user_agent),
-              });
-            }
-          });
-        }
+        (activityDevices || []).forEach((a: any) => {
+          if (!a.user_id || platformMap.has(a.user_id)) return;
+          if (a.platform) {
+            platformMap.set(a.user_id, {
+              platform: String(a.platform).toLowerCase(),
+              deviceDetail: a.device_model || null,
+            });
+          }
+        });
+        [...(userSessionsPeriodo || []), ...(latestSessions || [])].forEach((s: any) => {
+          if (!s.user_id) return;
+          const existing = platformMap.get(s.user_id);
+          const parsedDevice = parseDeviceDetail(s.user_agent);
+          if (!existing && s.platform) {
+            platformMap.set(s.user_id, {
+              platform: String(s.platform).toLowerCase(),
+              deviceDetail: parsedDevice,
+            });
+          } else if (existing && !existing.deviceDetail && parsedDevice) {
+            platformMap.set(s.user_id, { ...existing, deviceDetail: parsedDevice });
+          }
+        });
         (appleSubs || []).forEach((s: any) => {
           if (s.user_id && !platformMap.has(s.user_id)) {
             platformMap.set(s.user_id, { platform: 'ios', deviceDetail: 'App Store' });
