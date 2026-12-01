@@ -45,6 +45,10 @@ jobs:
           if [ -d .output/public ] && [ ! -d dist ]; then
             cp -r .output/public dist
           fi
+          if ! grep -q '<script type="module"' dist/index.html; then
+            echo "::error::dist/index.html está sem <script type=\"module\"> — abortando deploy do Pages!"
+            exit 1
+          fi
         
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
