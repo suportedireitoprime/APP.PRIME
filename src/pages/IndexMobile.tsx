@@ -96,61 +96,24 @@ const IndexMobile = () => {
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
 
-            {/* Seção Em Alta antes de Notícias */}
+            {/* Seção Em Alta antes de Notícias — apenas Vade Mecum e Biblioteca */}
             <section className="flex flex-col gap-2.5">
               <HomeSectionHeader title="EM ALTA" />
 
-              {/* Linha 1: Vade Mecum e Biblioteca compactos em vermelho */}
               <div className="grid grid-cols-2 gap-2.5 md:gap-4">
                 {[
                   {
                     id: 'vade-mecum-atalho',
                     label: 'Vade Mecum',
-                    sub: 'Legislação atualizada',
                     route: '/vade-mecum',
                     icon: Scale,
                   },
                   {
                     id: 'biblioteca-atalho',
                     label: 'Biblioteca',
-                    sub: 'Acervo jurídico',
                     route: '/bibliotecas',
                     icon: BookOpen,
                   },
-                ].map(({ id, label, sub, route, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      haptic.selection();
-                      navigate(route);
-                    }}
-                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#DC2626] via-[#B91C1C] to-[#991B1B] hover:from-[#EF4444] hover:to-[#B91C1C] border border-red-400/35 shadow-lg shadow-red-950/35 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon
-                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white shrink-0 transition-transform duration-200 group-hover:scale-105"
-                        strokeWidth={1.9}
-                      />
-                      <div className="min-w-0">
-                        <p className="font-card text-white font-bold text-[13.5px] sm:text-[14.5px] tracking-[-0.01em] leading-tight truncate">
-                          {label}
-                        </p>
-                        <p className="font-body text-red-100/85 text-[10.5px] leading-tight truncate mt-0.5">
-                          {sub}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-white/85 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </button>
-                ))}
-              </div>
-
-              {/* Linha 2: Me Explique e Chat compactos */}
-              <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-                {[
-                  { id: 'me-explique-atalho', label: 'Me Explique', route: '/me-explique', icon: Speech },
-                  { id: 'chat-atalho', label: 'Chat', route: '/chat-juridico', icon: MessageCircle },
                 ].map(({ id, label, route, icon: Icon }) => (
                   <button
                     key={id}
@@ -159,25 +122,32 @@ const IndexMobile = () => {
                       haptic.selection();
                       navigate(route);
                     }}
-                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden cursor-pointer"
+                    className="group relative flex items-center justify-between w-full min-h-[60px] sm:min-h-[64px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-primary hover:brightness-110 text-primary-foreground border border-primary/40 shadow-md shadow-primary/30 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
-                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-[#E11D48] shrink-0 transition-transform duration-300 group-hover:scale-105"
-                        strokeWidth={1.6}
+                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-primary-foreground shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-105"
+                        strokeWidth={2}
                       />
-                      <span className="font-card text-foreground font-semibold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug truncate">
+                      <span className="font-card text-primary-foreground font-bold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-4 h-4 text-primary-foreground/90 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:translate-x-0.5" />
                   </button>
                 ))}
               </div>
+            </section>
 
-              {/* Linha 3: Audioaulas e Pílulas compactos */}
+            {/* Carrossel de Notícias Jurídicas */}
+            <HomeNoticiasCarousel />
+
+            {/* Atalhos rápidos abaixo do carrossel de Notícias */}
+            <section className="flex flex-col gap-2.5">
               <div className="grid grid-cols-2 gap-2.5 md:gap-4">
                 {[
+                  { id: 'me-explique-atalho', label: 'Me Explique', route: '/me-explique', icon: Speech },
+                  { id: 'chat-atalho', label: 'Chat', route: '/chat-juridico', icon: MessageCircle },
                   { id: 'audioaulas-atalho', label: 'Audioaulas', route: '/audioaulas', icon: Headphones },
                   { id: 'pilulas-atalho', label: 'Pílulas', route: '/pilulas', icon: Sparkles },
                 ].map(({ id, label, route, icon: Icon }) => (
@@ -204,9 +174,6 @@ const IndexMobile = () => {
                 ))}
               </div>
             </section>
-
-            {/* Carrossel de Notícias Jurídicas */}
-            <HomeNoticiasCarousel />
 
             {/* Carrossel de Animações Jurídicas depois de Legislação 360° */}
             <Suspense fallback={null}>
