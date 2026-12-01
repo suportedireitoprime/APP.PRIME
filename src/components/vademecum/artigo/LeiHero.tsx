@@ -58,11 +58,18 @@ const LeiHero: React.FC<LeiHeroProps> = ({
   const cover = getLeiCover(selectedLeiId, tipo);
   const leiColor = getLeiColor(selectedLeiId, tipo);
 
+  const catalogItem = LEIS_CATALOG.find((l) => l.id === selectedLeiId);
+  const trilhaDisponivel = fallbackTrilhas.find(
+    (t) =>
+      (catalogItem?.sigla && t.sigla.toLowerCase() === catalogItem.sigla.toLowerCase()) ||
+      t.slug.toLowerCase() === selectedLeiId.toLowerCase(),
+  );
+
   return (
     <>
-      {/* Shell sólido com cantos inferiores arredondados idêntico ao painel do Vade Mecum */}
+      {/* Shell sólido com cantos inferiores arredondados idêntico ao painel inicial do Vade Mecum */}
       <div
-        className="bg-hero-panel relative overflow-hidden rounded-b-[36px] shadow-2xl shadow-black/80 pt-[var(--sai-top)] flex flex-col z-20 min-h-[300px] xs:min-h-[315px] sm:min-h-[330px]"
+        className="bg-hero-panel relative overflow-hidden rounded-b-[30px] xs:rounded-b-[34px] sm:rounded-b-[38px] shadow-2xl shadow-black/80 flex flex-col justify-between z-20 min-h-[290px] xs:min-h-[310px] sm:min-h-[335px] md:min-h-[360px] lg:min-h-[380px]"
         style={{
           transform: 'translateZ(0)',
           backgroundColor: '#050505',
@@ -106,8 +113,8 @@ const LeiHero: React.FC<LeiHeroProps> = ({
         </header>
 
         {/* Conteúdo do Painel: Título e Identificação da Lei à Esquerda alinhado ao padrão Vade Mecum */}
-        <div className="relative z-10 pt-4 sm:pt-6 flex-1 flex flex-col justify-start px-4 sm:px-5 ml-1 sm:ml-2 min-h-[110px] w-[55%] max-w-[240px]">
-          <h1 className="font-display text-white text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight leading-tight mt-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+        <div className="relative z-10 py-2 sm:py-4 flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-[74%] sm:max-w-lg lg:max-w-2xl">
+          <h1 className="font-display text-white text-lg xs:text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
             {selectedLeiNome}
           </h1>
 
@@ -118,18 +125,18 @@ const LeiHero: React.FC<LeiHeroProps> = ({
           )}
 
           {/* Traço de destaque da marca na cor temática da lei */}
-          <div 
-            className="w-10 h-1 rounded-full mt-2.5 transition-all duration-300" 
-            style={{ 
+          <div
+            className="w-10 h-1 rounded-full mt-2.5 transition-all duration-300"
+            style={{
               backgroundColor: leiColor,
-              boxShadow: `0 0 10px ${leiColor}99`
-            }} 
+              boxShadow: `0 0 10px ${leiColor}99`,
+            }}
           />
         </div>
 
-        {/* Atalhos Rápidos na Base do Painel: FAVORITO, LIÇÕES, RADAR, PLAYLIST com ícones e badges na cor do tema da lei */}
-        <div className="relative z-10 px-3 sm:px-5 pt-2 pb-3 w-full max-w-lg mx-auto">
-          <div className="flex items-center justify-between gap-2 mx-1 mt-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl p-2 shadow-2xl">
+        {/* Atalhos Rápidos na Base do Painel */}
+        <div className="relative z-10 px-3 sm:px-5 pt-1 pb-3 w-full max-w-2xl mx-auto">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 mx-1 bg-black/45 backdrop-blur-md border border-white/10 rounded-3xl p-1.5 sm:p-2 shadow-2xl">
             {/* 1. FAVORITOS DE ARTIGOS */}
             <button
               type="button"
@@ -137,10 +144,10 @@ const LeiHero: React.FC<LeiHeroProps> = ({
                 haptic.selection();
                 onOpenOverlay?.('fav');
               }}
-              className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
+              className="flex-1 min-h-[48px] group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1 text-center select-none cursor-pointer overflow-hidden"
             >
               {favCount > 0 && (
-                <span 
+                <span
                   className="absolute top-1 right-2 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[9px] font-bold leading-none flex items-center justify-center border border-[#050505] shadow-lg z-20 pointer-events-none"
                   style={{ backgroundColor: leiColor }}
                 >
@@ -149,43 +156,65 @@ const LeiHero: React.FC<LeiHeroProps> = ({
               )}
               <Heart
                 className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
-                style={{ 
-                  color: leiColor, 
-                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))` 
+                style={{
+                  color: leiColor,
+                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`,
                 }}
                 strokeWidth={2.2}
               />
-              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight capitalize tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
                 Favorito
               </span>
             </button>
 
-            {/* 2. LIÇÕES (LEI SECA) */}
-            <button
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                const catalogItem = LEIS_CATALOG.find((l) => l.id === selectedLeiId);
-                const trilha = fallbackTrilhas.find(
-                  (t) => t.sigla.toLowerCase() === catalogItem?.sigla.toLowerCase()
-                );
-                const targetSlug = trilha ? trilha.slug : selectedLeiId;
-                navigate(`/lei-seca/${targetSlug}`, { state: { returnToLei: selectedLeiId } });
-              }}
-              className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
-            >
-              <Feather
-                className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
-                style={{ 
-                  color: leiColor, 
-                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))` 
+            {/* 2. LIÇÕES (se houver trilha) OU SOBRE (evita tela vazia) */}
+            {trilhaDisponivel ? (
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  navigate(`/lei-seca/${trilhaDisponivel.slug}`, { state: { returnToLei: selectedLeiId } });
                 }}
-                strokeWidth={2.2}
-              />
-              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight capitalize tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
-                Lições
-              </span>
-            </button>
+                className="flex-1 min-h-[48px] group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1 text-center select-none cursor-pointer overflow-hidden"
+              >
+                <Feather
+                  className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  style={{
+                    color: leiColor,
+                    filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`,
+                  }}
+                  strokeWidth={2.2}
+                />
+                <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+                  Lições
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  if (onOpenSobre) {
+                    onOpenSobre();
+                  } else if (selectedLeiEmenta) {
+                    setShowEmentaDialog(true);
+                  }
+                }}
+                className="flex-1 min-h-[48px] group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1 text-center select-none cursor-pointer overflow-hidden"
+              >
+                <ScrollText
+                  className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  style={{
+                    color: leiColor,
+                    filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`,
+                  }}
+                  strokeWidth={2.2}
+                />
+                <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+                  Sobre
+                </span>
+              </button>
+            )}
 
             {/* 3. RADAR */}
             <button
@@ -194,10 +223,10 @@ const LeiHero: React.FC<LeiHeroProps> = ({
                 haptic.selection();
                 onOpenOverlay?.('radar');
               }}
-              className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
+              className="flex-1 min-h-[48px] group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1 text-center select-none cursor-pointer overflow-hidden"
             >
               {radarCount > 0 && (
-                <span 
+                <span
                   className="absolute top-1 right-2 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[9px] font-bold leading-none flex items-center justify-center border border-[#050505] shadow-lg z-20 pointer-events-none"
                   style={{ backgroundColor: leiColor }}
                 >
@@ -206,13 +235,13 @@ const LeiHero: React.FC<LeiHeroProps> = ({
               )}
               <Radar
                 className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
-                style={{ 
-                  color: leiColor, 
-                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))` 
+                style={{
+                  color: leiColor,
+                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`,
                 }}
                 strokeWidth={2.2}
               />
-              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight capitalize tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
                 Radar
               </span>
             </button>
@@ -224,10 +253,10 @@ const LeiHero: React.FC<LeiHeroProps> = ({
                 haptic.selection();
                 onOpenOverlay?.('playlist');
               }}
-              className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
+              className="flex-1 min-h-[48px] group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1 text-center select-none cursor-pointer overflow-hidden"
             >
               {playlistCount > 0 && (
-                <span 
+                <span
                   className="absolute top-1 right-2 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[9px] font-bold leading-none flex items-center justify-center border border-[#050505] shadow-lg z-20 pointer-events-none"
                   style={{ backgroundColor: leiColor }}
                 >
@@ -236,13 +265,13 @@ const LeiHero: React.FC<LeiHeroProps> = ({
               )}
               <ListMusic
                 className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110"
-                style={{ 
-                  color: leiColor, 
-                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))` 
+                style={{
+                  color: leiColor,
+                  filter: `drop-shadow(0 2px 6px ${leiColor}99) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`,
                 }}
                 strokeWidth={2.2}
               />
-              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight capitalize tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+              <span className="font-body text-white text-[11px] sm:text-[12px] font-semibold leading-tight tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
                 Playlist
               </span>
             </button>

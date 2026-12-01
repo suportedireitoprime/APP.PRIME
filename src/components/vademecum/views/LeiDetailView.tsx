@@ -943,7 +943,7 @@ const LeiDetailView: React.FC<LeiDetailViewProps> = ({
         playlistCount={Object.keys(playlistNarracoes || {}).length}
       />
 
-      <div id="lei-conteudo" className={`relative z-10 mx-auto px-3 sm:px-4 md:px-6 scroll-mt-2 ${isDesktop ? 'max-w-7xl pt-7 space-y-5' : 'max-w-5xl pt-7 space-y-5'}`}>
+      <div id="lei-conteudo" className={`relative z-10 mx-auto px-3 sm:px-5 md:px-6 scroll-mt-2 ${isDesktop ? 'max-w-7xl pt-5 space-y-5' : 'max-w-6xl pt-5 space-y-5'}`}>
         {/* Carrossel de Histórico de Artigos Atualizados (Antes da barra de pesquisa) */}
         <LeiHistoricoCarousel
           artigos={artigos}
@@ -985,7 +985,7 @@ const LeiDetailView: React.FC<LeiDetailViewProps> = ({
                         try { haptic.selection(); } catch {}
                         openArtigoWithRecent(art);
                       }}
-                      className="shrink-0 px-5 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/25 hover:border-primary/40 transition-all shadow-sm snap-start flex items-center justify-center gap-2 group"
+                      className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/25 hover:border-primary/40 transition-all shadow-sm snap-start flex items-center justify-center gap-2 group"
                     >
                       <History className="w-3.5 h-3.5 text-primary/80 group-hover:text-primary transition-colors" />
                       <span className="text-[13px] font-bold text-foreground/90 group-hover:text-white transition-colors">
@@ -1004,11 +1004,11 @@ const LeiDetailView: React.FC<LeiDetailViewProps> = ({
             isHeaderHidden 
               ? '-top-[100px] opacity-0 pointer-events-none' 
               : 'top-0 opacity-100'
-          } ${!isDesktop ? 'hidden' : ''}`}
+          } ${!isMasterDetail ? 'hidden' : ''}`}
         >
 
-          {/* Abas no Desktop (no mobile a navegação fica no rodapé) */}
-          {isDesktop && (
+          {/* Abas no Tablet/Desktop (no mobile a navegação fica no rodapé) */}
+          {isMasterDetail && (
             <div className="flex flex-col gap-3 w-full">
               <div className="grid grid-cols-5 gap-2">
                 {[
@@ -1033,7 +1033,7 @@ const LeiDetailView: React.FC<LeiDetailViewProps> = ({
                         setActiveTab('rec');
                       }
                     }}
-                    className="flex items-center justify-center gap-1.5 px-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all py-2 cursor-pointer bg-secondary text-foreground hover:text-foreground"
+                    className="min-h-[44px] flex items-center justify-center gap-1.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all py-2 cursor-pointer bg-secondary/90 hover:bg-secondary text-foreground"
                   >
                     <tab.icon className="w-4 h-4" />
                     <span>{tab.label}</span>
