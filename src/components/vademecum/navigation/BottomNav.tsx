@@ -368,6 +368,19 @@ const BottomNav = () => {
       },
     },
     {
+      id: 'resumos',
+      label: 'Resumos',
+      ariaLabel: 'Resumos e Mapas Mentais',
+      icon: NotebookPen,
+      active: isResumosActive,
+      onClick: () => {
+        haptic.selection();
+        setAulasOpen(false);
+        setPraticarOpen(false);
+        setResumosOpen((prev) => !prev);
+      },
+    },
+    {
       id: 'ferramentas',
       label: 'Ferramentas',
       ariaLabel: 'Ferramentas',
@@ -380,19 +393,6 @@ const BottomNav = () => {
         setPraticarOpen(false);
         setResumosOpen(false);
         startTransition(() => navigate('/ferramentas'));
-      },
-    },
-    {
-      id: 'resumos',
-      label: 'Resumos',
-      ariaLabel: 'Resumos e Mapas Mentais',
-      icon: NotebookPen,
-      active: isResumosActive,
-      onClick: () => {
-        haptic.selection();
-        setAulasOpen(false);
-        setPraticarOpen(false);
-        setResumosOpen((prev) => !prev);
       },
     },
   ];
@@ -414,8 +414,8 @@ const BottomNav = () => {
           onTouchStart={handleNavWarmup}
           className="relative z-10 md:h-full"
         >
-          <div className="px-2.5 py-2.5 sm:px-3.5 sm:py-3 md:px-2.5 md:py-8 md:h-full md:flex md:flex-col md:justify-center">
-            <div className="grid grid-cols-5 items-center gap-1.5 sm:gap-2.5 md:grid-cols-1 md:items-stretch md:gap-5">
+          <div className="px-2 py-2.5 sm:px-3.5 sm:py-3 md:px-2 md:py-8 md:h-full md:flex md:flex-col md:justify-center">
+            <div className="grid grid-cols-5 items-center gap-1 sm:gap-2.5 md:grid-cols-1 md:items-stretch md:gap-5">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -427,7 +427,7 @@ const BottomNav = () => {
                     onClick={item.onClick}
                     data-track="bottom_nav_click"
                     data-track-destino={item.id}
-                    className={`min-h-[64px] sm:min-h-[70px] md:min-h-[74px] flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 sm:px-2.5 md:py-4 rounded-2xl transition-all active:scale-95 touch-manipulation cursor-pointer ${
+                    className={`min-h-[64px] sm:min-h-[70px] md:min-h-[74px] flex flex-col items-center justify-center gap-1.5 py-2.5 px-0.5 sm:px-2 md:py-4 rounded-2xl transition-all active:scale-95 touch-manipulation cursor-pointer ${
                       item.active
                         ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30 font-semibold'
                         : 'text-white/65 hover:text-white hover:bg-white/5'
@@ -438,7 +438,7 @@ const BottomNav = () => {
                       className="w-7 h-7 sm:w-[30px] sm:h-[30px] shrink-0"
                       strokeWidth={item.active ? 2.1 : 1.75}
                     />
-                    <span className="font-body text-[11px] sm:text-[12px] md:text-[11.5px] leading-tight text-center truncate max-w-full">
+                    <span className="font-body text-[10px] xs:text-[10.5px] sm:text-[12px] md:text-[11px] leading-tight text-center whitespace-nowrap">
                       {item.label}
                     </span>
                   </button>
