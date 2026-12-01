@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - start_vite_server
   workflow_dispatch:
 
 permissions:
