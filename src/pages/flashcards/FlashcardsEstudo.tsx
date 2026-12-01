@@ -390,16 +390,16 @@ const FlashcardsEstudo = () => {
           )}
 
           {atual && (
-            <div className="relative w-full min-h-[380px] sm:min-h-[440px] h-[54dvh] max-h-[540px]">
+            <div className="relative w-full">
               {/* Efeito de pilha em estilo dark glassmorphism (cards no fundo) */}
               {cards[idx + 2] && (
                 <div 
-                  className="absolute inset-0 rounded-[32px] border pointer-events-none transition-all duration-300"
+                  className="absolute inset-x-0 top-0 h-[380px] sm:h-[430px] rounded-[32px] border pointer-events-none transition-all duration-300"
                   style={{
                     borderColor: 'rgba(63, 63, 70, 0.4)',
                     transform: 'translateY(16px) scale(0.92)',
                     opacity: 0.4,
-                    zIndex: 1,
+                    zIndex: 0,
                     background: 'linear-gradient(160deg, #18181b 0%, #09090b 100%)',
                     boxShadow: '0 10px 30px rgba(0,0,0,0.8)',
                   }}
@@ -407,29 +407,31 @@ const FlashcardsEstudo = () => {
               )}
               {cards[idx + 1] && (
                 <div 
-                  className="absolute inset-0 rounded-[32px] border pointer-events-none transition-all duration-300"
+                  className="absolute inset-x-0 top-0 h-[380px] sm:h-[430px] rounded-[32px] border pointer-events-none transition-all duration-300"
                   style={{
                     borderColor: 'rgba(63, 63, 70, 0.6)',
                     transform: 'translateY(8px) scale(0.96)',
                     opacity: 0.7,
-                    zIndex: 2,
+                    zIndex: 1,
                     background: 'linear-gradient(160deg, #27272a 0%, #18181b 100%)',
                     boxShadow: '0 14px 40px rgba(0,0,0,0.7)',
                   }}
                 />
               )}
 
-              <Flashcard3D
-                key={atual.id}
-                atual={atual}
-                idx={idx}
-                virado={virado}
-                onVirar={virar}
-                onResponder={responder}
-                exitDirection={exitDirection}
-                accent={cardAccent}
-                areaNome={areaNome}
-              />
+              <div className="relative z-10">
+                <Flashcard3D
+                  key={atual.id}
+                  atual={atual}
+                  idx={idx}
+                  virado={virado}
+                  onVirar={virar}
+                  onResponder={responder}
+                  exitDirection={exitDirection}
+                  accent={cardAccent}
+                  areaNome={areaNome}
+                />
+              </div>
             </div>
           )}
         </div>
