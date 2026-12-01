@@ -98,7 +98,8 @@ jobs:
             const fs = require('fs');
             const p = 'capacitor.config.ts';
             let s = fs.readFileSync(p, 'utf8');
-            s = s.replace(/\s*server:\s*{[\s\S]*?},?\n/, '\n');
+            s = s.replace(/\s*\.\.\.\(CAPACITOR_SERVER_URL[\s\S]*?:\s*\{\}\),?\r?\n/, '\n');
+            s = s.replace(/^\s*server:\s*\{[\s\S]*?\},?\r?\n/m, '');
             fs.writeFileSync(p, s);
             console.log('capacitor.config.ts sanitized for release');
           "
@@ -116,6 +117,10 @@ jobs:
           bun run build
           if [ ! -f dist/index.html ]; then
             node scripts/prepare-dist.mjs
+          fi
+          if ! grep -q '<script type="module"' dist/index.html; then
+            echo "::error::dist/index.html está sem <script type=\"module\"> — abortando para evitar APK em tela preta!"
+            exit 1
           fi
 
       - name: Strip precompressed assets (safety net for native)
