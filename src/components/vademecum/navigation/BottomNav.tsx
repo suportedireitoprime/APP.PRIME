@@ -6,7 +6,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Home,
   Target,
-  Gavel,
   NotebookPen,
   Brain,
   GraduationCap,
@@ -17,6 +16,8 @@ import {
   ListChecks,
   FileText,
   Video,
+  Headphones,
+  Sparkles,
 } from 'lucide-react';
 
 import { haptic } from '@/lib/nativeHaptics';
@@ -58,7 +59,12 @@ const RESUMOS_ITENS: SheetNavItem[] = [
   { id: 'mapas-mentais', label: 'Mapas Mentais', desc: 'Esquemas visuais para revisão rápida', to: '/mapas-mentais', icon: Brain, colorClass: 'text-violet-400' },
 ];
 
-type SheetAreaKey = 'aulas' | 'praticar' | 'resumos';
+const AUDIO_ITENS: SheetNavItem[] = [
+  { id: 'audioaulas', label: 'Áudio Aulas', desc: 'Explicações jurídicas em áudio por tema', to: '/audioaulas', icon: Headphones, colorClass: 'text-rose-400' },
+  { id: 'pilulas', label: 'Pílulas', desc: 'Áudios curtos e objetivos para revisão rápida', to: '/pilulas', icon: Sparkles, colorClass: 'text-amber-400' },
+];
+
+type SheetAreaKey = 'aulas' | 'praticar' | 'resumos' | 'audio';
 
 interface SheetNavItem {
   id: string;
@@ -211,6 +217,7 @@ const BottomNav = () => {
   const [aulasOpen, setAulasOpen] = useState(false);
   const [praticarOpen, setPraticarOpen] = useState(false);
   const [resumosOpen, setResumosOpen] = useState(false);
+  const [audioOpen, setAudioOpen] = useState(false);
   const [sideMenuOpen, setSideMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -259,6 +266,7 @@ const BottomNav = () => {
     setAulasOpen(false);
     setPraticarOpen(false);
     setResumosOpen(false);
+    setAudioOpen(false);
   }, [path]);
 
   useEffect(() => {
@@ -296,11 +304,10 @@ const BottomNav = () => {
     path.startsWith('/lei-seca') ||
     path.startsWith('/licoes');
 
-  const isFerramentasActive =
-    !aulasOpen &&
-    !praticarOpen &&
-    !resumosOpen &&
-    path.startsWith('/ferramentas');
+  const isAudioActive =
+    audioOpen ||
+    path.startsWith('/audioaulas') ||
+    path.startsWith('/pilulas');
 
   const isResumosActive =
     resumosOpen ||
@@ -315,13 +322,14 @@ const BottomNav = () => {
     !praticarOpen &&
     !resumosOpen &&
     !aulasOpen &&
-    !isFerramentasActive;
+    !audioOpen;
 
   const navigateFromSheet = (_area: SheetAreaKey, item: SheetNavItem) => {
     haptic.selection();
     setAulasOpen(false);
     setPraticarOpen(false);
     setResumosOpen(false);
+    setAudioOpen(false);
     startTransition(() => navigate(item.to));
   };
 
@@ -337,6 +345,7 @@ const BottomNav = () => {
         setAulasOpen(false);
         setPraticarOpen(false);
         setResumosOpen(false);
+        setAudioOpen(false);
         if (path !== '/') startTransition(() => navigate('/'));
       },
     },
@@ -351,6 +360,7 @@ const BottomNav = () => {
         haptic.selection();
         setPraticarOpen(false);
         setResumosOpen(false);
+        setAudioOpen(false);
         setAulasOpen((prev) => !prev);
       },
     },
@@ -364,6 +374,7 @@ const BottomNav = () => {
         haptic.selection();
         setAulasOpen(false);
         setResumosOpen(false);
+        setAudioOpen(false);
         setPraticarOpen((prev) => !prev);
       },
     },
@@ -377,22 +388,22 @@ const BottomNav = () => {
         haptic.selection();
         setAulasOpen(false);
         setPraticarOpen(false);
+        setAudioOpen(false);
         setResumosOpen((prev) => !prev);
       },
     },
     {
-      id: 'ferramentas',
-      label: 'Ferramentas',
-      ariaLabel: 'Ferramentas',
-      icon: Gavel,
-      active: isFerramentasActive,
-      prefetch: 'ferramentas' as PrefetchKey,
+      id: 'audio',
+      label: 'Áudio',
+      ariaLabel: 'Áudio Aulas e Pílulas',
+      icon: Headphones,
+      active: isAudioActive,
       onClick: () => {
         haptic.selection();
         setAulasOpen(false);
         setPraticarOpen(false);
         setResumosOpen(false);
-        startTransition(() => navigate('/ferramentas'));
+        setAudioOpen((prev) => !prev);
       },
     },
   ];
@@ -479,6 +490,17 @@ const BottomNav = () => {
         tip="Inclui Resumos Conceituais, Método Cornell, Método Feynman e Mapas Mentais para revisão rápida antes das provas."
         items={RESUMOS_ITENS}
         onClose={() => setResumosOpen(false)}
+        onSelect={navigateFromSheet}
+      />
+
+      <BottomNavAreaSheet
+        open={audioOpen}
+        area="audio"
+        title="Áudio"
+        subtitle="Estude ouvindo onde estiver"
+        tip="Reúne Áudio Aulas completas por disciplina e Pílulas em áudio para revisão rápida no dia a dia."
+        items={AUDIO_ITENS}
+        onClose={() => setAudioOpen(false)}
         onSelect={navigateFromSheet}
       />
 

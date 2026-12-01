@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, Suspense, useCallback } from 'react';
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Scale, BookOpen, Speech, MessageCircle, Headphones, Sparkles, ChevronRight } from 'lucide-react';
+import { Scale, BookOpen, Speech, MessageCircle, ChevronRight } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeEmAltaCardsCarousel from '@/components/vademecum/home/carousel/HomeEmAltaCardsCarousel';
+import HomeFerramentasCarousel from '@/components/vademecum/home/carousel/HomeFerramentasCarousel';
 import HomeNoticiasCarousel from '@/components/vademecum/home/HomeNoticiasCarousel';
 const HomeAnimacoesCarousel = lazyWithRetry(() => import('@/components/animacoes/HomeAnimacoesCarousel'));
 
@@ -154,36 +155,8 @@ const IndexMobile = () => {
             {/* Carrossel de Notícias Jurídicas */}
             <HomeNoticiasCarousel />
 
-            {/* Atalhos rápidos abaixo do carrossel de Notícias */}
-            <section className="flex flex-col gap-2.5">
-              <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-                {[
-                  { id: 'audioaulas-atalho', label: 'Audioaulas', route: '/audioaulas', icon: Headphones },
-                  { id: 'pilulas-atalho', label: 'Pílulas', route: '/pilulas', icon: Sparkles },
-                ].map(({ id, label, route, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      haptic.selection();
-                      navigate(route);
-                    }}
-                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon
-                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-[#E11D48] shrink-0 transition-transform duration-300 group-hover:scale-105"
-                        strokeWidth={1.6}
-                      />
-                      <span className="font-card text-foreground font-semibold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug truncate">
-                        {label}
-                      </span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </button>
-                ))}
-              </div>
-            </section>
+            {/* Carrossel centralizado com todas as funções de Ferramentas */}
+            <HomeFerramentasCarousel />
 
             {/* Carrossel de Animações Jurídicas depois de Legislação 360° */}
             <Suspense fallback={null}>
