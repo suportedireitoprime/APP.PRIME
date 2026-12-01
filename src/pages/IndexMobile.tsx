@@ -96,64 +96,54 @@ const IndexMobile = () => {
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
 
-            {/* Carrossel de Notícias Jurídicas antes de Legislação 360° */}
-            <HomeNoticiasCarousel />
-
-            {/* Seção Em Alta abaixo de Animações Jurídicas */}
-            <section className="flex flex-col gap-3">
+            {/* Seção Em Alta antes de Notícias */}
+            <section className="flex flex-col gap-2.5">
               <HomeSectionHeader title="EM ALTA" />
 
-              {/* Linha 1: Vade Mecum e Biblioteca lado a lado em tamanho grande */}
+              {/* Linha 1: Vade Mecum e Biblioteca compactos em vermelho */}
               <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptic.selection();
-                    navigate('/vade-mecum');
-                  }}
-                  className="group relative flex flex-col justify-between w-full min-h-[118px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm hover:shadow-xl active:scale-[0.98] transition-all duration-300 text-left overflow-hidden"
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <Scale
-                      className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-[#E11D48] shrink-0 transition-transform duration-300 group-hover:scale-105"
-                      strokeWidth={1.5}
-                    />
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </div>
-                  <div className="mt-auto pt-2">
-                    <p className="font-card text-foreground font-semibold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug line-clamp-1">
-                      Vade Mecum
-                    </p>
-                    <p className="font-body text-muted-foreground text-[11px] sm:text-[11.5px] leading-tight line-clamp-1 mt-0.5">
-                      Legislação atualizada
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptic.selection();
-                    navigate('/bibliotecas');
-                  }}
-                  className="group relative flex flex-col justify-between w-full min-h-[118px] sm:min-h-[124px] p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm hover:shadow-xl active:scale-[0.98] transition-all duration-300 text-left overflow-hidden"
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <BookOpen
-                      className="w-7 h-7 sm:w-[30px] sm:h-[30px] text-[#E11D48] shrink-0 transition-transform duration-300 group-hover:scale-105"
-                      strokeWidth={1.5}
-                    />
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </div>
-                  <div className="mt-auto pt-2">
-                    <p className="font-card text-foreground font-semibold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug line-clamp-1">
-                      Biblioteca
-                    </p>
-                    <p className="font-body text-muted-foreground text-[11px] sm:text-[11.5px] leading-tight line-clamp-1 mt-0.5">
-                      Acervo jurídico completo
-                    </p>
-                  </div>
-                </button>
+                {[
+                  {
+                    id: 'vade-mecum-atalho',
+                    label: 'Vade Mecum',
+                    sub: 'Legislação atualizada',
+                    route: '/vade-mecum',
+                    icon: Scale,
+                  },
+                  {
+                    id: 'biblioteca-atalho',
+                    label: 'Biblioteca',
+                    sub: 'Acervo jurídico',
+                    route: '/bibliotecas',
+                    icon: BookOpen,
+                  },
+                ].map(({ id, label, sub, route, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      haptic.selection();
+                      navigate(route);
+                    }}
+                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#DC2626] via-[#B91C1C] to-[#991B1B] hover:from-[#EF4444] hover:to-[#B91C1C] border border-red-400/35 shadow-lg shadow-red-950/35 active:scale-[0.98] transition-all duration-200 text-left overflow-hidden cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white shrink-0 transition-transform duration-200 group-hover:scale-105"
+                        strokeWidth={1.9}
+                      />
+                      <div className="min-w-0">
+                        <p className="font-card text-white font-bold text-[13.5px] sm:text-[14.5px] tracking-[-0.01em] leading-tight truncate">
+                          {label}
+                        </p>
+                        <p className="font-body text-red-100/85 text-[10.5px] leading-tight truncate mt-0.5">
+                          {sub}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-white/85 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </button>
+                ))}
               </div>
 
               {/* Linha 2: Me Explique e Chat compactos */}
@@ -169,7 +159,7 @@ const IndexMobile = () => {
                       haptic.selection();
                       navigate(route);
                     }}
-                    className="group relative flex items-center justify-between w-full min-h-[68px] sm:min-h-[72px] px-3.5 sm:px-4 py-3 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden"
+                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
@@ -198,7 +188,7 @@ const IndexMobile = () => {
                       haptic.selection();
                       navigate(route);
                     }}
-                    className="group relative flex items-center justify-between w-full min-h-[68px] sm:min-h-[72px] px-3.5 sm:px-4 py-3 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden"
+                    className="group relative flex items-center justify-between w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-rose-500/40 shadow-sm active:scale-[0.98] transition-all duration-300 text-left overflow-hidden cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
@@ -214,6 +204,9 @@ const IndexMobile = () => {
                 ))}
               </div>
             </section>
+
+            {/* Carrossel de Notícias Jurídicas */}
+            <HomeNoticiasCarousel />
 
             {/* Carrossel de Animações Jurídicas depois de Legislação 360° */}
             <Suspense fallback={null}>
