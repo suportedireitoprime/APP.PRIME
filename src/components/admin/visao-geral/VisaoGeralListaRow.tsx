@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { formatarDuracao } from '@/lib/rotaFuncoes';
 import type { CardId, Row } from './visaoGeralTypes';
 import {
+  PlatformBadge,
   ProviderTag,
   formatPlanoTag,
   formatStatusPt,
@@ -202,11 +203,12 @@ export function VisaoGeralListaRow({ row: r, open, isNew, onSelect }: VisaoGeral
           )}
         </div>
 
-        {/* Linha 4: Rodapé compacto com provedor + dossiê de uso */}
-        {(r.provider || isOnlineView || r.googleId) && (
+        {/* Linha 4: Rodapé compacto com provedor + origem (Apple/Android/Web) + dossiê de uso */}
+        {(r.provider || r.platform || isOnlineView || r.googleId) && (
           <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-border/40">
-            <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
               <ProviderTag provider={r.provider} />
+              <PlatformBadge platform={r.platform} deviceDetail={r.deviceDetail} />
               {r.googleId && (
                 <span
                   className="text-[9.5px] text-muted-foreground/60 uppercase truncate max-w-[110px]"

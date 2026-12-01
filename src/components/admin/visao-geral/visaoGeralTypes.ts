@@ -23,6 +23,8 @@ export interface Row {
   userId?: string | null;
   email?: string | null;
   provider?: string | null;
+  platform?: 'ios' | 'android' | 'web' | string | null;
+  deviceDetail?: string | null;
   acessos?: number | null;
   tempo_tela?: number | null;
   avatarUrl?: string | null;

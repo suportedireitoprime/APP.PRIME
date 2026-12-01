@@ -1550,7 +1550,7 @@ export function AdminHojeCards() {
           (id === 'paywall' || id === 'viu_planos')
             ? supabase.from('app_events').select('user_id, email, created_at').in('event_name', id === 'viu_planos' ? ['trial_click', 'checkout_pix_gerado', 'checkout_cc_enviado', 'checkout_cc_recusado', 'checkout_cc_aprovado'] : ['assinatura_aberta', 'paywall_view', 'trial_click']).in('user_id', ids).gte('created_at', minD.toISOString()).lt('created_at', maxD.toISOString())
             : Promise.resolve({ data: [] }),
-          supabase.from('user_sessions').select('user_id, initial_route, started_at').in('user_id', ids).gte('started_at', minD.toISOString()).lt('started_at', maxD.toISOString()),
+          supabase.from('user_sessions').select('user_id, initial_route, started_at, platform, user_agent').in('user_id', ids).gte('started_at', minD.toISOString()).lt('started_at', maxD.toISOString()).order('started_at', { ascending: false }),
           supabase.from('profiles').select('id, created_at, faixa_etaria, is_premium, avatar_url, display_name, email').in('id', ids),
           supabase.from('asaas_subscriptions').select('user_id, plano, status, expires_at, started_at, created_at').in('user_id', ids),
           supabase.from('play_subscriptions').select('user_id, product_id, status, expires_at, created_at').in('user_id', ids),
@@ -1733,6 +1733,46 @@ export function AdminHojeCards() {
         
         const tempoMap = new Map<string, number>();
         const acessosMap = new Map<string, number>();
+        const platformMap = new Map<string, { platform: string; deviceDetail: string | null }>();
+
+        const parseDeviceDetail = (ua?: string | null): string | null => {
+          if (!ua) return null;
+          const capMatch = ua.match(/\[Device:\s*([^\]]+)\]/i);
+          if (capMatch?.[1]) return capMatch[1].trim().slice(0, 28);
+          const androidModel = ua.match(/Android\s+[\d.]+[^;]*;\s*([^;)]+?)(?:\s+Build\/|;|\))/i);
+          if (androidModel?.[1] && !/^K$/i.test(androidModel[1].trim())) {
+            return androidModel[1].trim().slice(0, 24);
+          }
+          if (/iPhone/i.test(ua)) return 'iPhone';
+          if (/iPad/i.test(ua)) return 'iPad';
+          if (/Android/i.test(ua)) return 'Android';
+          if (/Windows/i.test(ua)) return 'Windows';
+          if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
+          if (/Linux/i.test(ua)) return 'Linux';
+          return null;
+        };
+
+        if (userSessionsPeriodo) {
+          (userSessionsPeriodo as any[]).forEach((s) => {
+            if (!s.user_id || platformMap.has(s.user_id)) return;
+            if (s.platform) {
+              platformMap.set(s.user_id, {
+                platform: String(s.platform).toLowerCase(),
+                deviceDetail: parseDeviceDetail(s.user_agent),
+              });
+            }
+          });
+        }
+        (appleSubs || []).forEach((s: any) => {
+          if (s.user_id && !platformMap.has(s.user_id)) {
+            platformMap.set(s.user_id, { platform: 'ios', deviceDetail: 'App Store' });
+          }
+        });
+        (playSubs || []).forEach((s: any) => {
+          if (s.user_id && !platformMap.has(s.user_id)) {
+            platformMap.set(s.user_id, { platform: 'android', deviceDetail: 'Google Play' });
+          }
+        });
 
         if (acts) {
           const logsByUser: Record<string, string[]> = {};
@@ -1814,9 +1854,12 @@ export function AdminHojeCards() {
               finalPlanValue = finalPlanValue || PRECO_VITALICIO;
             }
 
+            const platInfo = platformMap.get(rUid);
             return { 
               ...r, 
               provider: rProv,
+              platform: r.platform || platInfo?.platform || null,
+              deviceDetail: r.deviceDetail || platInfo?.deviceDetail || null,
               avatarUrl: finalAvatar,
               funcaoPreferida: mapFav.get(rUid),
               tempo_tela: tempoMap.get(rUid) || null,

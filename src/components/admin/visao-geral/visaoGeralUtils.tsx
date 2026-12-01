@@ -1,4 +1,4 @@
-import { Mail, Timer } from 'lucide-react';
+import { Globe, Mail, Smartphone, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CardId, Seen } from './visaoGeralTypes';
 
@@ -205,6 +205,56 @@ export const ProviderTag = ({ provider }: { provider?: string | null }) => {
     >
       {cfg.node}
       {cfg.label}
+    </span>
+  );
+};
+
+export const PlatformBadge = ({
+  platform,
+  deviceDetail,
+}: {
+  platform?: string | null;
+  deviceDetail?: string | null;
+}) => {
+  if (!platform) return null;
+  const p = platform.toLowerCase();
+
+  const cfg =
+    p === 'ios'
+      ? {
+          label: 'App Apple',
+          cls: 'bg-zinc-500/15 text-zinc-200 border-zinc-400/30',
+          icon: (
+            <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current shrink-0">
+              <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.43.987 3.96.948 1.565-.027 2.613-1.508 3.611-2.973 1.157-1.69 1.636-3.327 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.56-1.702z" />
+            </svg>
+          ),
+        }
+      : p === 'android'
+        ? {
+            label: 'App Android',
+            cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+            icon: <Smartphone className="w-3 h-3 shrink-0" />,
+          }
+        : {
+            label: 'Web (Fora do App)',
+            cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+            icon: <Globe className="w-3 h-3 shrink-0" />,
+          };
+
+  return (
+    <span
+      title={deviceDetail ? `${cfg.label} • ${deviceDetail}` : cfg.label}
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full border px-2 py-[2px] font-body text-[10px] font-medium shrink-0',
+        cfg.cls,
+      )}
+    >
+      {cfg.icon}
+      <span>
+        {cfg.label}
+        {deviceDetail ? ` · ${deviceDetail}` : ''}
+      </span>
     </span>
   );
 };
