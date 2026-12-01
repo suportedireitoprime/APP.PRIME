@@ -321,3 +321,19 @@ export const prefetchFlashcardsDashboard = async (queryClient: any) => {
     },
   });
 };
+
+/** Busca flashcards utilizando o índice GIN FTS (`idx_fc_cards_pergunta_fts`) em português. */
+export const searchFlashcardsByPergunta = async (
+  query: string,
+  limit = 30
+): Promise<FlashcardCard[]> => {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+  const { data, error } = await supabase
+    .from('flashcards_cards')
+    .select('id, area, tema, subtema, pergunta, resposta, exemplo, base_legal, dica, reforco_conteudo, artigo_numero, resumo_ia')
+    .textSearch('pergunta', trimmed, { config: 'portuguese', type: 'websearch' })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []).map((row) => ({ ...row, status: null, tipo: null })) as FlashcardCard[];
+};

@@ -17,7 +17,7 @@ import {
   FileText,
   Video,
   Headphones,
-  Sparkles,
+  Pill,
   BookOpen,
   BookMarked,
 } from 'lucide-react';
@@ -63,7 +63,7 @@ const RESUMOS_ITENS: SheetNavItem[] = [
 
 const AUDIO_ITENS: SheetNavItem[] = [
   { id: 'audioaulas', label: 'Áudio Aulas', desc: 'Explicações jurídicas em áudio por tema', to: '/audioaulas', icon: Headphones, colorClass: 'text-rose-400' },
-  { id: 'pilulas', label: 'Pílulas', desc: 'Áudios curtos e objetivos para revisão rápida', to: '/pilulas', icon: Sparkles, colorClass: 'text-amber-400' },
+  { id: 'pilulas', label: 'Pílulas', desc: 'Áudios curtos e objetivos para revisão rápida', to: '/pilulas', icon: Pill, colorClass: 'text-amber-400' },
   { id: 'audiobooks', label: 'Audiobooks', desc: 'Livros jurídicos e obras clássicas narradas', to: '/audiobooks', icon: BookOpen, colorClass: 'text-sky-400' },
   { id: 'resumos-livros', label: 'Resumos de Livros', desc: 'Resumos narrados e comentados dos clássicos', to: '/bibliotecas/classicos', icon: BookMarked, colorClass: 'text-emerald-400' },
 ];
