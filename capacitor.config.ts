@@ -52,7 +52,7 @@ const config: CapacitorConfig = {
       // padrão do Capacitor para não conflitar com a nossa View Injetada)
       launchShowDuration: 0,
       launchFadeOutDuration: 300,
-      launchAutoHide: false,
+      launchAutoHide: true,
       backgroundColor: '#0D0D0D',
       androidSplashResourceName: 'splash',
       showSpinner: false,

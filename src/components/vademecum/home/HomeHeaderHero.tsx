@@ -78,9 +78,9 @@ const HomeHeaderHero = ({
 
   return (
     <>
-      {/* Shell sólido, opaco e com blindagem contra culling e overscroll — proporção nobre e elegante */}
+      {/* Shell sólido, opaco e com blindagem contra culling e overscroll — 100% mesma altura do VadeMecumHero */}
       <div
-        className="bg-hero-panel relative overflow-hidden rounded-b-[30px] xs:rounded-b-[34px] sm:rounded-b-[38px] shadow-2xl shadow-black/60 pt-[var(--sai-top,env(safe-area-inset-top,0px))] flex flex-col justify-between z-20 min-h-[290px] xs:min-h-[310px] sm:min-h-[335px] md:min-h-[360px] lg:min-h-[380px]"
+        className="bg-hero-panel relative overflow-hidden rounded-b-[28px] xs:rounded-b-[32px] sm:rounded-b-[36px] shadow-2xl shadow-black/60 pt-[var(--sai-top,env(safe-area-inset-top,0px))] flex flex-col justify-between z-20 min-h-[255px] xs:min-h-[270px] sm:min-h-[290px]"
         style={{
           transform: "translateZ(0)",
           backgroundColor: "#050505",
@@ -144,18 +144,18 @@ const HomeHeaderHero = ({
           </div>
         </header>
 
-        {/* Conteúdo: Logo à esquerda e Card de Status à direita — altura e respiro generosos */}
-        <div className="relative z-10 pt-3.5 xs:pt-4 sm:pt-5 md:pt-6 flex flex-col justify-start min-h-[145px] xs:min-h-[158px] sm:min-h-[175px] md:min-h-[190px]">
+        {/* Conteúdo: Logo à esquerda e Card de Status à direita — calibrado para 255px */}
+        <div className="relative z-10 pt-2.5 xs:pt-3 sm:pt-4 flex flex-col justify-start min-h-[115px] xs:min-h-[125px] sm:min-h-[140px]">
           <div className="flex items-start justify-between gap-3 px-3.5 sm:px-5 md:px-6">
             <HomeBrandBanner />
-            <div className="relative z-10 w-[135px] xs:w-[150px] sm:w-[170px] shrink-0 pt-[48px] xs:pt-[54px] sm:pt-[60px] pr-1 sm:pr-2 empty:hidden">
+            <div className="relative z-10 w-[135px] xs:w-[150px] sm:w-[170px] shrink-0 pt-[44px] xs:pt-[48px] sm:pt-[54px] pr-1 sm:pr-2 empty:hidden">
               <HomeTrialCard />
             </div>
           </div>
         </div>
 
         {/* Barra de Busca Global Minimalista */}
-        <div className="relative z-10 px-4 sm:px-6 md:px-8 mt-3 xs:mt-3.5 sm:mt-4 pb-3.5 xs:pb-4 sm:pb-5">
+        <div className="relative z-10 px-4 sm:px-6 md:px-8 mt-2 xs:mt-2.5 sm:mt-3 pb-3 xs:pb-3.5 sm:pb-4">
           <button
             type="button"
             onClick={() => {

@@ -10,6 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:background="@android:color/transparent"
         android:orientation="vertical"
         android:gravity="center">
 
@@ -18,6 +19,7 @@
             android:layout_width="160dp"
             android:layout_height="160dp"
             android:layout_marginBottom="32dp"
+            android:background="@android:color/transparent"
             android:src="@drawable/splash"
             android:scaleType="fitCenter" />
 
@@ -25,6 +27,7 @@
             android:id="@+id/splash_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
             android:text="Estudos Jurídicos"
             android:textColor="#FFFFFF"
             android:textSize="36sp"
@@ -35,6 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:background="@android:color/transparent"
             android:text="USO PROFISSIONAL"
             android:textColor="#E6FFFFFF"
             android:textSize="12sp"

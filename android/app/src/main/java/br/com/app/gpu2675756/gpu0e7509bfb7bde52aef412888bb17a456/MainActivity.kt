@@ -70,39 +70,39 @@ class MainActivity : BridgeActivity() {
         val root = findViewById<ViewGroup>(android.R.id.content)
         val splashView = LayoutInflater.from(this).inflate(R.layout.activity_splash_custom, root, false)
         root.addView(splashView)
+        splashView.bringToFront()
 
         val logo = splashView.findViewById<ImageView>(R.id.splash_logo)
         val title = splashView.findViewById<TextView>(R.id.splash_title)
         val subtitle = splashView.findViewById<TextView>(R.id.splash_subtitle)
 
-        // Inicial: invisível e posicionado
-        logo.alpha = 0f
-        logo.scaleX = 0.5f
-        logo.scaleY = 0.5f
+        // Inicial: logo já visível no frame 0 (evita tela preta vazia na abertura)
+        logo.alpha = 1f
+        logo.scaleX = 0.9f
+        logo.scaleY = 0.9f
 
         title.alpha = 0f
-        title.translationY = 50f
+        title.translationY = 30f
 
         subtitle.alpha = 0f
-        subtitle.translationY = 50f
+        subtitle.translationY = 30f
 
-        // Animadores (Logo escala + fade)
-        val logoFade = ObjectAnimator.ofFloat(logo, View.ALPHA, 0f, 1f)
-        val logoScaleX = ObjectAnimator.ofFloat(logo, View.SCALE_X, 0.5f, 1.05f, 1f)
-        val logoScaleY = ObjectAnimator.ofFloat(logo, View.SCALE_Y, 0.5f, 1.05f, 1f)
+        // Animadores (Logo escala suavemente até 1.0)
+        val logoScaleX = ObjectAnimator.ofFloat(logo, View.SCALE_X, 0.9f, 1.04f, 1f)
+        val logoScaleY = ObjectAnimator.ofFloat(logo, View.SCALE_Y, 0.9f, 1.04f, 1f)
         
         // Animadores (Título sobe)
         val titleFade = ObjectAnimator.ofFloat(title, View.ALPHA, 0f, 1f)
-        val titleMove = ObjectAnimator.ofFloat(title, View.TRANSLATION_Y, 50f, 0f)
+        val titleMove = ObjectAnimator.ofFloat(title, View.TRANSLATION_Y, 30f, 0f)
 
         // Animadores (Subtítulo sobe)
         val subFade = ObjectAnimator.ofFloat(subtitle, View.ALPHA, 0f, 1f)
-        val subMove = ObjectAnimator.ofFloat(subtitle, View.TRANSLATION_Y, 50f, 0f)
+        val subMove = ObjectAnimator.ofFloat(subtitle, View.TRANSLATION_Y, 30f, 0f)
 
         val set = AnimatorSet()
-        set.play(logoFade).with(logoScaleX).with(logoScaleY)
-        set.play(titleFade).with(titleMove).after(300)
-        set.play(subFade).with(subMove).after(600)
+        set.play(logoScaleX).with(logoScaleY)
+        set.play(titleFade).with(titleMove).after(180)
+        set.play(subFade).with(subMove).after(360)
 
         set.duration = 800
         set.interpolator = DecelerateInterpolator()

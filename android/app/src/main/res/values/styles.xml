@@ -14,7 +14,6 @@
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">#0D0F12</item>
         <item name="android:colorBackground">#0D0F12</item>
-        <item name="android:background">#0D0F12</item>
     </style>
 
 
