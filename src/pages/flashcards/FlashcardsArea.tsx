@@ -1,5 +1,4 @@
 // @ts-nocheck
-import { ModalTemasMateriaFullscreen } from '@/components/flashcards/ModalTemasMateriaFullscreen';
 import { useEffect, useMemo, useState, useRef, useCallback, lazy, Suspense } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -794,42 +793,27 @@ const FlashcardsArea = () => {
 
   const [filtroAberto, setFiltroAberto] = useState(false);
 
-  // Modal Fullscreen dos Temas da Matéria Selecionada
-  const [materiaModal, setMateriaModal] = useState<typeof materiasComTemas[0] | null>(null);
-  const [isModalTemasOpen, setIsModalTemasOpen] = useState(false);
-
   // Bottom Sheet Pedagógico: Ordem Cronológica de Estudos
   const [lockedMateriaTarget, setLockedMateriaTarget] = useState<typeof materiasComTemas[0] | null>(null);
   const [isOrdemCronologicaOpen, setIsOrdemCronologicaOpen] = useState(false);
 
   const openMateriaTemas = useCallback((mat: typeof materiasComTemas[0]) => {
-    try { haptic.selection(); } catch {}
-    setMateriaModal(mat);
-    setIsModalTemasOpen(true);
-  }, []);
-
-  const handleSelectTemaNoModal = useCallback(
-    (tema: any) => {
-      if (tema.isLocked) {
-        try { haptic.impact('medium'); } catch {}
-        setPremiumGateOpen(true);
-        return;
+    try { haptic.light(); } catch {}
+    const canonicalArea = officialFlashcardArea || area?.nome || effectiveAreaName;
+    const matTitulo = mat?.titulo ? mat.titulo.replace(/^\d+[\.\-\s_:]+/, '').trim() : '';
+    navigate(
+      `/flashcards/estudar?area=${encodeURIComponent(
+        canonicalArea
+      )}&temas=${encodeURIComponent(matTitulo)}&limite=todos&cor=${encodeURIComponent(palette.primary)}`,
+      {
+        state: {
+          from: `/flashcards/area/${slug}`,
+          capaUrl: mat.capaInicial || mat.capaUrl,
+          temaTitulo: matTitulo,
+        },
       }
-      try { haptic.light(); } catch {}
-      setIsModalTemasOpen(false);
-      const canonicalArea = officialFlashcardArea || area?.nome || effectiveAreaName;
-      const matTitulo = materiaModal?.titulo ? materiaModal.titulo.replace(/^\d+[\.\-\s_:]+/, '').trim() : tema.titulo;
-      navigate(
-        `/flashcards/estudar?area=${encodeURIComponent(
-          canonicalArea
-        )}&temas=${encodeURIComponent(matTitulo)}&subtema=${encodeURIComponent(tema.titulo)}&limite=todos&cor=${encodeURIComponent(palette.primary)}`,
-        {
-          state: { from: `/flashcards/area/${slug}`, capaUrl: tema.capaUrl, temaTitulo: tema.titulo },
-        }
-      );
-    },
-    [navigate, officialFlashcardArea, area?.nome, effectiveAreaName, palette.primary, slug, materiaModal]
-  );
+    );
+  }, [navigate, officialFlashcardArea, area?.nome, effectiveAreaName, palette.primary, slug]);
 
   const selectMateria = useCallback((matId: string) => {
     setMateriaAtivaId(matId);
@@ -1101,38 +1085,6 @@ const FlashcardsArea = () => {
         title="Flashcards Exclusivos Prime"
         description="No plano gratuito você tem acesso aos 2 primeiros decks por matéria. Assine o Direito Prime para liberar todos."
         limitHint="2 decks liberados por matéria"
-      />
-
-      {/* Modal Tela Cheia 100% Fiel ao Design (Capa no Topo + Lista de Temas Encadeada com Louros) */}
-      <ModalTemasMateriaFullscreen
-        isOpen={isModalTemasOpen}
-        onClose={() => setIsModalTemasOpen(false)}
-        materia={materiaModal ? {
-          id: materiaModal.id,
-          titulo: materiaModal.titulo,
-          subtitulo: materiaModal.subtitulo,
-          capaUrl: materiaModal.capaInicial || materiaModal.capaUrl,
-          totalCards: materiaModal.totalCards,
-        } : null}
-        todasMaterias={materiasComTemas.map((m) => ({
-          id: m.id,
-          titulo: m.titulo,
-          subtitulo: m.subtitulo,
-          capaUrl: m.capaInicial || m.capaUrl,
-          totalCards: m.totalCards,
-          items: m.items,
-        }))}
-        onSelectMateria={(selected) => {
-          const found = materiasComTemas.find((m) => m.id === selected.id);
-          if (found) {
-            setMateriaModal(found);
-            setMateriaAtivaId(found.id);
-          }
-        }}
-        temas={materiaModal ? materiaModal.items : []}
-        onSelectTema={handleSelectTemaNoModal}
-        areaNome={officialFlashcardArea || area?.nome || effectiveAreaName || 'Direito'}
-        theme={theme}
       />
 
       {/* Bottom Sheet Pedagógico: Ordem Cronológica de Estudos */}
