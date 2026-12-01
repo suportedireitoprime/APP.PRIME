@@ -1,6 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '1099228641135-ercuuds9lvrgel1ilgne82fssucltacv.apps.googleusercontent.com';
+const CAPACITOR_SERVER_URL = process.env.CAPACITOR_SERVER_URL?.trim();
 // OAuth Android atual no google-services.json:
 // 833040915353-gkvhq1b2f4d1aou1mkd1nshhlubgvrdk.apps.googleusercontent.com
 
@@ -11,13 +12,16 @@ const config: CapacitorConfig = {
   appId: 'br.com.app.gpu2675756.gpu0e7509bfb7bde52aef412888bb17a456',
   appName: 'Estudos Jurídicos',
   webDir: 'dist',
-  // ⚡ Hot-reload durante desenvolvimento. REMOVA o bloco `server` inteiro
-  // antes de gerar o AAB de release para que o app rode 100% offline com o
-  // `dist/` embutido (o workflow do GitHub Actions faz isso automaticamente).
-  // server: {
-  //   url: 'http://10.0.2.2:8080',
-  //   cleartext: true,
-  // },
+  // ⚡ Live-reload opcional via env: CAPACITOR_SERVER_URL=http://localhost:8080 (USB com adb reverse)
+  // ou http://10.0.2.2:8080 (emulador). Em release, permanece indefinido para usar `dist/` embutido.
+  ...(CAPACITOR_SERVER_URL
+    ? {
+        server: {
+          url: CAPACITOR_SERVER_URL,
+          cleartext: CAPACITOR_SERVER_URL.startsWith('http://'),
+        },
+      }
+    : {}),
   android: {
     // allowMixedContent removido — hardening. Todas as chamadas usam HTTPS.
     // Debug do WebView desabilitado em release (evita inspeção via chrome://inspect

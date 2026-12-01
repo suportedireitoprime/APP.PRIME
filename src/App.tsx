@@ -148,6 +148,8 @@ function AppWarmupInitializer() {
     scheduleAppWarmup(qc);
     scheduleBackgroundImageWarmup();
     if (Capacitor.isNativePlatform()) {
+      // Notifica o CapgoUpdater imediatamente no mount para evitar Semaphore timeout (10s) no boot.
+      import('@capgo/capacitor-updater').then((m) => m.CapacitorUpdater.notifyAppReady()).catch(() => {});
       import('@/lib/nativo/notificacaoLocalManager').then((m) => {
         void m.registrarCanaisEAcoesLocais();
         void m.agendarRetencaoStreakDiario();

@@ -15,7 +15,8 @@
     "blog:logs": "node scripts/monitor.cjs",
     "blog:adapt": "node scripts/adapt-articles-openrouter.cjs",
     "blog:omniroute": "node scripts/adapt-articles-omniroute.cjs",
-    "optimize-images": "node scripts/optimize-images.cjs"
+    "optimize-images": "node scripts/optimize-images.cjs",
+    "android:usb": "node scripts/android-usb-dev.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
