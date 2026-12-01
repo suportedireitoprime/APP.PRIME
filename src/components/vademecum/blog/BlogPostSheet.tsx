@@ -352,7 +352,6 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
     };
   }, [post?.id]);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
   const toggleLike = async () => {
     if (!post || likeBusy) return;
     setLikeBusy(true);
@@ -408,12 +407,12 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             }
             className={
               inline
-                ? "relative h-full w-full bg-[#0D0D0D] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-xl"
+                ? "relative h-full w-full bg-card border border-border rounded-2xl flex flex-col overflow-hidden shadow-xl"
                 : post.html_url
                   ? "fixed inset-0 z-50 bg-[#09090B] flex flex-col overflow-hidden pb-[var(--sai-bottom,env(safe-area-inset-bottom,0px))]"
                   : isDesktop
-                    ? "fixed z-50 inset-x-0 mx-auto top-[3vh] bottom-[3vh] bg-[#0D0D0D] border border-white/10 rounded-3xl flex flex-col w-[960px] max-w-[94vw] shadow-2xl overflow-hidden"
-                    : "fixed inset-0 z-50 bg-[#0D0D0D] flex flex-col overflow-hidden pb-[var(--sai-bottom,env(safe-area-inset-bottom,0px))]"
+                    ? "fixed z-50 inset-x-0 mx-auto top-[4vh] bottom-0 bg-card border border-b-0 border-border rounded-t-2xl flex flex-col w-[1080px] max-w-[94vw] shadow-2xl overflow-hidden 2xl:w-[1200px]"
+                    : "fixed inset-x-0 bottom-0 z-50 h-[90vh] bg-card rounded-t-3xl flex flex-col overflow-hidden shadow-2xl mx-auto max-w-3xl pb-[var(--sai-bottom,0px)]"
             }
           >
             {post.html_url ? (
@@ -477,195 +476,159 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 </div>
               </div>
             ) : (
-            <div className="flex flex-col h-full w-full">
-              {/* Barra superior sticky com progresso de leitura */}
-              <header className="relative shrink-0 z-20 flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.5rem+var(--sai-top,env(safe-area-inset-top,0px)))] pb-2.5 bg-[#0D0D0D]/95 backdrop-blur-md border-b border-white/10">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <button
-                    type="button"
-                    onClick={handleClose}
-                    aria-label="Voltar"
-                    className="w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white active:scale-95 transition-all cursor-pointer"
-                  >
-                    {isDesktop ? (
-                      <ChevronDown className="w-6 h-6" strokeWidth={2.4} />
-                    ) : (
-                      <ArrowLeft className="w-6 h-6" strokeWidth={2.4} />
-                    )}
-                  </button>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-bold text-primary uppercase tracking-wider truncate">
-                      Blog • {post.tema}
-                    </span>
-                    {scrollProgress > 6 && (
-                      <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                        {post.titulo}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <div className="flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-                    <AnimatePresence initial={false}>
-                      {fontOpen && (
-                        <motion.div
-                          key="font-controls"
-                          initial={{ width: 0, opacity: 0 }}
-                          animate={{ width: "auto", opacity: 1 }}
-                          exit={{ width: 0, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
-                          className="flex items-center overflow-hidden"
-                        >
-                          <button
-                            type="button"
-                            onClick={decFont}
-                            aria-label="Diminuir fonte"
-                            className="w-10 h-11 flex items-center justify-center text-white hover:bg-white/10"
-                          >
-                            <Minus className="w-4 h-4" strokeWidth={2.4} />
-                          </button>
-                          <span className="min-w-[40px] text-center text-[11px] font-bold tabular-nums text-zinc-200">
-                            {fontSize}px
-                          </span>
-                          <button
-                            type="button"
-                            onClick={incFont}
-                            aria-label="Aumentar fonte"
-                            className="w-10 h-11 flex items-center justify-center text-white hover:bg-white/10"
-                          >
-                            <Plus className="w-4 h-4" strokeWidth={2.4} />
-                          </button>
-                          <div className="w-px h-5 bg-white/10" />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                    <button
-                      type="button"
-                      onClick={() => setFontOpen((v) => !v)}
-                      aria-label="Ajustar tamanho do texto"
-                      aria-expanded={fontOpen}
-                      className="w-11 h-11 flex items-center justify-center text-zinc-200 hover:bg-white/10 cursor-pointer"
-                    >
-                      <Type className="w-4 h-4" strokeWidth={2.4} />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={toggleLike}
-                    aria-label={liked ? "Descurtir" : "Curtir"}
-                    aria-pressed={liked}
-                    className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                      liked
-                        ? "bg-rose-500/20 border-rose-500/40 text-rose-400"
-                        : "bg-white/5 border-white/10 text-zinc-200 hover:bg-white/10"
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${liked ? "fill-current" : ""}`} strokeWidth={2.4} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setCommentsOpen(true)}
-                    aria-label="Comentar"
-                    className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4" strokeWidth={2.2} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShareOpen(true)}
-                    aria-label="Compartilhar"
-                    className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 cursor-pointer"
-                  >
-                    <Share2 className="w-4 h-4" strokeWidth={2.2} />
-                  </button>
-
-                  {showGoTo && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        navigate("/blog", { state: { postId: post.id } });
-                      }}
-                      aria-label="Ir para o Blog"
-                      className="hidden sm:inline-flex items-center gap-1 h-11 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                      Ir para
-                    </button>
-                  )}
-                </div>
-
-                <div
-                  className="absolute bottom-0 left-0 h-[2px] bg-primary transition-[width] duration-150"
-                  style={{ width: `${scrollProgress}%` }}
-                />
-              </header>
-
+            <div ref={scrollRef} className="flex-1 overflow-y-auto pb-8 relative">
               <div
-                ref={scrollRef}
-                onScroll={(e) => {
-                  const el = e.currentTarget;
-                  const max = el.scrollHeight - el.clientHeight;
-                  setScrollProgress(max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 0);
-                }}
-                className="flex-1 overflow-y-auto px-4 sm:px-8 pt-5 pb-16"
+                className={`relative w-full overflow-hidden ${
+                  isDesktop
+                    ? "aspect-[21/9] max-h-[46vh] min-h-[260px]"
+                    : "aspect-[16/10] max-h-[420px] min-h-[240px]"
+                }`}
               >
-                <div className="mx-auto w-full max-w-[68ch] space-y-5">
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
-                    <BlogCoverImage
-                      postId={post.id}
-                      remoteUrl={blogHero(post.imagem_url)}
-                      alt={post.titulo}
-                      className="absolute inset-0 h-full w-full object-cover object-top bg-black"
-                      decoding="async"
-                      fetchPriority="high"
-                    />
-                    <FloatingCoverIcons seed={post.id.length + (post.titulo?.length || 0)} count={7} />
-                  </div>
+                <BlogCoverImage
+                  postId={post.id}
+                  remoteUrl={blogHero(post.imagem_url)}
+                  alt={post.titulo}
+                  className="absolute inset-0 h-full w-full object-cover object-top bg-black"
+                  decoding="async"
+                  fetchPriority="high"
+                />
 
-                  <div className="space-y-2.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary text-primary-foreground uppercase tracking-wide">
-                        <BookOpen className="w-3 h-3" />
-                        Blog
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-primary/15 text-primary text-[10px] font-bold">
-                        {post.tema}
-                      </span>
-                    </div>
-                    <h2 className="font-display text-2xl sm:text-3xl text-white leading-[1.18] font-bold tracking-tight">
-                      {post.titulo}
-                    </h2>
-                    <p className="text-zinc-400 text-xs font-body flex items-center gap-3">
-                      <span>{post.autor}</span>
-                      <span className="w-1 h-1 rounded-full bg-zinc-600" />
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3 h-3" />
-                        {post.tempo_leitura_min} min de leitura
-                      </span>
-                    </p>
-                  </div>
+                <FloatingCoverIcons seed={post.id.length + (post.titulo?.length || 0)} count={7} />
 
-                  <article
-                    style={{ fontSize: `${fontSize}px` }}
-                    className="
-                      prose prose-sm md:prose-base max-w-none prose-invert font-body
-                      prose-headings:font-display prose-headings:text-white prose-headings:mt-6 prose-headings:mb-3
-                      prose-h2:text-xl prose-h3:text-lg
-                      prose-p:text-zinc-200 prose-p:leading-[1.78] prose-p:my-4
-                      prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                      prose-strong:text-white
-                      prose-blockquote:quotes-none
-                      prose-p:before:content-none prose-p:after:content-none
-                      prose-blockquote:before:content-none prose-blockquote:after:content-none
-                      prose-q:before:content-none prose-q:after:content-none
-                      prose-ul:my-4 prose-li:my-1.5
-                    "
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card/80 to-transparent" />
+                <button
+                  onClick={handleClose}
+                  aria-label="Fechar"
+                  className="absolute top-4 left-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-lg hover:bg-white/30 active:opacity-70 transition-all"
+                >
+                  <ChevronDown className="w-5 h-5" strokeWidth={2.5} />
+                </button>
+
+                <button
+                  onClick={toggleLike}
+                  aria-label={liked ? "Descurtir" : "Curtir"}
+                  aria-pressed={liked}
+                  className={`absolute top-4 right-4 w-11 h-11 flex items-center justify-center rounded-full shadow-lg active:opacity-70 transition-all z-10 ${
+                    liked
+                      ? "bg-rose-500 text-white"
+                      : "bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30"
+                  }`}
+                >
+                  <Heart className={`w-5 h-5 ${liked ? "fill-current" : ""}`} strokeWidth={2.5} />
+                </button>
+              </div>
+
+              {/* Barra de ações sticky — fica fixa no topo ao rolar, começando logo abaixo da capa */}
+              <div className="sticky top-2 z-20 pointer-events-none flex flex-row-reverse items-center gap-2 px-3 -mt-6 mb-2">
+                <button
+                  onClick={() => setShareOpen(true)}
+                  aria-label="Compartilhar"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl hover:brightness-110 active:opacity-70 transition-all"
+                >
+                  <Share2 className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setCommentsOpen(true)}
+                  aria-label="Comentar"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:opacity-70 transition-all"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                </button>
+                <div className="pointer-events-auto flex flex-row items-center bg-card/95 backdrop-blur-md border border-border rounded-full shadow-xl overflow-hidden">
+                  <AnimatePresence initial={false}>
+                    {fontOpen && (
+                      <motion.div
+                        key="font-controls"
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: "auto", opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="flex items-center overflow-hidden"
+                      >
+                        <button
+                          onClick={decFont}
+                          aria-label="Diminuir fonte"
+                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:opacity-70 transition-all"
+                        >
+                          <Minus className="w-4 h-4" strokeWidth={2.5} />
+                        </button>
+                        <span className="min-w-[44px] text-center text-[11px] font-bold tabular-nums text-foreground">
+                          {fontSize}px
+                        </span>
+                        <button
+                          onClick={incFont}
+                          aria-label="Aumentar fonte"
+                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:opacity-70 transition-all"
+                        >
+                          <Plus className="w-4 h-4" strokeWidth={2.5} />
+                        </button>
+                        <div className="w-px h-5 bg-border" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <button
+                    onClick={() => setFontOpen((v) => !v)}
+                    aria-label="Ajustar tamanho do texto"
+                    aria-expanded={fontOpen}
+                    className="w-11 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:opacity-70 transition-all"
                   >
+                    <Type className="w-5 h-5" strokeWidth={2.5} />
+                  </button>
+                </div>
+                {showGoTo && (
+                  <button
+                    onClick={() => {
+                      onClose();
+                      navigate("/blog", { state: { postId: post.id } });
+                    }}
+                    aria-label="Ir para o Blog"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 h-11 px-4 rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground text-xs font-semibold shadow-xl hover:bg-secondary active:opacity-70 transition-all"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
+                    Ir para
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-4 px-5 pt-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary text-primary-foreground uppercase tracking-wide">
+                    <BookOpen className="w-3 h-3" />
+                    Blog
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-primary/15 text-primary text-[10px] font-bold">
+                    {post.tema}
+                  </span>
+                </div>
+                <h2 className="font-display text-2xl md:text-3xl text-foreground leading-[1.15] font-bold tracking-tight">
+                  {post.titulo}
+                </h2>
+                <p className="text-muted-foreground text-xs font-body flex items-center gap-3">
+                  <span>{post.autor}</span>
+                  <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3 h-3" />
+                    {post.tempo_leitura_min} min de leitura
+                  </span>
+                </p>
+
+                <article
+                  style={{ fontSize: `${fontSize}px` }}
+                  className="
+                    prose prose-sm md:prose-base max-w-none dark:prose-invert font-body
+                    prose-headings:font-display prose-headings:text-foreground prose-headings:mt-6 prose-headings:mb-3
+                    prose-h2:text-xl prose-h3:text-lg
+                    prose-p:text-foreground/90 prose-p:leading-[1.75] prose-p:my-4
+                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                    prose-strong:text-foreground
+                    prose-blockquote:quotes-none
+                    prose-p:before:content-none prose-p:after:content-none
+                    prose-blockquote:before:content-none prose-blockquote:after:content-none
+                    prose-q:before:content-none prose-q:after:content-none
+                    prose-ul:my-4 prose-li:my-1
+                  "
+                >
                   {sanitizedContent ? (
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm, remarkBreaks]}
@@ -819,8 +782,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   )}
                 </article>
 
-                  <div className="h-24" />
-                </div>
+                <div className="h-24" />
               </div>
             </div>
             )}

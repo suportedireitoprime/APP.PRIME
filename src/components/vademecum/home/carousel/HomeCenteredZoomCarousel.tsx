@@ -231,10 +231,10 @@ const HomeCenteredZoomCarousel = ({
                 <Icon
                   className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 origin-center transition-transform duration-200 ease-out text-primary ${
                     isActive
-                      ? 'scale-110 drop-shadow-[0_2px_8px_hsl(var(--primary)/0.45)]'
-                      : 'scale-100 opacity-85'
+                      ? 'scale-110 drop-shadow-[0_3px_10px_hsl(var(--primary)/0.65)]'
+                      : 'scale-100 opacity-90 drop-shadow-[0_2px_7px_hsl(var(--primary)/0.45)]'
                   }`}
-                  strokeWidth={1.4}
+                  strokeWidth={1.5}
                 />
                 <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
               </div>

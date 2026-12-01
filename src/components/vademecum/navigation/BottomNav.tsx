@@ -446,7 +446,11 @@ const BottomNav = () => {
                     aria-label={item.ariaLabel}
                   >
                     <Icon
-                      className="w-7 h-7 sm:w-[30px] sm:h-[30px] shrink-0"
+                      className={`w-7 h-7 sm:w-[30px] sm:h-[30px] shrink-0 ${
+                        item.active
+                          ? 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]'
+                          : 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]'
+                      }`}
                       strokeWidth={item.active ? 2.1 : 1.75}
                     />
                     <span className="font-body text-[10px] xs:text-[10.5px] sm:text-[12px] md:text-[11px] leading-tight text-center whitespace-nowrap">
