@@ -77,6 +77,9 @@ const config: CapacitorConfig = {
       smallIcon: 'notification_icon',
       iconColor: '#c9a84c',
     },
+    MediaSession: {
+      foregroundService: 'playback',
+    },
     Keyboard: {
       // Usando 'body' para garantir que o teclado comprima a WebView, empurrando
       // componentes como inputs de chat para cima, sem os sobrepor.

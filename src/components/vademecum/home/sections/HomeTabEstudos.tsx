@@ -77,47 +77,6 @@ const HomeTabEstudos = ({
             </div>
           )}
 
-          {/* Seção Inteligência Jurídica — posicionada logo após o carrossel de Notícias Jurídicas */}
-          <div className="flex flex-col gap-3">
-            <HomeSectionHeader
-              title="INTELIGÊNCIA JURÍDICA"
-            />
-
-            <div key="grid-estudos" className="grid grid-cols-2 gap-2.5 md:gap-4">
-              {EMALTA_CATS.map((c, i) => (
-                <HomeCard
-                  key={`cat-${c.id}`}
-                  icon={c.icon}
-                  label={c.label}
-                  sublabel={c.sublabel}
-                  color="#FFFFFF"
-                  iconStrokeWidth={1.4}
-                  style={{
-                    background: 'linear-gradient(135deg, #BE123C 0%, #881337 55%, #4C0519 100%)',
-                  }}
-                  className="border-white/15 hover:border-white/30 shadow-md shadow-rose-950/40 [&_p.font-body]:text-white/85 [&_svg]:text-white/80"
-                  titleClassName="font-card text-white font-semibold text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug line-clamp-1"
-                  delay={i * 0.05}
-                  badge={c.emBreve ? 'Em breve' : undefined}
-                  onClick={() => {
-                    if (c.emBreve) {
-                      toast({ title: 'Em breve', description: 'Essa função está sendo preparada.' });
-                      return;
-                    }
-                    if (c.id === 'ea-areas') {
-                      onOpenAreas();
-                      return;
-                    }
-                    navigate(c.route);
-                  }}
-                  data-track="home_card_click"
-                  data-track-name={c.label}
-                  data-track-section="estudos"
-                />
-              ))}
-            </div>
-          </div>
-
           {/* Carrossel de Biblioteca Jurídica */}
           {!hideNoticias && <HomeLivrosCarousel />}
 
