@@ -17,7 +17,8 @@ interface Pagina {
   nextPageToken: string | null;
 }
 
-const SUPABASE_URL = 'https://dnjrgpldcwcpoywamorr.supabase.co';
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || 'https://dnjrgpldcwcpoywamorr.supabase.co';
 const FN_URL = `${SUPABASE_URL}/functions/v1/documentos-listar`;
 
 async function autorizacao(): Promise<Record<string, string>> {
