@@ -17,10 +17,11 @@ export interface AudioaulasCapitulosListaProps {
   mapaProgresso: Record<number, ProgressoAulaItem>;
 }
 
-/** Lista responsiva de Temas/Capítulos no padrão visual da Home (`bg-card` + tipografia fina). */
+/** Lista responsiva de Temas/Capítulos com capa retrato (padrão Audiobooks) + tipografia fina. */
 export const AudioaulasCapitulosLista = React.memo(function AudioaulasCapitulosLista({
   capitulos,
   atualId,
+  coverUrl,
   palette,
   subAbaEfetiva,
   onSelectCapitulo,
@@ -47,34 +48,39 @@ export const AudioaulasCapitulosLista = React.memo(function AudioaulasCapitulosL
               onSelectCapitulo(tema);
             }}
             className={cn(
-              "group relative w-full min-h-[72px] flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer active:scale-[0.985] shadow-sm",
+              "group relative w-full flex items-center gap-3.5 p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer active:scale-[0.985] shadow-sm",
               contemAulaTocando
                 ? "bg-secondary/70 border-primary/60"
                 : "bg-card hover:bg-secondary/60 border-border/60",
             )}
           >
-            {/* Número / Status */}
-            <div
-              className={cn(
-                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors",
-                contemAulaTocando
-                  ? "bg-primary/15 border-primary/40 text-primary"
-                  : concluido
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-                    : "bg-white/5 border-border/60 text-muted-foreground group-hover:text-white",
+            {/* Capa retrato igual à lista de Audiobooks */}
+            <div className="relative w-[68px] sm:w-[76px] aspect-[3/4.2] rounded-xl overflow-hidden bg-zinc-950 border border-white/10 shrink-0">
+              <img
+                src={coverUrl}
+                alt={tituloLimpo || tema}
+                loading={i < 6 ? "eager" : "lazy"}
+                decoding="async"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+              <span className="absolute bottom-1 left-1.5 text-[10px] font-mono font-medium text-white/95 drop-shadow">
+                {numLabel}
+              </span>
+              {contemAulaTocando && (
+                <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center">
+                  <EqualizadorAnimado cor={palette.primary} />
+                </div>
               )}
-            >
-              {contemAulaTocando ? (
-                <EqualizadorAnimado cor={palette.primary} />
-              ) : concluido ? (
-                <Check className="w-4 h-4 text-emerald-400" strokeWidth={2.5} />
-              ) : (
-                <span className="font-mono text-xs font-normal tracking-tight">{numLabel}</span>
+              {concluido && !contemAulaTocando && (
+                <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500/90 flex items-center justify-center">
+                  <Check className="w-3 h-3 text-white" strokeWidth={2.5} />
+                </div>
               )}
             </div>
 
             {/* Título fino + metadados */}
-            <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-normal text-muted-foreground">
                 <span className="text-primary/90">
                   {subAbaEfetiva === "pecas" ? `Peça ${numLabel}` : `Tema ${numLabel}`}
@@ -93,7 +99,7 @@ export const AudioaulasCapitulosLista = React.memo(function AudioaulasCapitulosL
               </h4>
 
               {pctCapitulo > 0 && (
-                <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden pt-0">
+                <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden mt-0.5">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
