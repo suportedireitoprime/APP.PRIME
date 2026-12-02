@@ -280,6 +280,7 @@ const Bibliotecas = lazy(() => import("./pages/biblioteca/Bibliotecas.tsx"));
 const BibliotecaCategoria = lazy(() => import("./pages/biblioteca/BibliotecaCategoria.tsx"));
 const BibliotecaTrilhas = lazy(() => import("./pages/biblioteca/BibliotecaTrilhas.tsx"));
 const BibliotecaEmAlta = lazy(() => import("./pages/biblioteca/BibliotecaEmAlta.tsx"));
+const Documentos = lazy(() => import("./pages/biblioteca/Documentos.tsx"));
 
 const AdminAulasInterativas = lazyWithRetry(() => import("./pages/admin/AdminAulasInterativas.tsx"));
 const AdminLousaMagica = lazyWithRetry(() => import("./pages/admin/AdminLousaMagica.tsx"));
@@ -932,6 +933,7 @@ function AnimatedRoutes() {
           
           {/* Biblioteca Digital: Rota Principal, Sub-rotas e Aliases */}
           <Route path="/bibliotecas" element={<ProtectedRoute><PageTransition instant><Bibliotecas /></PageTransition></ProtectedRoute>} />
+        <Route path="/documentos" element={<ProtectedRoute><PageTransition instant><Documentos /></PageTransition></ProtectedRoute>} />
           <Route path="/bibliotecas/em-alta" element={<ProtectedRoute><PageTransition instant><BibliotecaEmAlta /></PageTransition></ProtectedRoute>} />
           <Route path="/bibliotecas/trilhas" element={<Navigate to="/bibliotecas/em-alta" replace />} />
           <Route path="/bibliotecas/:colecaoId" element={<ProtectedRoute><PageTransition instant><BibliotecaCategoria /></PageTransition></ProtectedRoute>} />

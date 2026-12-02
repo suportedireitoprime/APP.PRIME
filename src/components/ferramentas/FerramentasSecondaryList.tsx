@@ -12,6 +12,7 @@ export const FerramentasSecondaryList: React.FC<FerramentasSecondaryListProps> =
   const secondaryTools = DESKTOP_TOOLS_FLAT.filter(
     (t) =>
       !PRIMARY_TOOL_IDS.includes(t.id) &&
+      t.id !== 'audioleis' &&
       t.id !== 'locais' &&
       t.id !== 'noticias' &&
       t.id !== 'me-explique' &&

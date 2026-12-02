@@ -24,7 +24,9 @@ export const FerramentasDesktopGrid: React.FC<FerramentasDesktopGridProps> = ({ 
             <p className="text-xs text-zinc-500">{group.hint}</p>
           </div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {group.tools.map((tool) => {
+            {group.tools
+              .filter((t) => t.id !== 'audioleis')
+              .map((tool) => {
               const Icon = tool.icon;
               return (
                 <button
