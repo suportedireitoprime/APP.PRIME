@@ -109,7 +109,7 @@ export function PricingCards({ selectedPlan, onSelectPlan }: PricingCardsProps) 
               >
                 <div className="absolute top-0 right-0 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-[9px] sm:text-[10px] px-3 py-1 rounded-bl-xl tracking-wider z-10 flex items-center gap-1 uppercase shadow-md">
                   <InfinityIcon className="w-3 h-3" />
-                  MELHOR VALOR · PAGAMENTO ÚNICO
+                  PAGAMENTO ÚNICO
                 </div>
 
                 <div className="flex justify-between items-start mb-1 relative z-10">

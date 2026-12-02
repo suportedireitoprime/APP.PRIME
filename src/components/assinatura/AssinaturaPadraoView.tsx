@@ -277,15 +277,12 @@ export function AssinaturaPadraoView({ onSuccess, onVoltar }: AssinaturaPadraoVi
                     <div className="flex flex-col items-start flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-display font-black text-lg text-white">PIX</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-wider">
-                          Sem CEP
-                        </span>
                       </div>
                       <span className="text-sm font-black text-emerald-400 mt-0.5">
                         {tab === 'vitalicio' ? `${brl(PRECO_VITALICIO)} à vista` : `${brl(PRECO_ANUAL)} à vista`}
                       </span>
                       <span className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                        Aprovação imediata • Sem necessidade de CEP
+                        Aprovação imediata
                       </span>
                     </div>
                     <ArrowRight className="w-5 h-5 text-emerald-400 group-hover:translate-x-1 transition-transform shrink-0" />

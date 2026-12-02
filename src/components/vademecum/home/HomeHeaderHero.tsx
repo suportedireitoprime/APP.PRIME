@@ -144,13 +144,10 @@ const HomeHeaderHero = ({
           </div>
         </header>
 
-        {/* Conteúdo: Logo à esquerda e Card de Status à direita — calibrado para 255px */}
+        {/* Conteúdo: Logo à esquerda */}
         <div className="relative z-10 pt-2.5 xs:pt-3 sm:pt-4 flex flex-col justify-start min-h-[115px] xs:min-h-[125px] sm:min-h-[140px]">
           <div className="flex items-start justify-between gap-3 px-3.5 sm:px-5 md:px-6">
             <HomeBrandBanner />
-            <div className="relative z-10 w-[135px] xs:w-[150px] sm:w-[170px] shrink-0 pt-[44px] xs:pt-[48px] sm:pt-[54px] pr-1 sm:pr-2 empty:hidden">
-              <HomeTrialCard />
-            </div>
           </div>
         </div>
 

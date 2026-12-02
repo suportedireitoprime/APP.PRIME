@@ -216,7 +216,7 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar }: AssinaturaVital
               {/* Badge Nobre Superior em Vermelho */}
               <div className="absolute top-0 right-0 bg-rose-600 text-white font-black text-[9px] sm:text-[10px] px-3.5 py-1 rounded-bl-xl tracking-wider z-10 flex items-center gap-1 uppercase shadow-md">
                 <InfinityIcon className="w-3 h-3" />
-                MELHOR VALOR · PAGAMENTO ÚNICO
+                PAGAMENTO ÚNICO
               </div>
 
               {/* Título do Card */}

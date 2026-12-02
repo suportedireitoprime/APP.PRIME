@@ -776,20 +776,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
             
             {/* Plan Info Card - Hidden on Step 2 as requested */}
             {step !== 2 && (
-              <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-sm p-5 mb-4 flex flex-col items-center justify-center relative overflow-hidden shadow-xl text-center">
-                <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">
+              <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-zinc-900/95 to-zinc-950/95 backdrop-blur-md p-5 mb-5 flex flex-col items-center justify-center relative overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.45)] text-center">
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-2 border ${
+                    isPix
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                      : 'bg-primary/15 text-primary border-primary/30'
+                  }`}
+                >
                   {isPix
-                    ? 'PAGAMENTO VIA PIX (SEM CEP)'
+                    ? 'PAGAMENTO VIA PIX'
                     : (isVitalicioPromocional(activePlan)
                         ? 'PARCELAMENTO EM ATÉ 4X NO CARTÃO'
                         : ((activePlan.includes('anual') || activePlan.startsWith('vitalicio')) ? 'PARCELAMENTO EM ATÉ 6X NO CARTÃO' : 'ASSINATURA MENSAL'))}
-                </p>
-                <h3 className="font-display text-lg font-black text-foreground/90 mb-1 uppercase">
+                </div>
+                <h3 className="font-display text-base sm:text-lg font-black text-white/95 mb-1 uppercase tracking-wide">
                   {planInfo.title}
                 </h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="font-display text-4xl font-black text-foreground">{planInfo.price}</span>
-                  <span className="text-sm font-semibold text-muted-foreground">{planInfo.sub}</span>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-display text-4xl font-black text-white tracking-tight">{planInfo.price}</span>
+                  <span className="text-sm font-semibold text-zinc-400">{planInfo.sub}</span>
                 </div>
               </div>
             )}
@@ -799,7 +805,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
               isOnlyPix ? (
                 <div className="flex items-center justify-between p-3.5 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl mb-5 text-emerald-300">
                   <div className="flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg"><path d="M11.954 1.34l-5.617 5.617a2.53 2.53 0 0 0 0 3.578L10.3 14.5a2.53 2.53 0 0 0 3.578 0l3.963-3.965a2.53 2.53 0 0 0 0-3.578L12.224 1.34a.19.19 0 0 0-.27 0zm8.012 8.653l3.056 3.056c.394.394.614.928.614 1.485s-.22 1.092-.614 1.485l-9.155 9.155c-.195.195-.45.293-.705.293s-.51-.098-.705-.293l-3.32-3.32 1.38-1.38 2.645 2.645 8.16-8.16-2.062-2.062a.19.19 0 0 0-.27 0l-3.518 3.518a4.42 4.42 0 0 1-6.251 0L5.3 12.443a.19.19 0 0 0-.27 0L2.969 14.51c-.195.195-.293.45-.293.705s.098.51.293.705l3.52 3.52-1.38 1.38-4.516-4.516c-.394-.394-.614-.928-.614-1.485s.22-1.092.614-1.485l9.156-9.155c.39-.39 1.02-.39 1.41 0l3.057 3.057a.19.19 0 0 0 .27 0l2.062-2.062a4.42 4.42 0 0 1 6.25 0l3.208 3.208-1.38 1.38-2.215-2.216z" /></svg>
+                    <svg className="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.504 3.504 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.505 3.505 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.505 3.505 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.483 2.483 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.482 2.482 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.482 2.482 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.483 2.483 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/>
+                    </svg>
                     <span className="text-xs font-bold uppercase tracking-wider">Pagamento Exclusivo via PIX</span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
@@ -807,7 +815,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                   </span>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2 p-1.5 bg-black/50 rounded-2xl border border-white/10 mb-5">
+                <div className="grid grid-cols-2 gap-2 p-1.5 bg-zinc-900/90 rounded-2xl border border-white/10 mb-5 shadow-inner">
                   <button
                     type="button"
                     onClick={() => {
@@ -815,13 +823,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                       else if (activePlan.startsWith('vitalicio')) setActivePlan('vitalicio_pix');
                       else if (activePlan.includes('anual')) setActivePlan('anual_regular_pix');
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`py-3 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       isPix
-                        ? 'bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.5)] border border-emerald-400/30'
-                        : 'text-muted-foreground hover:text-white hover:bg-white/5'
+                        ? 'bg-emerald-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.4)] border border-emerald-300/40'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" xmlns="http://www.w3.org/2000/svg"><path d="M11.954 1.34l-5.617 5.617a2.53 2.53 0 0 0 0 3.578L10.3 14.5a2.53 2.53 0 0 0 3.578 0l3.963-3.965a2.53 2.53 0 0 0 0-3.578L12.224 1.34a.19.19 0 0 0-.27 0zm8.012 8.653l3.056 3.056c.394.394.614.928.614 1.485s-.22 1.092-.614 1.485l-9.155 9.155c-.195.195-.45.293-.705.293s-.51-.098-.705-.293l-3.32-3.32 1.38-1.38 2.645 2.645 8.16-8.16-2.062-2.062a.19.19 0 0 0-.27 0l-3.518 3.518a4.42 4.42 0 0 1-6.251 0L5.3 12.443a.19.19 0 0 0-.27 0L2.969 14.51c-.195.195-.293.45-.293.705s.098.51.293.705l3.52 3.52-1.38 1.38-4.516-4.516c-.394-.394-.614-.928-.614-1.485s.22-1.092.614-1.485l9.156-9.155c.39-.39 1.02-.39 1.41 0l3.057 3.057a.19.19 0 0 0 .27 0l2.062-2.062a4.42 4.42 0 0 1 6.25 0l3.208 3.208-1.38 1.38-2.215-2.216z" /></svg>
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.504 3.504 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.505 3.505 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.505 3.505 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.483 2.483 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.482 2.482 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.482 2.482 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.483 2.483 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/>
+                    </svg>
                     <span>PIX à vista</span>
                   </button>
                   <button

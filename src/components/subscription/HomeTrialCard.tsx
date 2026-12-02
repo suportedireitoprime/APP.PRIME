@@ -5,7 +5,11 @@ import { useSubscription, calcTrial } from '@/hooks/useSubscription';
 import { useAuth } from '@/hooks/useAuth';
 import { haptic } from '@/lib/nativeHaptics';
 
-export const HomeTrialCard = memo(function HomeTrialCard() {
+interface HomeTrialCardProps {
+  variant?: 'card' | 'bar';
+}
+
+export const HomeTrialCard = memo(function HomeTrialCard({ variant = 'card' }: HomeTrialCardProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const sub = useSubscription();
@@ -80,6 +84,55 @@ export const HomeTrialCard = memo(function HomeTrialCard() {
     haptic.selection();
     navigate('/assinatura');
   };
+
+  if (variant === 'bar') {
+    return (
+      <div
+        onClick={handleClick}
+        data-allow-trial-click="true"
+        data-trial-card="true"
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleClick(e as any);
+          }
+        }}
+        aria-label="Seja Premium para liberar tudo"
+        className="group relative cursor-pointer select-none overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-r from-[#1C160C]/95 via-[#130E06]/98 to-[#090703]/99 px-3.5 sm:px-4 min-h-[52px] py-2 backdrop-blur-xl shadow-[0_6px_20px_rgba(0,0,0,0.65),0_0_12px_rgba(245,158,11,0.15)] active:scale-[0.99] transition-all duration-200 hover:border-amber-300 flex items-center justify-between gap-3 w-full"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-full w-full -skew-x-12 animate-[planos-shine_3.5s_ease-in-out_infinite]"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.2) 50%, transparent 100%)',
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+            <Crown className="w-4 h-4 text-amber-400" />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-[10.5px] text-amber-200/75 font-medium leading-none truncate">
+              Acesso limitado:
+            </span>
+            <span className="font-mono font-black text-[13px] sm:text-sm text-amber-300 tracking-tight mt-0.5 truncate">
+              Seja Premium
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleClick}
+          className="relative z-10 btn-attention-shine-loop shrink-0 py-2 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[11px] tracking-wider uppercase flex items-center gap-1 active:scale-95 transition-all shadow-[0_2px_8px_rgba(245,158,11,0.3)] cursor-pointer"
+        >
+          <span>Assinar</span>
+          <ArrowRight className="w-3.5 h-3.5 stroke-[2.8]" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -65,7 +65,7 @@ const VadeMecumHero: React.FC<VadeMecumHeroProps> = ({ onOpenMenu, onSelectQuick
           <div className="h-[48px] xs:h-[54px] sm:h-[60px] mb-1 xs:mb-1.5 shrink-0 w-full" aria-hidden="true" />
           <div className="flex items-start justify-between gap-2.5 px-3 sm:px-4">
             <VadeMecumHeroBrand />
-            <div className="relative z-10 w-[130px] xs:w-[145px] sm:w-[165px] shrink-0 pt-0.5 sm:pt-1 pr-1 sm:pr-2 empty:hidden">
+            <div className="relative z-10 w-[130px] xs:w-[145px] sm:w-[165px] shrink-0 pt-4 xs:pt-5 sm:pt-6 pr-1 sm:pr-2 empty:hidden">
               <HomeTrialCard />
             </div>
           </div>

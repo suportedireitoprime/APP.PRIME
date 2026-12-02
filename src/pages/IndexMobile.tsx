@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Scale, BookOpen, Speech, MessageCircle, ChevronRight } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeEmAltaCardsCarousel from '@/components/vademecum/home/carousel/HomeEmAltaCardsCarousel';
+import { HomeTrialCard } from '@/components/subscription/HomeTrialCard';
 import HomeFerramentasCarousel from '@/components/vademecum/home/carousel/HomeFerramentasCarousel';
 import HomeNoticiasCarousel from '@/components/vademecum/home/HomeNoticiasCarousel';
 const HomeAnimacoesCarousel = lazyWithRetry(() => import('@/components/animacoes/HomeAnimacoesCarousel'));
@@ -96,6 +97,9 @@ const IndexMobile = () => {
           <main ref={contentRef} className="relative z-20 w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 pt-8 sm:pt-9 pb-2 space-y-8">
             {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
             <HomeEmAltaCardsCarousel />
+
+            {/* Barra de Assinatura Seja Premium (mesma largura/espessura da barra de pesquisa) */}
+            <HomeTrialCard variant="bar" />
 
             {/* Seção Em Alta antes de Notícias — Vade Mecum e Biblioteca (altura igual Informativo, largura maior) + Tutor e Chat */}
             <section className="flex flex-col gap-2.5">
