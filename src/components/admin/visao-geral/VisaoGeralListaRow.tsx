@@ -318,9 +318,27 @@ function CheckoutStatusBlock({ row: r }: { row: Row }) {
 }
 
 function CheckoutLogsBlock({ logs }: { logs: NonNullable<Row['logsCheckout']> }) {
+  // Agrupa logs idênticos (mesmo evento, plano e status) exibindo contador (2x, 3x) quando houver repetição real
+  const groupedLogs = logs.reduce<Array<NonNullable<Row['logsCheckout']>[number] & { count: number }>>(
+    (acc, log) => {
+      const key = `${log.event_name}|${log.plano ?? ''}|${log.pixStatus ?? ''}|${log.erro ?? ''}`;
+      const existing = acc.find(
+        (item) =>
+          `${item.event_name}|${item.plano ?? ''}|${item.pixStatus ?? ''}|${item.erro ?? ''}` === key,
+      );
+      if (existing) {
+        existing.count += 1;
+      } else {
+        acc.push({ ...log, count: 1 });
+      }
+      return acc;
+    },
+    [],
+  );
+
   return (
     <div className="mt-2 space-y-1.5">
-      {logs.map((log, idx) => {
+      {groupedLogs.map((log, idx) => {
         const isPixGerado = log.event_name === 'checkout_pix_gerado';
         const isPixPago =
           log.event_name === 'checkout_pix_pago' || (isPixGerado && log.pixStatus === 'pago');
@@ -383,6 +401,11 @@ function CheckoutLogsBlock({ logs }: { logs: NonNullable<Row['logsCheckout']> })
 
             {log.plano && (
               <span className="text-muted-foreground ml-1">({log.plano.replace('_', ' ')})</span>
+            )}
+            {log.count > 1 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-200 font-bold text-[9px] tabular-nums">
+                {log.count}x
+              </span>
             )}
             {log.erro && (
               <span className="text-rose-400 ml-1 truncate max-w-[120px]" title={log.erro}>

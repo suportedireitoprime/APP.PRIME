@@ -1419,8 +1419,12 @@ export function AdminHojeCards() {
               checkoutStatusLabel = 'Desistência inicial (Não preencheu)';
             }
 
-            // Oculta evento interno 'purchase' da lista visual se já houver checkout_pix_pago ou checkout_cc_aprovado
-            const visibleLogs = e.logs.filter((l: any) => l.event_name !== 'purchase');
+            // Oculta evento interno 'purchase' e checkout_pix_gerado já representado por checkout_pix_pago
+            const visibleLogs = e.logs.filter((l: any) => {
+              if (l.event_name === 'purchase') return false;
+              if (l.event_name === 'checkout_pix_gerado' && l.pixStatus === 'pago' && paidPixEvent) return false;
+              return true;
+            });
 
             return {
               key: e.user_id || e.id,

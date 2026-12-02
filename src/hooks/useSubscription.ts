@@ -65,6 +65,30 @@ interface CachedSubEntry {
 const subMemoryCache = new Map<string, CachedSubEntry>();
 const inflightFetches = new Map<string, Promise<boolean>>();
 const SUB_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutos de validade em memória
+export const SUBSCRIPTION_UPDATED_EVENT = 'direitoprime:subscription-updated';
+
+/** Limpa caches em memória/localStorage e força revalidação imediata em todos os useSubscription() montados. */
+export function notifySubscriptionUpdated(userId?: string) {
+  if (userId) {
+    subMemoryCache.delete(userId);
+    inflightFetches.delete(userId);
+  } else {
+    subMemoryCache.clear();
+    inflightFetches.clear();
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      if (userId) {
+        window.localStorage.removeItem(`direitoprime:sub:${userId}`);
+      } else {
+        Object.keys(window.localStorage).forEach((k) => {
+          if (k.startsWith('direitoprime:sub:')) window.localStorage.removeItem(k);
+        });
+      }
+    } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent(SUBSCRIPTION_UPDATED_EVENT));
+  }
+}
 
 const ACTIVE_STATUSES = [
   'SUBSCRIPTION_STATE_ACTIVE',
@@ -569,7 +593,11 @@ export function useSubscription(options: Options = {}): SubscriptionState {
       refresh();
     };
     window.addEventListener(DEV_SIMULATION_EVENT, handleDevChange);
-    return () => window.removeEventListener(DEV_SIMULATION_EVENT, handleDevChange);
+    window.addEventListener(SUBSCRIPTION_UPDATED_EVENT, handleDevChange);
+    return () => {
+      window.removeEventListener(DEV_SIMULATION_EVENT, handleDevChange);
+      window.removeEventListener(SUBSCRIPTION_UPDATED_EVENT, handleDevChange);
+    };
   }, [user, cacheKey, refresh]);
 
   return { ...state, refresh };

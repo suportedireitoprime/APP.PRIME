@@ -133,13 +133,6 @@ export function AssinaturaPadraoView({ onSuccess, onVoltar }: AssinaturaPadraoVi
   };
 
   const handleAssinarAgoraClick = () => {
-    track('subscription_started', { plano: tab, metodo: 'sheet', source: 'botao_assinar_agora' });
-    import('@/lib/appEvents')
-      .then(({ appEvents }) => {
-        appEvents.verPlano({ plano: tab as any });
-        appEvents.assinaturaIniciada({ plano: tab as any, metodo: 'sheet' });
-      })
-      .catch(() => {});
     if (tab === 'mensal') {
       void startPurchase('mensal');
       return;

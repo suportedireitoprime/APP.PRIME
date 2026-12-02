@@ -14,7 +14,7 @@ import { openExternal } from '@/lib/nativeBrowser';
 import { motion, AnimatePresence } from "framer-motion";
 import { haptic } from '@/lib/nativeHaptics';
 import confetti from 'canvas-confetti';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription, notifySubscriptionUpdated } from '@/hooks/useSubscription';
 
 interface CheckoutModalProps {
   open: boolean;
@@ -216,6 +216,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
   const [pixExpiryTime, setPixExpiryTime] = useState<number | null>(null);
   const [verifyCooldown, setVerifyCooldown] = useState<number>(0);
   const triggerSuccessAnimation = () => {
+    notifySubscriptionUpdated();
     setStep(4);
     haptic.success();
     
@@ -325,7 +326,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
     const handleSuccess = () => {
       if (!isMounted || alreadyConfirmed) return;
       alreadyConfirmed = true;
-      void logDb('checkout_pix_pago', { payment_id: pixPaymentId, plano: activePlan });
       toast.success("Pagamento confirmado via PIX!");
       triggerSuccessAnimation();
     };
@@ -683,7 +683,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         const isSubActive = data?.status === 'ACTIVE' || data?.status === 'ACTIVE_GRACE';
         const matchesPayment = !pixPaymentId || data?.asaas_subscription_id === pixPaymentId;
         if (isSubActive && matchesPayment) {
-          void logDb('checkout_pix_pago', { payment_id: pixPaymentId, plano: activePlan });
           toast.success('Pagamento confirmado!');
           triggerSuccessAnimation();
           return;
@@ -695,7 +694,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
             body: { action: 'check_status', paymentId: pixPaymentId }
           });
           if (checkData?.confirmed) {
-            void logDb('checkout_pix_pago', { payment_id: pixPaymentId, plano: activePlan });
             toast.success('Pagamento confirmado via PIX!');
             triggerSuccessAnimation();
             return;
