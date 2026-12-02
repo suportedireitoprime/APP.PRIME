@@ -834,7 +834,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                     ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
                                     : pctCap > 0
                                     ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                    : "bg-[#1c1d22] text-zinc-400 border-white/10",
+                                    : "bg-white/5 text-muted-foreground border-border/60",
                                 )}
                               >
                                 {pctCap}% CONCLUÍDO
@@ -892,7 +892,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                 "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border active:scale-95",
                                 ativo
                                   ? "bg-primary text-white border-primary shadow-sm shadow-primary/20"
-                                  : "bg-[#1c1d22] text-zinc-400 border-white/10 hover:bg-white/10 hover:text-white",
+                                  : "bg-white/5 text-muted-foreground border-border/60 hover:bg-white/10 hover:text-white",
                               )}
                             >
                               {chip.label}
@@ -908,7 +908,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                       {[1, 2, 3, 4, 5].map((idx) => (
                         <div
                           key={idx}
-                          className="w-full flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#141518] border border-white/10 animate-pulse"
+                          className="w-full flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border/60 animate-pulse"
                         >
                           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 shrink-0" />
                           <div className="flex-1 space-y-2 min-w-0">
@@ -1019,7 +1019,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                           ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
                                           : isFav
                                           ? "bg-rose-500/15 border-rose-500/40 text-rose-300"
-                                          : "bg-[#1c1d22] border-white/10 text-zinc-300 group-hover:text-white group-hover:border-white/20",
+                                          : "bg-white/5 border-border/60 text-muted-foreground group-hover:text-white group-hover:border-white/20",
                                       )}
                                     >
                                       {isLocked ? (
@@ -1061,7 +1061,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                             EM ANDAMENTO • {pct}%
                                           </span>
                                         ) : (
-                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium text-zinc-400 bg-[#1c1d22] border border-white/10 shrink-0">
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-normal text-muted-foreground bg-white/5 border border-border/60 shrink-0">
                                             NÃO OUVIDA
                                           </span>
                                         )}
@@ -1101,7 +1101,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                           "w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-all active:scale-90",
                                           concluida
                                             ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30"
-                                            : "bg-[#1c1d22] border-white/10 text-zinc-400 hover:text-white hover:bg-white/10",
+                                            : "bg-white/5 border-border/60 text-muted-foreground hover:text-white hover:bg-white/10",
                                         )}
                                         title={concluida ? "Marcar como não ouvida" : "Marcar como ouvida"}
                                         aria-label={concluida ? "Marcar como não ouvida" : "Marcar como ouvida"}
@@ -1117,7 +1117,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                                           haptic.selection();
                                           alternarFavorito(a);
                                         }}
-                                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-white/10 bg-[#1c1d22] flex items-center justify-center hover:bg-white/10 active:scale-90 transition-all"
+                                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-border/60 bg-white/5 flex items-center justify-center hover:bg-white/10 active:scale-90 transition-all"
                                         title={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
                                         aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
                                       >
