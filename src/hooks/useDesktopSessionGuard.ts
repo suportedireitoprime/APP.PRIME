@@ -32,6 +32,8 @@ export function useDesktopSessionGuard(enabled: boolean) {
       try {
         const j = await callDesktopLink<any>({ action: 'session_status', session_id: sessionId });
         if (stopped) return;
+        // Garante que o usuário ainda está usando essa sessão QR (não logou por outro método no meio tempo)
+        if (window.localStorage.getItem(DESKTOP_SESSION_KEY) !== sessionId) return;
         if (j?.status === 'revoked') {
           window.localStorage.removeItem(DESKTOP_SESSION_KEY);
           await supabase.auth.signOut();

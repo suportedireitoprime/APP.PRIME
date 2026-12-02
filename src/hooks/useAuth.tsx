@@ -6,6 +6,16 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { App as CapacitorApp } from '@capacitor/app';
+import { DESKTOP_SESSION_KEY } from '@/hooks/useDesktopSessionGuard';
+
+const clearDesktopSessionKey = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(DESKTOP_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+};
 
 
 // Package/appId nativo atual (mesmo valor de capacitor.config.ts). O esquema de
@@ -239,35 +249,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Handle OAuth deep link on native (<appId>://auth-callback?code=...)
     let appStateListener: { remove: () => void } | null = null;
     if (Capacitor.isNativePlatform()) {
-      CapacitorApp.addListener('appStateChange', async (state) => {
+      CapacitorApp.addListener('appStateChange', (state) => {
+        // Usa o controle oficial do SDK em vez de refreshSession() manual concorrente,
+        // evitando corrida de refresh_token_reuse_interval ao voltar do background.
         if (state.isActive) {
-          // Só tenta refresh explícito se houver sessão ativa em cache com refresh_token
-          try {
-            const cached = readCachedSession();
-            if (!cached?.refresh_token) {
-              return;
-            }
-            const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-            if (!refreshError && refreshData?.session) {
-              if (isMounted) {
-                startTransition(() => {
-                  setSession(refreshData.session);
-                  setUser(refreshData.session.user);
-                });
-              }
-            } else {
-              // Fallback gracioso para getSession()
-              const { data: sessionData } = await supabase.auth.getSession();
-              if (isMounted && sessionData?.session) {
-                startTransition(() => {
-                  setSession(sessionData.session);
-                  setUser(sessionData.session.user);
-                });
-              }
-            }
-          } catch (err) {
-            console.warn('[Auth] Erro ao sincronizar sessão após retorno do background:', err);
-          }
+          void supabase.auth.startAutoRefresh?.();
+        } else {
+          void supabase.auth.stopAutoRefresh?.();
         }
       }).then((l) => {
         if (isMounted) appStateListener = l;
@@ -338,6 +326,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }),
       ]);
       clearTimeout(timeout);
+      if (!result.error) clearDesktopSessionKey();
       return { error: result.error as Error | null };
     } catch (err) {
       return { error: err as Error };
@@ -360,6 +349,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (!error) {
+      clearDesktopSessionKey();
       // Só sinaliza para ir direto para /onboarding se a sessão foi criada de imediato
       if (data?.session && data?.user) {
         try { window.sessionStorage.setItem('just_signed_up', '1'); } catch {}
@@ -376,6 +366,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    clearDesktopSessionKey();
     // Purge any body locks (scroll, pointer-events) before unmounting the DOM
     if (typeof document !== 'undefined') {
       document.body.style.pointerEvents = '';
@@ -492,6 +483,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     // Web fallback (OAuth redirect padrão)
+    clearDesktopSessionKey();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { 
@@ -568,6 +560,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Web fallback (OAuth redirect padrão) — requer Apple OAuth configurado no Supabase
+    clearDesktopSessionKey();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: { redirectTo: window.location.origin },
