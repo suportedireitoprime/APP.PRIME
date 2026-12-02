@@ -7,6 +7,7 @@ import { type BlogPost, TEMA_COLORS } from '@/data/blogPosts';
 import BlogCoverImage from '@/components/BlogCoverImage';
 import { blogThumb } from '@/lib/blogImg';
 import { copiarTexto } from '@/lib/nativo/copiar';
+import { prefetchBlogHtml } from '@/services/blogHtmlCache';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -36,6 +37,12 @@ export const BlogPostCard = memo(function BlogPostCard({
   
   const handleOpen = () => {
     onOpen(post);
+  };
+
+  const handlePrefetch = () => {
+    if (post.html_url) {
+      prefetchBlogHtml(post.html_url);
+    }
   };
 
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog?post=${post.id}` : '';
@@ -106,6 +113,9 @@ export const BlogPostCard = memo(function BlogPostCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.35, ease: 'easeOut' }}
       onClick={handleOpen}
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
+      onTouchStart={handlePrefetch}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

@@ -36,6 +36,14 @@ export function useHomeWarmup(imagesToPreload: string[], queryClient?: QueryClie
         // 3. Prefetch Data
         prefetchResenha();
         prefetchNoticias();
+        import('@/data/blogCatalog.json')
+          .then(async (mod) => {
+            if (!Array.isArray(mod.default)) return;
+            const { prefetchBlogHtmlBatch } = await import('@/services/blogHtmlCache');
+            const urls = (mod.default as Array<{ html_url?: string }>).map((p) => p.html_url);
+            prefetchBlogHtmlBatch(urls, 3);
+          })
+          .catch(() => {});
         
         if (isDesktop) {
           prefetchAllArtigos(2, true);

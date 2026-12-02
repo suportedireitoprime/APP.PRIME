@@ -37,6 +37,14 @@ import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useBodyScrollLock, resetBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { removerEmojis } from "@/lib/textoSemEmoji";
 import FloatingCoverIcons from "@/components/blog/FloatingCoverIcons";
+import { haptic } from "@/lib/nativeHaptics";
+import {
+  getBlogHtml,
+  getCachedBlogHtmlSync,
+  getBlogMarkdownFromIdb,
+  getCachedBlogMarkdownSync,
+  setBlogMarkdownCache,
+} from "@/services/blogHtmlCache";
 
 interface CalloutInfo {
   type: "warning" | "tip" | "legal";
@@ -240,16 +248,51 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
   const [liked, setLiked] = useState(false);
   const [likeBusy, setLikeBusy] = useState(false);
   const [fontOpen, setFontOpen] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [cachedHtml, setCachedHtml] = useState<string | null>(() =>
+    getCachedBlogHtmlSync(post?.html_url)
+  );
+  const [htmlFailed, setHtmlFailed] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(() =>
+    !!getCachedBlogHtmlSync(post?.html_url)
+  );
   const { favoriteIds, toggleFavorite } = useBlogFavorites();
   const isSaved = !!post && favoriteIds.includes(post.id);
 
   useEffect(() => {
+    if (!post?.html_url) {
+      setCachedHtml(null);
+      setHtmlFailed(false);
+      setIframeLoaded(false);
+      return;
+    }
+    const syncHtml = getCachedBlogHtmlSync(post.html_url);
+    if (syncHtml) {
+      setCachedHtml(syncHtml);
+      setHtmlFailed(false);
+      setIframeLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    setCachedHtml(null);
+    setHtmlFailed(false);
     setIframeLoaded(false);
-  }, [post?.id]);
-  // O conteúdo completo é carregado sob demanda (a lista vem sem markdown para
-  // abrir o Blogger instantaneamente).
-  const [conteudo, setConteudo] = useState<string>(post?.conteudo_md || "");
+    getBlogHtml(post.html_url).then((html) => {
+      if (cancelled) return;
+      if (html) {
+        setCachedHtml(html);
+      } else {
+        setHtmlFailed(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [post?.id, post?.html_url]);
+
+  // O conteúdo completo é carregado sob demanda (com cache em memória + IndexedDB).
+  const [conteudo, setConteudo] = useState<string>(
+    () => post?.conteudo_md || getCachedBlogMarkdownSync(post?.id) || ""
+  );
   const sanitizedContent = useMemo(() => sanitizeBlogMarkdown(conteudo), [conteudo]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const incFont = () => setFontSize((s) => Math.min(24, s + 2));
@@ -281,25 +324,41 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
   }, [conteudo, post?.imagem_url]);
 
   useEffect(() => {
-    if (!post) return;
+    if (!post || post.html_url) return;
     if (post.conteudo_md) {
       setConteudo(post.conteudo_md);
+      setBlogMarkdownCache(post.id, post.conteudo_md);
+      return;
+    }
+    const syncMd = getCachedBlogMarkdownSync(post.id);
+    if (syncMd) {
+      setConteudo(syncMd);
       return;
     }
     let cancelled = false;
     setConteudo("");
-    supabase
-      .from("blog_edicao_posts")
-      .select("conteudo_md")
-      .eq("id", post.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data?.conteudo_md) setConteudo(data.conteudo_md as string);
-      });
+    (async () => {
+      const idbMd = await getBlogMarkdownFromIdb(post.id);
+      if (cancelled) return;
+      if (idbMd) {
+        setConteudo(idbMd);
+        return;
+      }
+      const { data } = await supabase
+        .from("blog_edicao_posts")
+        .select("conteudo_md")
+        .eq("id", post.id)
+        .maybeSingle();
+      if (!cancelled && data?.conteudo_md) {
+        const md = data.conteudo_md as string;
+        setConteudo(md);
+        setBlogMarkdownCache(post.id, md);
+      }
+    })();
     return () => {
       cancelled = true;
     };
-  }, [post?.id, post?.conteudo_md]);
+  }, [post?.id, post?.conteudo_md, post?.html_url]);
 
   // Trava scroll do fundo enquanto o painel estiver aberto — usa o lock global
   // (contador compartilhado) para não conflitar com sheets empilhados
@@ -444,7 +503,20 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
 
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
-                      onClick={() => toggleFavorite(post.id)}
+                      onClick={() => {
+                        haptic.selection();
+                        setShareOpen(true);
+                      }}
+                      aria-label="Compartilhar artigo"
+                      className="w-11 h-11 flex items-center justify-center rounded-xl border bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10 transition-all cursor-pointer active:scale-95"
+                    >
+                      <Share2 className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        haptic.selection();
+                        toggleFavorite(post.id);
+                      }}
                       aria-label={isSaved ? "Remover dos salvos" : "Salvar artigo"}
                       className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer active:scale-95 ${
                         isSaved
@@ -458,21 +530,24 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 </header>
 
                 {/* Container do Artigo HTML Editorial + Animação Narrada */}
-                <div className="relative flex-1 w-full bg-[#09090B]">
-                  {!iframeLoaded && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090B] text-zinc-400 z-10 pointer-events-none">
+                <div className="relative flex-1 w-full bg-[#17171a] overflow-hidden">
+                  {!iframeLoaded && !cachedHtml && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#17171a] text-zinc-400 z-10 pointer-events-none">
                       <div className="w-10 h-10 rounded-full border-2 border-sky-400/30 border-t-sky-400 animate-spin" />
                       <span className="text-xs font-serif italic">Carregando artigo e animação narrada...</span>
                     </div>
                   )}
-                  <iframe
-                    key={post.id}
-                    src={post.html_url}
-                    title={post.titulo}
-                    onLoad={() => setIframeLoaded(true)}
-                    allow="autoplay; fullscreen"
-                    className="w-full h-full border-0 block bg-white"
-                  />
+                  {(cachedHtml || htmlFailed) && (
+                    <iframe
+                      key={`${post.id}-${cachedHtml ? "doc" : "url"}`}
+                      srcDoc={cachedHtml ?? undefined}
+                      src={cachedHtml ? undefined : post.html_url}
+                      title={post.titulo}
+                      onLoad={() => setIframeLoaded(true)}
+                      allow="autoplay; fullscreen"
+                      className="w-full h-full border-0 block bg-[#17171a]"
+                    />
+                  )}
                 </div>
               </div>
             ) : (

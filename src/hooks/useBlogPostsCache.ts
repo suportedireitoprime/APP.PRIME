@@ -9,6 +9,7 @@ import type { BlogPost } from "@/data/blogPosts";
 import { bundle } from "@/services/offlineBundle";
 import { mapRawBlogPosts, type RawPost } from "@/lib/blog/blogCoverGenerator";
 import { readCacheJson, writeCacheJson, removeCacheKey } from "@/lib/cacheStorage";
+import { prefetchBlogHtmlBatch, setBlogMarkdownCache } from "@/services/blogHtmlCache";
 
 const KEY = "blog:posts:v19";
 const LEGACY_KEYS = [
@@ -56,6 +57,12 @@ export function useBlogPostsCache() {
 
   useEffect(() => {
     let cancelled = false;
+    if (initial && initial.length > 0) {
+      prefetchBlogHtmlBatch(
+        initial.map((p) => p.html_url),
+        6,
+      );
+    }
     (async () => {
       let rows: RawPost[] | null = null;
       try {
@@ -86,6 +93,10 @@ export function useBlogPostsCache() {
         const mapped = mapRawBlogPosts(rows);
         setPosts(mapped);
         writeCache(mapped);
+        prefetchBlogHtmlBatch(
+          mapped.map((p) => p.html_url),
+          6,
+        );
       }
       setLoaded(true);
 
@@ -98,7 +109,10 @@ export function useBlogPostsCache() {
           .in("id", ids);
         if (cancelled || !full) return;
         const byId = new Map(
-          (full as Array<{ id: string; conteudo_md: string }>).map((r) => [r.id, r.conteudo_md]),
+          (full as Array<{ id: string; conteudo_md: string }>).map((r) => {
+            if (r.conteudo_md) setBlogMarkdownCache(r.id, r.conteudo_md);
+            return [r.id, r.conteudo_md];
+          }),
         );
         setPosts((prev) =>
           prev.map((p) =>
