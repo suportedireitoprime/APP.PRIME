@@ -15,6 +15,7 @@
     "blog:logs": "node scripts/monitor.cjs",
     "blog:adapt": "node scripts/adapt-articles-openrouter.cjs",
     "blog:omniroute": "node scripts/adapt-articles-omniroute.cjs",
+    "resumos:omniroute": "node scripts/generate-resumos-omniroute.cjs",
     "optimize-images": "node scripts/optimize-images.cjs",
     "android:usb": "node scripts/android-usb-dev.mjs"
   },
