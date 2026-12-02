@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Newspaper, Gavel, Radar, FileText, Globe } from 'lucide-react';
+import { Newspaper, Radar, FileText, Globe } from 'lucide-react';
 import HomeCenteredZoomCarousel, { type CenteredCarouselItem } from './HomeCenteredZoomCarousel';
 
 const ITEMS: CenteredCarouselItem[] = [
@@ -34,13 +34,6 @@ const ITEMS: CenteredCarouselItem[] = [
     sublabelHighlight: 'jurídicas',
     route: '/noticias',
     icon: Globe,
-  },
-  {
-    id: 'ferramentas',
-    label: 'Ferramentas',
-    sublabel: 'Utilitários',
-    route: '/ferramentas',
-    icon: Gavel,
   },
 ];
 

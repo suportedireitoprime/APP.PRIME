@@ -25,6 +25,7 @@ import story4Voce from '@/assets/onboarding/story_4_voce.webp';
 
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import { useSubscription } from '@/hooks/useSubscription';
 import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, brl, parcelamento } from '@/lib/precos';
 import { Crown, Zap, ShieldCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -118,6 +119,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const navigate = useNavigate();
   const [planoSelecionado, setPlanoSelecionado] = useState<'anual' | 'vitalicio' | 'mensal'>('anual');
+  const { isPremium, isTrial } = useSubscription();
   const [isUnlockingTrial, setIsUnlockingTrial] = useState(false);
   const [unlockStep, setUnlockStep] = useState(0);
 
@@ -759,7 +761,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                   type="button"
                   onClick={() => {
                     concluirComDados();
-                    navigate('/assinatura', { state: { selectedPlan: planoSelecionado } });
+                    navigate(isPremium && !isTrial ? '/planos/ativos' : '/assinatura', { state: { selectedPlan: planoSelecionado } });
                   }}
                   className="w-full h-12 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
                 >

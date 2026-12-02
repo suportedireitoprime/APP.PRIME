@@ -30,6 +30,7 @@ import {
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
+import { useSubscription } from '@/hooks/useSubscription';
 import { isAdminEmail } from '@/lib/adminEmails';
 import { pickAsset, srcOf } from '@/lib/assetUrl';
 import primeLogoAsset from '@/assets/logo-direitoprime-v2.webp.asset.json';
@@ -151,6 +152,7 @@ export const DesktopAppShell = memo(function DesktopAppShell({ children }: { chi
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { data: profileSummary } = useProfileSummary();
+  const { isPremium, isTrial } = useSubscription();
   const isAdmin = isAdminEmail(user?.email);
 
   const [collapsed, setCollapsed] = useState(false);
@@ -336,7 +338,7 @@ export const DesktopAppShell = memo(function DesktopAppShell({ children }: { chi
 
           <button
             type="button"
-            onClick={() => navigate('/assinatura')}
+            onClick={() => navigate(isPremium && !isTrial ? '/planos/ativos' : '/assinatura')}
             title={collapsed ? 'Assinatura' : undefined}
             className={`w-full flex items-center gap-2.5 rounded-lg text-[13px] text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors ${
               collapsed ? 'justify-center h-9 px-0' : 'px-2.5 h-8'

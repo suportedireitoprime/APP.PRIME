@@ -1,5 +1,4 @@
 import { useNavigate, useSearchParams, Navigate } from "react-router-dom";
-import { useTrackArea } from "@/hooks/useTrackArea";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useGoBack } from '@/hooks/useGoBack';
 import { getSubscriptionLayout } from '@/lib/subscriptionLayoutStore';
@@ -15,7 +14,10 @@ export default function Assinatura() {
   const previewPlans = searchParams.get('preview') === 'plans' || searchParams.get('planos') === '1';
   const { refresh: refreshSubscription, isPremium, isTrial, loading: subLoading } = useSubscription({ pollOnMount: welcomeFlag });
 
-  useTrackArea("assinatura_aberta");
+  // Aguarda checagem da assinatura antes de montar a tela de venda (evita flash e disparo falso de assinatura_aberta)
+  if (subLoading && !welcomeFlag && !previewPlans) {
+    return <div className="min-h-screen bg-[#0D0F12]" />;
+  }
 
   // Redireciona imediatamente assinantes ativos para seus planos, impedindo acesso indevido ao checkout
   if (!subLoading && isPremium && !isTrial && !previewPlans && !welcomeFlag) {
