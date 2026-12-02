@@ -319,18 +319,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
 
     let isMounted = true;
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
-    const POLL_INTERVAL = 2500; // 2.5s para confirmação instantânea
+    let alreadyConfirmed = false;
+    const POLL_INTERVAL = 2500; // 2.5s para confirmação instantânea pós-webhook
 
     const handleSuccess = () => {
-      if (!isMounted) return;
+      if (!isMounted || alreadyConfirmed) return;
+      alreadyConfirmed = true;
       void logDb('checkout_pix_pago', { payment_id: pixPaymentId, plano: activePlan });
       toast.success("Pagamento confirmado via PIX!");
       triggerSuccessAnimation();
     };
 
-    // 1. Escuta Realtime na tabela asaas_subscriptions e profiles
+    // 1. Escuta Realtime APENAS na tabela asaas_subscriptions vinculada ao pagamento atual (via webhook)
     let channelAsaas: any = null;
-    let channelProfile: any = null;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!isMounted || !session?.user?.id) return;
       const uid = session.user.id;
@@ -343,49 +344,35 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
           table: 'asaas_subscriptions',
           filter: `user_id=eq.${uid}`,
         }, (payload: any) => {
-          if (payload?.new?.status === 'ACTIVE' || payload?.new?.status === 'ACTIVE_GRACE') {
-            handleSuccess();
-          }
-        })
-        .subscribe();
-
-      channelProfile = supabase
-        .channel(`pix-profile-${uid}-${Date.now()}`)
-        .on('postgres_changes' as any, {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'profiles',
-          filter: `id=eq.${uid}`,
-        }, (payload: any) => {
-          if (payload?.new?.is_premium === true) {
+          const row = payload?.new;
+          const isSubActive = row?.status === 'ACTIVE' || row?.status === 'ACTIVE_GRACE';
+          const matchesPayment = !pixPaymentId || row?.asaas_subscription_id === pixPaymentId;
+          if (isSubActive && matchesPayment) {
             handleSuccess();
           }
         })
         .subscribe();
     });
 
-    // 2. Polling ativo e direto no Asaas (0ms de atraso desnecessário)
+    // 2. Polling ativo aguardando confirmação exclusiva do webhook
     const pollCheck = async () => {
-      if (!isMounted) return;
+      if (!isMounted || alreadyConfirmed) return;
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user?.id) {
           const { data } = await supabase.from('asaas_subscriptions')
-            .select('status')
+            .select('status, asaas_subscription_id')
             .eq('user_id', session.user.id)
             .maybeSingle();
 
-          const { data: profile } = await supabase.from('profiles')
-            .select('is_premium')
-            .eq('id', session.user.id)
-            .maybeSingle();
-
-          if (data?.status === 'ACTIVE' || data?.status === 'ACTIVE_GRACE' || profile?.is_premium) {
+          const isSubActive = data?.status === 'ACTIVE' || data?.status === 'ACTIVE_GRACE';
+          const matchesPayment = !pixPaymentId || data?.asaas_subscription_id === pixPaymentId;
+          if (isSubActive && matchesPayment) {
             handleSuccess();
             return;
           }
 
-          // Consulta direta no Asaas via edge function
+          // Consulta somente leitura na edge function para checar confirmação do webhook
           if (pixPaymentId) {
             const { data: checkData } = await supabase.functions.invoke('asaas-checkout', {
               body: { action: 'check_status', paymentId: pixPaymentId }
@@ -398,7 +385,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         }
       } catch {}
 
-      if (isMounted) {
+      if (isMounted && !alreadyConfirmed) {
         pollTimer = setTimeout(pollCheck, POLL_INTERVAL);
       }
     };
@@ -418,7 +405,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
       isMounted = false;
       if (pollTimer) clearTimeout(pollTimer);
       if (channelAsaas) supabase.removeChannel(channelAsaas);
-      if (channelProfile) supabase.removeChannel(channelProfile);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       window.removeEventListener('focus', handleVisibilityOrFocus);
     };
@@ -690,23 +676,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user?.id) {
         const { data } = await supabase.from('asaas_subscriptions')
-          .select('status')
+          .select('status, asaas_subscription_id')
           .eq('user_id', session.user.id)
           .maybeSingle();
-          
-        const { data: profile } = await supabase.from('profiles')
-          .select('is_premium')
-          .eq('id', session.user.id)
-          .maybeSingle();
 
-        if (data?.status === 'ACTIVE' || data?.status === 'ACTIVE_GRACE' || profile?.is_premium) {
+        const isSubActive = data?.status === 'ACTIVE' || data?.status === 'ACTIVE_GRACE';
+        const matchesPayment = !pixPaymentId || data?.asaas_subscription_id === pixPaymentId;
+        if (isSubActive && matchesPayment) {
           void logDb('checkout_pix_pago', { payment_id: pixPaymentId, plano: activePlan });
           toast.success('Pagamento confirmado!');
           triggerSuccessAnimation();
           return;
         }
 
-        // Consulta direta no Asaas via edge function caso o webhook ainda não tenha chegado
+        // Consulta somente leitura na edge function para checar confirmação do webhook
         if (pixPaymentId) {
           const { data: checkData } = await supabase.functions.invoke('asaas-checkout', {
             body: { action: 'check_status', paymentId: pixPaymentId }
@@ -814,7 +797,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
             )}
 
             {/* Alternador de Método de Pagamento no topo do checkout */}
-            {step === 1 && (
+            {step === 1 && !isMensal(activePlan) && (
               isOnlyPix ? (
                 <div className="flex items-center justify-between p-3.5 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl mb-5 text-emerald-300">
                   <div className="flex items-center gap-2">
@@ -833,7 +816,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                       if (isVitalicioPromocional(activePlan)) setActivePlan('vitalicio_promocional_pix');
                       else if (activePlan.startsWith('vitalicio')) setActivePlan('vitalicio_pix');
                       else if (activePlan.includes('anual')) setActivePlan('anual_regular_pix');
-                      else setActivePlan('mensal_pix');
                     }}
                     className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       isPix

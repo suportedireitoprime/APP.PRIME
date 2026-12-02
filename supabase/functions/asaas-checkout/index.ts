@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
       return json;
     };
 
-    // --- Action: check_status (Verificação Instantânea de PIX direto no Asaas) ---
+    // --- Action: check_status (Consulta somente leitura; liberação ocorre exclusivamente via webhook) ---
     if (body.action === 'check_status') {
       const paymentId = body.paymentId;
       if (!paymentId) throw new Error('paymentId obrigatório para verificação');
@@ -58,136 +58,26 @@ Deno.serve(async (req) => {
 
       // Validação estrita: confere se o pagamento pertence ao usuário autenticado
       const extRef = payment.externalReference || '';
-      const [refUserId, refPlan] = extRef.includes('|') ? extRef.split('|') : [extRef, null];
+      const [refUserId] = extRef.includes('|') ? extRef.split('|') : [extRef, null];
       if (!extRef || !refUserId || refUserId !== user.id) {
         throw new Error('Pagamento não pertence ao usuário autenticado');
       }
 
-      const isPaid = ['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'RECEIVED_IN_CASH'].includes(payment.status);
+      const admin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
 
-      if (isPaid) {
-        const admin = createClient(
-          Deno.env.get('SUPABASE_URL')!,
-          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-        );
+      // Só confirma quando o asaas-webhook já tiver ativado este paymentId no banco
+      const { data: confirmedSub } = await admin
+        .from('asaas_subscriptions')
+        .select('status')
+        .eq('user_id', user.id)
+        .eq('asaas_subscription_id', paymentId)
+        .in('status', ['ACTIVE', 'ACTIVE_GRACE'])
+        .maybeSingle();
 
-        // Extrai o plano diretamente de externalReference (formato userId|plan) com fallback na descrição
-        let planFinal = 'anual';
-        if (refPlan) {
-          if (refPlan.startsWith('vitalicio')) planFinal = 'vitalicio';
-          else if (refPlan.startsWith('mensal')) planFinal = 'mensal';
-          else if (refPlan.startsWith('anual') || refPlan === 'promocao' || refPlan === 'anual_regular_pix') planFinal = 'anual';
-        } else {
-          const desc = (payment.description || '').toLowerCase();
-          if (desc.includes('mensal')) planFinal = 'mensal';
-          else if (desc.includes('vitalicio') || desc.includes('vitalício')) planFinal = 'vitalicio';
-        }
-
-        const isVitalicio = planFinal === 'vitalicio';
-        const isAnual = planFinal === 'anual';
-        const diasCiclo = isAnual ? 370 : 34;
-        const now = new Date();
-        const expiresAt = isVitalicio ? null : new Date(now.getTime() + diasCiclo * 24 * 3600 * 1000).toISOString();
-
-        // Preserva started_at se já existir registro prévio válido ou inicia agora
-        const { data: existingSub } = await admin
-          .from('asaas_subscriptions')
-          .select('started_at, plano')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        // Se a assinatura anterior era de ciclo passado ou se está mudando de plano, atualiza started_at para hoje
-        const shouldRenewStartedAt = !existingSub?.started_at || (existingSub?.plano !== planFinal);
-
-        await admin.from('asaas_subscriptions').upsert({
-          user_id: user.id,
-          plano: planFinal,
-          status: 'ACTIVE',
-          asaas_customer_id: payment.customer,
-          asaas_subscription_id: payment.subscription || payment.id,
-          started_at: shouldRenewStartedAt ? now.toISOString() : (existingSub?.started_at || now.toISOString()),
-          expires_at: expiresAt,
-          origem: 'asaas',
-          updated_at: now.toISOString(),
-        }, { onConflict: 'user_id' });
-
-        await admin.from('profiles').update({
-          is_premium: true,
-          updated_at: now.toISOString(),
-        }).eq('id', user.id);
-
-        // Registra imediatamente os eventos de compra em app_events (com deduplicação pelo payment_id)
-        const { data: existingEv } = await admin
-          .from('app_events')
-          .select('id')
-          .eq('event_name', 'purchase')
-          .contains('metadata', { payment_id: payment.id })
-          .limit(1)
-          .maybeSingle();
-
-        const userEmail = payment?.customerEmail || user.email || null;
-        if (!existingEv) {
-          const purchaseEvents: any[] = [{
-            user_id: user.id,
-            email: userEmail,
-            event_name: 'purchase',
-            metadata: {
-              plano: planFinal,
-              value: payment.value || 0,
-              currency: 'BRL',
-              source: 'asaas_check_status',
-              payment_id: payment.id,
-              billingType: payment.billingType || 'PIX'
-            }
-          }, {
-            user_id: user.id,
-            email: userEmail,
-            event_name: 'checkout_pix_pago',
-            metadata: {
-              plano: planFinal,
-              value: payment.value || 0,
-              currency: 'BRL',
-              source: 'asaas_check_status',
-              payment_id: payment.id,
-              billingType: 'PIX'
-            }
-          }];
-          await admin.from('app_events').insert(purchaseEvents);
-        }
-
-        // Disparo imediato de confirmação via WhatsApp (Evolution API)
-        try {
-          const { data: profile } = await admin.from('profiles')
-            .select('display_name, telefone, whatsapp_number')
-            .eq('id', user.id)
-            .maybeSingle();
-
-          const phone = profile?.whatsapp_number || profile?.telefone;
-          const nome = profile?.display_name?.split(' ')[0] || 'Assinante';
-          const valorFormatado = payment.value ? `R$ ${Number(payment.value).toFixed(2).replace('.', ',')}` : '';
-          const planoLabel = (planFinal === 'anual') ? 'Anual' : planFinal === 'vitalicio' ? 'Vitalício' : 'Mensal';
-          const notifyTasks: Promise<any>[] = [];
-
-          // Alerta imediato de venda para o WhatsApp do Administrador (+5511991897603)
-          const ADMIN_PHONE = Deno.env.get('ADMIN_PHONE') || '+5511991897603';
-          const clienteNomeCompleto = profile?.display_name || (userEmail ? userEmail.split('@')[0] : 'Cliente');
-          const msgAdmin = `🔔 *NOVA ASSINATURA CONFIRMADA!* 💰🦉\n\n👤 *Cliente:* ${clienteNomeCompleto}\n📧 *E-mail:* ${userEmail || 'Não informado'}\n💎 *Plano:* ${planoLabel}\n💵 *Valor:* ${valorFormatado}\n⚡ *Método:* PIX (Asaas)\n\nAcesso liberado instantaneamente com sucesso!`;
-          notifyTasks.push(evolution.sendText(ADMIN_PHONE, msgAdmin).catch(e => console.warn('Erro envio WhatsApp admin:', e)));
-
-          await Promise.race([
-            Promise.allSettled(notifyTasks),
-            new Promise(r => setTimeout(r, 1500))
-          ]);
-        } catch (notifErr) {
-          console.warn('Erro na rotina de envio de WhatsApp:', notifErr);
-        }
-
-        return new Response(JSON.stringify({ confirmed: true, status: payment.status }), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
-      return new Response(JSON.stringify({ confirmed: false, status: payment.status }), {
+      return new Response(JSON.stringify({ confirmed: !!confirmedSub, status: payment.status }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -196,13 +86,17 @@ Deno.serve(async (req) => {
     const { plan, email, name, cpfCnpj, creditCard, creditCardHolderInfo, phone, installmentCount } = body; 
 
     const VALID_PLANS = [
-      'mensal', 'mensal_pix',
+      'mensal',
       'vitalicio', 'vitalicio_pix', 'vitalicio_promocional', 'vitalicio_promocional_pix', 'vitalicio_89_pix',
       'anual', 'anual_pix', 'anual_regular_pix',
       'promocao'
     ];
     if (!VALID_PLANS.includes(plan)) {
       throw new Error('Plano inválido');
+    }
+
+    if (plan === 'mensal' && !creditCard) {
+      throw new Error('Plano mensal aceita apenas cartão de crédito');
     }
 
     if (plan === 'promocao' || plan === 'anual_pix') {
@@ -273,7 +167,7 @@ Deno.serve(async (req) => {
 
     const isCreditCard = !!creditCard;
     const isVitalicio = plan === 'vitalicio' || plan === 'vitalicio_pix' || plan === 'vitalicio_promocional' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix';
-    const isPixPlan = plan === 'vitalicio_pix' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix' || plan === 'anual_pix' || plan === 'anual_regular_pix' || plan === 'mensal_pix' || plan === 'promocao';
+    const isPixPlan = plan === 'vitalicio_pix' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix' || plan === 'anual_pix' || plan === 'anual_regular_pix' || plan === 'promocao';
     const billingType = isPixPlan ? 'PIX' : (isCreditCard ? 'CREDIT_CARD' : 'UNDEFINED');
     const isInstallment = installmentCount && installmentCount > 1;
     
@@ -418,9 +312,9 @@ Deno.serve(async (req) => {
       console.warn('Pending subscription upsert warning:', e);
     }
 
-    // Se o pagamento no cartão foi aprovado instantaneamente pelo Asaas, ativa no banco a 0ms
+    // Se o pagamento no cartão foi aprovado instantaneamente pelo Asaas, ativa no banco a 0ms (PIX só libera via webhook)
     const isApproved = ['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED'].includes(sub?.status);
-    if (isApproved) {
+    if (isCreditCard && !isPixPlan && isApproved) {
       try {
         const admin = createClient(
           Deno.env.get('SUPABASE_URL')!,

@@ -288,7 +288,7 @@ Deno.serve(async (req) => {
         plano: effectivePlan,
         status: nextStatus,
         asaas_customer_id: customerId ?? legacy.asaas_customer_id,
-        asaas_subscription_id: subscriptionId ?? legacy.asaas_subscription_id,
+        asaas_subscription_id: subscriptionId ?? payment?.id ?? legacy.asaas_subscription_id,
         expires_at: vitalicio
           ? null
           : isSubCanceledEvent
