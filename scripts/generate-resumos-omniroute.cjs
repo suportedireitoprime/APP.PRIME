@@ -52,7 +52,8 @@ const MODEL_CANDIDATES = Array.from(
     [
       process.env.OMNIROUTE_MODEL || 'antigravity/gemini-3.8-flash-tiered',
       'antigravity/gemini-3-flash',
-      'auto/best-fast',
+      'antigravity/gemini-3.1-flash-lite',
+      'auto/gemini',
     ].filter(Boolean),
   ),
 );
@@ -347,7 +348,7 @@ async function callOmniRouteWithFallback(systemPrompt, userPrompt, maxTokens = 8
           max_tokens: maxTokens,
           response_format: { type: 'json_object' },
         }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(90000),
       });
 
       const bodyText = await response.text();
@@ -360,7 +361,11 @@ async function callOmniRouteWithFallback(systemPrompt, userPrompt, maxTokens = 8
       const json = JSON.parse(bodyText);
       const content = json?.choices?.[0]?.message?.content;
       if (!content) throw new Error(`OmniRoute (${model}) retornou resposta vazia`);
-      return { content, model };
+      const parsed = parseJsonLoose(content);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error(`JSON invalido retornado pela IA (${model})`);
+      }
+      return { content, parsed, model };
     } catch (err) {
       lastErr = err;
     }
@@ -374,12 +379,11 @@ async function processTask(task) {
     try {
       if (task.metodo === 'mapa_mental') {
         const prompt = buildMapaMentalPrompt(task.item_label, task.contexto);
-        const { content, model } = await callOmniRouteWithFallback(
+        const { parsed, model } = await callOmniRouteWithFallback(
           'Você é um gerador estruturado de esquemas jurídicos. Responda EXCLUSIVAMENTE com JSON válido, sem markdown e sem texto fora do JSON.',
           prompt,
           2800,
         );
-        const parsed = parseJsonLoose(content);
         const conteudo = normalizeMapaMental(parsed);
         if (!conteudo) throw new Error('JSON de mapa_mental fora do esquema esperado');
 
@@ -405,11 +409,7 @@ async function processTask(task) {
       const { resumo, metodo } = task;
       const material = buildMaterial(resumo, metodo);
       const systemPrompt = PROMPTS[metodo];
-      const { content } = await callOmniRouteWithFallback(systemPrompt, material, 8192);
-      const conteudo = parseJsonLoose(content);
-      if (!conteudo || typeof conteudo !== 'object') {
-        throw new Error('JSON invalido retornado pela IA');
-      }
+      const { parsed: conteudo } = await callOmniRouteWithFallback(systemPrompt, material, 8192);
 
       const nowIso = new Date().toISOString();
       const { error: errMet } = await supabase
