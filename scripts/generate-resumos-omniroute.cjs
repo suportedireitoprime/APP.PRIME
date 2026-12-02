@@ -347,7 +347,7 @@ async function callOmniRouteWithFallback(systemPrompt, userPrompt, maxTokens = 8
           max_tokens: maxTokens,
           response_format: { type: 'json_object' },
         }),
-        signal: AbortSignal.timeout(90000),
+        signal: AbortSignal.timeout(45000),
       });
 
       const bodyText = await response.text();
@@ -560,11 +560,7 @@ async function main() {
         : elapsedSec / Math.max(1, done);
     const etaSec = remaining * avgSecPerItem;
     const line = `[${done}/${finalQueue.length} | ${pct}%] ok=${okCount} err=${errCount} | ${itemsPerMin.toFixed(1)}/min | ETA: ${formatDuration(etaSec)} | ${lastLabel}`;
-    if (isError || done % 10 === 0 || done === finalQueue.length) {
-      log(line);
-    } else {
-      appendLog(line);
-    }
+    log(line);
   };
 
   async function worker() {
