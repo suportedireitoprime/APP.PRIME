@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_ANUAL, MAX_PARCELAS_VITALICIO, MAX_PARCELAS_VITALICIO_PROMOCIONAL, parcelamento, brl, isAnual, isVitalicio, isVitalicioPromocional, type PlanoCheckout } from '@/lib/precos';
+import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_ANUAL, MAX_PARCELAS_VITALICIO, MAX_PARCELAS_VITALICIO_PROMOCIONAL, parcelamento, brl, isAnual, isMensal, isVitalicio, isVitalicioPromocional, type PlanoCheckout } from '@/lib/precos';
 import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
