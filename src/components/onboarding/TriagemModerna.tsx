@@ -265,21 +265,7 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
               {step === 1 ? `${introIndex + 1} de ${INTRO_SCREENS.length}` : `Etapa ${step - 1} de 2`}
             </span>
 
-            {/* Ação rápida: Pular Introdução */}
-            {step === 1 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  haptic.selection();
-                  setStep(2);
-                }}
-                className="text-[11px] font-bold text-neutral-400 hover:text-white uppercase tracking-wider px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                Pular
-              </button>
-            ) : (
-              <div className="w-10 h-10" />
-            )}
+            <div className="w-10 h-10" />
           </div>
 
           <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden relative">
