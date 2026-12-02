@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * Robo de Terminal OmniRoute para Geracao de Resumos Juridicos
+ * Robo de Terminal OmniRoute para Geracao de Resumos Juridicos e Mapas Mentais
  *
  * Gera em segundo plano:
  *   1. `conceitos` para resumos sem `markdown` base (ou todos com --conceitos-all / --fill-extras)
- *   2. `cornell` em `resumo_metodologias`
- *   3. `feynman` em `resumo_metodologias`
+ *   2. `mapa_mental` em `visuais_juridicos` (materias por tema + jurisprudencia)
+ *   3. `cornell` em `resumo_metodologias`
+ *   4. `feynman` em `resumo_metodologias`
  *
  * Uso:
  *   npm run resumos:omniroute -- --dry-run
- *   npm run resumos:omniroute -- --metodo=cornell --limit=3
+ *   npm run resumos:omniroute -- --metodo=mapa_mental --limit=3
  *   npm run resumos:omniroute -- --concurrency=3
  */
 
@@ -46,7 +47,15 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const OMNIROUTE_URL = (process.env.OMNIROUTE_URL || 'http://147.224.236.150:20128/v1').trim().replace(/\/+$/, '');
 const OMNIROUTE_API_KEY = (process.env.OMNIROUTE_API_KEY || '').trim();
-const MODEL = process.env.OMNIROUTE_MODEL || 'antigravity/gemini-3.8-flash-low';
+const MODEL_CANDIDATES = Array.from(
+  new Set(
+    [
+      process.env.OMNIROUTE_MODEL || 'antigravity/gemini-3.8-flash-tiered',
+      'antigravity/gemini-3-flash',
+      'auto/best-fast',
+    ].filter(Boolean),
+  ),
+);
 
 const args = process.argv.slice(2);
 const getArg = (prefix) => {
@@ -75,6 +84,112 @@ if (!OMNIROUTE_API_KEY && !DRY_RUN) {
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+
+const slug = (v) =>
+  String(v || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const JURISPRUDENCIA_ITENS = [
+  ['sumulas-vinculantes', 'Súmulas Vinculantes do STF', 'Efeito vinculante para todo o Judiciário'],
+  ['sumulas-stf', 'Súmulas do STF', 'Entendimento consolidado do Supremo'],
+  ['sumulas-stj', 'Súmulas do STJ', 'Entendimento consolidado do Superior Tribunal de Justiça'],
+  ['repercussao-geral', 'Repercussão Geral (STF)', 'Requisitos, efeitos e processamento'],
+  ['recursos-repetitivos', 'Recursos Repetitivos (STJ)', 'Tema, afetação e suspensão'],
+  ['controle-concentrado', 'Controle Concentrado', 'ADI, ADC, ADO e ADPF'],
+  ['habeas-corpus', 'Habeas Corpus na jurisprudência', 'Cabimento e hipóteses firmadas'],
+  ['precedentes-obrigatorios', 'Precedentes Obrigatórios', 'Art. 927 do CPC e sua aplicação'],
+].map(([key, label, sub]) => ({
+  categoria: 'jurisprudencia',
+  item_key: `juris:${key}`,
+  item_label: label,
+  contexto: `Jurisprudência brasileira: ${label}. ${sub}. Use apenas entendimentos efetivamente consolidados.`,
+}));
+
+const MAPA_LIMITS = {
+  titulo: 72,
+  subtitulo: 130,
+  central: 34,
+  ramos: [4, 7],
+  ramoTitulo: 44,
+  itens: [3, 6],
+  item: 70,
+  nota: 90,
+};
+
+const clamp = (v, max) => {
+  const s = String(v ?? '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+};
+
+function normalizeMapaMental(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const L = MAPA_LIMITS;
+  const titulo = clamp(raw.titulo, L.titulo);
+  if (!titulo) return null;
+  const subtitulo = raw.subtitulo ? clamp(raw.subtitulo, L.subtitulo) : undefined;
+  const fonte = clamp(raw.fonte, 90);
+  const ramos = (Array.isArray(raw.ramos) ? raw.ramos.slice(0, L.ramos[1]) : [])
+    .map((r) => ({
+      titulo: clamp(r?.titulo, L.ramoTitulo),
+      itens: (Array.isArray(r?.itens) ? r.itens.slice(0, L.itens[1]) : [])
+        .map((i) => clamp(i, L.item))
+        .filter(Boolean),
+      nota: r?.nota ? clamp(r.nota, L.nota) : undefined,
+    }))
+    .filter((r) => r.titulo && r.itens.length);
+  if (ramos.length < 3) return null;
+  return {
+    tipo: 'mapa_mental',
+    titulo,
+    subtitulo,
+    fonte,
+    central: clamp(raw.central || titulo, L.central),
+    ramos,
+  };
+}
+
+function buildMapaMentalPrompt(itemLabel, contexto) {
+  const L = MAPA_LIMITS;
+  return `Você é professor de Direito brasileiro e editor de material visual de estudo.
+Sua tarefa é EXTRAIR CONTEÚDO, não desenhar: quem desenha é o aplicativo.
+
+Regras obrigatórias:
+- Português do Brasil, linguagem técnica correta, tom de doutrina didática.
+- Só afirme o que é seguro na legislação/jurisprudência brasileira vigente. Nunca invente número de artigo, súmula ou tese.
+- Cite a base normativa no campo "fonte" (ex.: "CP, art. 121" / "CF/88, art. 5º, XXXIX" / "Súmula Vinculante 11").
+- Itens do mesmo nível devem ser PARALELOS entre si: mesma natureza e tamanho parecido.
+- Textos curtos e densos, sem encher linguiça, sem "etc.", sem repetir o título.
+- NUNCA use markdown, asteriscos, emojis, aspas decorativas ou numeração manual ("1.", "a)").
+- RESPEITE OS LIMITES DE CARACTERES. Texto acima do limite é cortado e estraga o material.
+- Responda SOMENTE com o JSON pedido, sem comentário nem cerca de código.
+
+TEMA: ${itemLabel}
+CONTEXTO: ${contexto}
+Produza um MAPA MENTAL DE REVISÃO PROFUNDA: conceito central e ${L.ramos[0]} a ${L.ramos[1]} ramos que cobrem o tema por inteiro, sem sobreposição de assunto entre ramos.
+
+Esquema JSON:
+{
+  "titulo": "título do mapa, máx ${L.titulo} caracteres",
+  "subtitulo": "uma linha de contexto (o que a norma resolve), máx ${L.subtitulo}",
+  "fonte": "base normativa, máx 90",
+  "central": "conceito central, máx ${L.central}",
+  "ramos": [
+    { "titulo": "eixo do ramo, máx ${L.ramoTitulo}", "itens": ["ponto-chave, máx ${L.item}", "..."], "nota": "alerta de prova ou distinção do ramo, máx ${L.nota}" }
+  ]
+}
+Regras deste formato:
+- ${L.ramos[0]} a ${L.ramos[1]} ramos; ${L.itens[0]} a ${L.itens[1]} itens por ramo (busque o máximo que ainda seja preciso).
+- Cubra obrigatoriamente: conceito/fundamento, requisitos ou elementos, efeitos jurídicos, exceções e um ramo de aplicação prática (exemplo concreto ou jurisprudência consolidada).
+- Cada item é uma afirmação fechada e memorizável (não pergunta), densa, com o dado técnico que a prova cobra (prazo, competência, natureza, artigo quando for seguro).
+- Pelo menos 3 ramos devem trazer "nota" com pegadinha de prova, distinção de instituto parecido ou súmula pertinente.`;
+}
 
 const PROMPTS = {
   conceitos: `Você é um jurista e professor titular de Direito brasileiro, com didática direta e envolvente. Com base no Tema, Subtema e no TEXTO BÁSICO fornecidos, produza um RESUMO JURÍDICO APROFUNDADO.
@@ -151,13 +266,16 @@ function parseJsonLoose(raw) {
   try {
     return JSON.parse(cleaned);
   } catch {
-    const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) return null;
-    try {
-      return JSON.parse(match[0]);
-    } catch {
-      return null;
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        return null;
+      }
     }
+    return null;
   }
 }
 
@@ -205,53 +323,90 @@ function buildMaterial(resumo, metodo) {
     .slice(0, 24000);
 }
 
-async function callOmniRoute(systemPrompt, userPrompt) {
+async function callOmniRouteWithFallback(systemPrompt, userPrompt, maxTokens = 8192) {
   const endpoint = OMNIROUTE_URL.endsWith('/chat/completions')
     ? OMNIROUTE_URL
     : `${OMNIROUTE_URL}/chat/completions`;
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OMNIROUTE_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      temperature: 0.5,
-      max_tokens: 8192,
-      response_format: { type: 'json_object' },
-    }),
-    signal: AbortSignal.timeout(90000),
-  });
+  let lastErr = null;
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OMNIROUTE_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          temperature: 0.5,
+          max_tokens: maxTokens,
+          response_format: { type: 'json_object' },
+        }),
+        signal: AbortSignal.timeout(90000),
+      });
 
-  const bodyText = await response.text();
-  if (!response.ok) {
-    const err = new Error(`OmniRoute HTTP ${response.status}: ${bodyText.slice(0, 200)}`);
-    err.status = response.status;
-    throw err;
+      const bodyText = await response.text();
+      if (!response.ok) {
+        const err = new Error(`OmniRoute (${model}) HTTP ${response.status}: ${bodyText.slice(0, 180)}`);
+        err.status = response.status;
+        throw err;
+      }
+
+      const json = JSON.parse(bodyText);
+      const content = json?.choices?.[0]?.message?.content;
+      if (!content) throw new Error(`OmniRoute (${model}) retornou resposta vazia`);
+      return { content, model };
+    } catch (err) {
+      lastErr = err;
+    }
   }
-
-  const json = JSON.parse(bodyText);
-  const content = json?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('OmniRoute retornou resposta vazia');
-  return content;
+  throw lastErr || new Error('Falha em todos os modelos OmniRoute');
 }
 
 async function processTask(task) {
-  const { resumo, metodo } = task;
-  const material = buildMaterial(resumo, metodo);
-  const systemPrompt = PROMPTS[metodo];
-
   let lastErr = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const raw = await callOmniRoute(systemPrompt, material);
-      const conteudo = parseJsonLoose(raw);
+      if (task.metodo === 'mapa_mental') {
+        const prompt = buildMapaMentalPrompt(task.item_label, task.contexto);
+        const { content, model } = await callOmniRouteWithFallback(
+          'Você é um gerador estruturado de esquemas jurídicos. Responda EXCLUSIVAMENTE com JSON válido, sem markdown e sem texto fora do JSON.',
+          prompt,
+          2800,
+        );
+        const parsed = parseJsonLoose(content);
+        const conteudo = normalizeMapaMental(parsed);
+        if (!conteudo) throw new Error('JSON de mapa_mental fora do esquema esperado');
+
+        const { error: errVis } = await supabase
+          .from('visuais_juridicos')
+          .upsert(
+            {
+              tipo: 'mapa_mental',
+              categoria: task.categoria,
+              item_key: task.item_key,
+              item_label: task.item_label,
+              titulo: conteudo.titulo,
+              fonte: conteudo.fonte || null,
+              conteudo,
+              modelo: model,
+            },
+            { onConflict: 'tipo,categoria,item_key' },
+          );
+        if (errVis) throw errVis;
+        return { ok: true };
+      }
+
+      const { resumo, metodo } = task;
+      const material = buildMaterial(resumo, metodo);
+      const systemPrompt = PROMPTS[metodo];
+      const { content } = await callOmniRouteWithFallback(systemPrompt, material, 8192);
+      const conteudo = parseJsonLoose(content);
       if (!conteudo || typeof conteudo !== 'object') {
         throw new Error('JSON invalido retornado pela IA');
       }
@@ -281,7 +436,7 @@ async function processTask(task) {
       return { ok: true };
     } catch (err) {
       lastErr = err;
-      const backoffMs = err?.status === 429 ? 5000 * attempt : 1500 * attempt;
+      const backoffMs = err?.status === 429 ? 4000 * attempt : 1500 * attempt;
       if (attempt < 3) {
         await new Promise((r) => setTimeout(r, backoffMs));
       }
@@ -295,8 +450,8 @@ async function main() {
     fs.writeFileSync(LOG_FILE, `=== INICIO ROBO RESUMOS OMNIROUTE (${new Date().toISOString()}) ===\n`);
   } catch {}
 
-  log(`Modelo: ${MODEL} | Concorrencia: ${CONCURRENCY} | Metodo: ${METODO_ARG}${DRY_RUN ? ' | DRY-RUN' : ''}`);
-  log('Carregando resumos_juridicos e resumo_metodologias...');
+  log(`Modelos (com fallback): ${MODEL_CANDIDATES.join(' -> ')} | Concorrencia: ${CONCURRENCY} | Metodo: ${METODO_ARG}${DRY_RUN ? ' | DRY-RUN' : ''}`);
+  log('Carregando resumos_juridicos, resumo_metodologias e visuais_juridicos...');
 
   const resumos = await fetchAllPaginated(
     'resumos_juridicos',
@@ -307,15 +462,50 @@ async function main() {
   const existentesRows = await fetchAllPaginated('resumo_metodologias', 'resumo_id, metodo');
   const existingSet = new Set(existentesRows.map((r) => `${r.resumo_id}:${r.metodo}`));
 
+  const visuaisRows = await fetchAllPaginated(
+    'visuais_juridicos',
+    'tipo, categoria, item_key',
+    (q) => q.eq('tipo', 'mapa_mental'),
+  );
+  const existingMapasSet = new Set(visuaisRows.map((v) => `${v.categoria}:${v.item_key}`));
+
   const metodosSelecionados =
-    METODO_ARG === 'all' ? ['conceitos', 'cornell', 'feynman'] : [METODO_ARG];
+    METODO_ARG === 'all' ? ['conceitos', 'mapa_mental', 'cornell', 'feynman'] : [METODO_ARG];
 
   const queue = [];
   for (const metodo of metodosSelecionados) {
+    if (metodo === 'mapa_mental') {
+      const temasMap = new Map();
+      for (const r of resumos) {
+        const key = `materia:${slug(r.area)}#tema-${slug(r.tema)}`;
+        if (!temasMap.has(key)) {
+          temasMap.set(key, {
+            metodo: 'mapa_mental',
+            categoria: 'materias',
+            item_key: key,
+            item_label: `${r.area} — ${r.tema}`,
+            contexto: `Tema "${r.tema}" da matéria ${r.area}. Síntese estruturada para revisão jurídica brasileira.`,
+          });
+        }
+      }
+      for (const item of temasMap.values()) {
+        if (!FORCE && existingMapasSet.has(`${item.categoria}:${item.item_key}`)) continue;
+        queue.push(item);
+      }
+      if (!AREA_FILTER) {
+        for (const item of JURISPRUDENCIA_ITENS) {
+          if (!FORCE && existingMapasSet.has(`${item.categoria}:${item.item_key}`)) continue;
+          queue.push({ metodo: 'mapa_mental', ...item });
+        }
+      }
+      continue;
+    }
+
     if (!PROMPTS[metodo]) {
       console.error(`❌ Metodo invalido: ${metodo}`);
       process.exit(1);
     }
+
     for (const resumo of resumos) {
       const hasMet = existingSet.has(`${resumo.id}:${metodo}`);
       const hasMd = Boolean(resumo.markdown && resumo.markdown.trim());
@@ -344,7 +534,6 @@ async function main() {
   log(`Resumos base carregados: ${resumos.length}`);
   log(`Fila total a processar: ${finalQueue.length} (${JSON.stringify(countsByMethod)})`);
 
-  // Estimativa inicial (media de 4s/req dividida pela concorrencia)
   const estSeconds = (finalQueue.length * 4) / CONCURRENCY;
   log(`Estimativa inicial (~4s/item @ ${CONCURRENCY}x): ${formatDuration(estSeconds)}`);
 
@@ -390,12 +579,16 @@ async function main() {
       if (recentDurations.length > 50) recentDurations.shift();
 
       done++;
+      const label =
+        task.metodo === 'mapa_mental'
+          ? `mapa_mental | ${task.item_label}`
+          : `${task.metodo} | ${task.resumo.area} > ${task.resumo.tema}`;
       if (res.ok) {
         okCount++;
-        printProgress(`${task.metodo} | ${task.resumo.area} > ${task.resumo.tema}`);
+        printProgress(label);
       } else {
         errCount++;
-        printProgress(`ERRO ${task.metodo} | ${task.resumo.tema}: ${res.error}`, true);
+        printProgress(`ERRO ${label}: ${res.error}`, true);
       }
     }
   }
