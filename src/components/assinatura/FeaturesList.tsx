@@ -20,22 +20,6 @@ const CATEGORIZED_FEATURES = [
     ]
   },
   {
-    category: "IA Jurídica (Horus)",
-    icon: Brain,
-    badge: "Exclusivo",
-    highlight: true,
-    features: [
-      "Assistente 24h no WhatsApp",
-      "Tira-dúvidas ilimitado sobre leis",
-      "Gerador de peças e contratos",
-      "Resumos automáticos de artigos",
-      "Explicações em linguagem simples",
-      "Exemplos práticos instantâneos",
-      "Análise de jurisprudência",
-      "Sugestão de teses e argumentos"
-    ]
-  },
-  {
     category: "Biblioteca Jurídica",
     icon: Library,
     badge: "+200 Títulos Premium",
@@ -366,33 +350,45 @@ const CATEGORIZED_FEATURES = [
       "Porque assistir cada título",
       "Curadoria da equipe editorial"
     ]
+  },
+  {
+    category: "Hórus — Assistente Jurídico IA",
+    icon: Brain,
+    badge: "Exclusivo",
+    highlight: true,
+    features: [
+      "Assistente 24h no WhatsApp",
+      "Tira-dúvidas ilimitado sobre leis",
+      "Gerador de peças e contratos",
+      "Resumos automáticos de artigos",
+      "Explicações em linguagem simples",
+      "Exemplos práticos instantâneos",
+      "Análise de jurisprudência",
+      "Sugestão de teses e argumentos"
+    ]
   }
 ];
 
 const CORE_PILLARS = [
   {
-    title: "IA Jurídica Horus",
-    desc: "Tira-dúvidas de artigos, resumos, gerador de peças e mapas mentais em segundos.",
-    icon: Brain,
-    badge: "24h Ilimitada"
-  },
-  {
-    title: "Vade Mecum & Códigos",
-    desc: "Legislação federal compilada, súmulas vinculantes, busca instantânea e grifos.",
+    title: "Vade Mecum Completo",
+    desc: "Constituição, códigos, estatutos, leis especiais, súmulas, busca instantânea e grifos.",
     icon: Scale,
-    badge: "Atualizado"
   },
   {
-    title: "Audioaulas & Podcasts",
-    desc: "Centenas de aulas narradas e explicadas para você estudar onde e quando quiser.",
-    icon: Headphones,
-    badge: "Modo Offline"
-  },
-  {
-    title: "Questões & Simulados OAB",
-    desc: "Milhares de questões com gabarito comentado por IA e trilhas progressivas.",
+    title: "Questões, Simulados e Flashcards",
+    desc: "Questões comentadas, simulados OAB/concursos, flashcards e trilhas de revisão.",
     icon: GraduationCap,
-    badge: "OAB & Concursos"
+  },
+  {
+    title: "Audioaulas e Ouça a Lei",
+    desc: "Aulas narradas por tema e artigos de lei em áudio com acompanhamento e modo offline.",
+    icon: Headphones,
+  },
+  {
+    title: "Hórus — Assistente Jurídico IA",
+    desc: "Tira-dúvidas de artigos, resumos, explicações e apoio nos estudos direto no app e WhatsApp.",
+    icon: Brain,
   }
 ];
 
@@ -419,18 +415,13 @@ export function FeaturesList({ tabKey: _tabKey }: { tabKey: string }) {
               key={i}
               className="rounded-2xl border border-white/5 bg-black/30 p-3.5 flex flex-col justify-between transition-all hover:border-white/10"
             >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <h4 className="font-display font-black text-xs text-white tracking-wide">
-                    {p.title}
-                  </h4>
+              <div className="flex items-center gap-2 mb-1.5">
+                <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                  <Icon className="w-4 h-4" />
                 </div>
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  {p.badge}
-                </span>
+                <h4 className="font-display font-black text-xs text-white tracking-wide">
+                  {p.title}
+                </h4>
               </div>
               <p className="text-[11px] text-zinc-400 leading-relaxed font-medium">
                 {p.desc}
@@ -447,7 +438,7 @@ export function FeaturesList({ tabKey: _tabKey }: { tabKey: string }) {
           onClick={() => setShowAll(prev => !prev)}
           className="inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-bold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all active:scale-[0.98]"
         >
-          <span>{showAll ? 'Ocultar detalhes' : 'Ver todos os 25 módulos (+200 ferramentas)'}</span>
+          <span>{showAll ? 'Ocultar funções' : `Ver todas as ${CATEGORIZED_FEATURES.length} áreas incluídas`}</span>
           {showAll ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
 
