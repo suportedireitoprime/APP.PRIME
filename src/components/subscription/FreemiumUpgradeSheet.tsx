@@ -3,6 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { Crown, Sparkles, ArrowRight, X } from 'lucide-react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { haptic } from '@/lib/nativeHaptics';
+import {
+  PRECO_VITALICIO,
+  PRECO_VITALICIO_PROMOCIONAL,
+  MAX_PARCELAS_VITALICIO_PROMOCIONAL,
+  parcelamento,
+  brl,
+} from '@/lib/precos';
 
 export interface FreemiumUpgradeSheetProps {
   open: boolean;
@@ -71,14 +78,33 @@ export function FreemiumUpgradeSheet({
               </div>
             )}
 
-            <div className="w-full pt-2 space-y-2">
+            {/* Oferta Promocional Vitalício R$ 49,90 */}
+            <div className="w-full rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-center space-y-0.5">
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-xs text-zinc-400 line-through font-semibold">
+                  {brl(PRECO_VITALICIO)}
+                </span>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-400/40">
+                  Natal -67% OFF
+                </span>
+              </div>
+              <div className="text-2xl font-display font-black text-white leading-tight">
+                {brl(PRECO_VITALICIO_PROMOCIONAL)}{' '}
+                <span className="text-xs font-semibold text-emerald-400">vitalício</span>
+              </div>
+              <p className="text-[11px] text-zinc-300">
+                À vista no Pix ou até 3x de {brl(parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL).parcela)} no cartão
+              </p>
+            </div>
+
+            <div className="w-full pt-1 space-y-2">
               <button
                 type="button"
                 onClick={handleSubscribe}
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-extrabold text-sm tracking-wide uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-[0_6px_20px_rgba(245,158,11,0.28)] cursor-pointer"
+                className="w-full h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm tracking-wide uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-[0_6px_20px_rgba(16,185,129,0.28)] cursor-pointer"
               >
                 <Crown className="w-4 h-4 stroke-[2.4]" />
-                <span>Desbloquear com o Prime</span>
+                <span>Liberar Vitalício por {brl(PRECO_VITALICIO_PROMOCIONAL)}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.4]" />
               </button>
 
