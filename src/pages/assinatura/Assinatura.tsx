@@ -1,9 +1,7 @@
 import { useNavigate, useSearchParams, Navigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useGoBack } from '@/hooks/useGoBack';
-import { getSubscriptionLayout } from '@/lib/subscriptionLayoutStore';
 import { AssinaturaVitaliciaView } from '@/components/assinatura/AssinaturaVitaliciaView';
-import { AssinaturaPadraoView } from '@/components/assinatura/AssinaturaPadraoView';
 
 export default function Assinatura() {
   const navigate = useNavigate();
@@ -24,27 +22,9 @@ export default function Assinatura() {
     return <Navigate to="/planos/ativos" replace />;
   }
 
-  // Seleção dinâmica do Layout de Assinatura (Padrão 3 Planos como default oficial)
-  const layoutParam = searchParams.get('layout');
-  const activeLayout = layoutParam === 'vitalicio'
-    ? 'vitalicio_promocional'
-    : layoutParam === 'padrao'
-    ? 'padrao_3_planos'
-    : getSubscriptionLayout();
-
-  if (activeLayout === 'vitalicio_promocional') {
-    return (
-      <AssinaturaVitaliciaView
-        onSuccess={() => {
-          refreshSubscription();
-        }}
-        onVoltar={() => goBack()}
-      />
-    );
-  }
-
+  // Promoção ativa: os 3 planos estão desativados, exibindo apenas o Vitalício R$ 49,90.
   return (
-    <AssinaturaPadraoView
+    <AssinaturaVitaliciaView
       onSuccess={() => {
         refreshSubscription();
       }}

@@ -2,10 +2,10 @@
 export const PRECO_MENSAL = 29.9;
 export const PRECO_ANUAL = 89.9;
 export const PRECO_VITALICIO = 149.9;
-export const PRECO_VITALICIO_PROMOCIONAL = 89.9;
+export const PRECO_VITALICIO_PROMOCIONAL = 49.9;
 export const MAX_PARCELAS_ANUAL = 6;
 export const MAX_PARCELAS_VITALICIO = 6;
-export const MAX_PARCELAS_VITALICIO_PROMOCIONAL = 4;
+export const MAX_PARCELAS_VITALICIO_PROMOCIONAL = 3;
 
 // Juros de parcelamento repassados ao cliente (taxa Asaas + antecipação), por nº de parcelas.
 export const JUROS_PARCELA: Record<number, number> = {

@@ -89,6 +89,7 @@ export default function AdminLaboratorioAulas() {
   if (previewSubLayout === 'vitalicio') {
     return (
       <AssinaturaVitaliciaView
+        previewMode
         onVoltar={() => setPreviewSubLayout(null)}
       />
     );
@@ -553,59 +554,22 @@ export default function AdminLaboratorioAulas() {
                 <div className="flex-1 min-w-0 space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold uppercase">
-                      NOVO RECURSO · PAYWALL
+                      ESPECIAL DE NATAL · PAYWALL
                     </span>
-                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                      activeSubLayout === 'vitalicio_promocional'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    }`}>
-                      Ativo no App: {activeSubLayout === 'vitalicio_promocional' ? 'Plano Vitalício Promocional' : '3 Planos Padrão'}
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      Ativo no App: Vitalício Natal R$ 49,90
                     </span>
                   </div>
 
                   <h3 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
-                    Layout da Tela de Assinatura
+                    Tela de Assinatura • Natal Vitalício R$ 49,90
                   </h3>
 
                   <p className="text-xs text-zinc-300 leading-relaxed">
-                    Alterne instantaneamente a experiência que os usuários encontram ao clicar para assinar. Escolha entre o layout com os 3 planos ou o novo <b>Plano Vitalício Promocional a R$ 89,90 no Pix</b> com timer de 5 dias cíclico.
+                    Os 3 planos foram desativados. Agora o app exibe exclusivamente a campanha de Natal <b>Vitalício por R$ 49,90 à vista</b> (Pix/1x) ou em até <b>3x de R$ 18,01</b> no cartão com juros do Asaas.
                   </p>
 
-                  {/* Alternador de Layouts */}
-                  <div className="pt-2 flex flex-col sm:flex-row gap-2">
-                    <button
-                      type="button"
-                      onClick={() => alternarLayoutAssinatura('vitalicio_promocional')}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between sm:justify-start gap-2 border cursor-pointer ${
-                        activeSubLayout === 'vitalicio_promocional'
-                          ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/50'
-                          : 'bg-zinc-800/80 text-zinc-300 border-white/10 hover:bg-zinc-700/80'
-                      }`}
-                    >
-                      <span>🔥 Vitalício Promocional (R$ 89,90 Pix)</span>
-                      {activeSubLayout === 'vitalicio_promocional' && (
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => alternarLayoutAssinatura('padrao_3_planos')}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between sm:justify-start gap-2 border cursor-pointer ${
-                        activeSubLayout === 'padrao_3_planos'
-                          ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-950/50'
-                          : 'bg-zinc-800/80 text-zinc-300 border-white/10 hover:bg-zinc-700/80'
-                      }`}
-                    >
-                      <span>💳 Padrão 3 Planos (Mensal/Anual/Vitalício)</span>
-                      {activeSubLayout === 'padrao_3_planos' && (
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Botões de Ação para Visualizar / Testar as Telas */}
+                  {/* Botões de Ação para Visualizar / Testar a Tela como Usuário */}
                   <div className="pt-2 flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
@@ -613,22 +577,22 @@ export default function AdminLaboratorioAulas() {
                         try { haptic.impact('medium'); } catch {}
                         setPreviewSubLayout('vitalicio');
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Visualizar Tela Vitalício (R$ 89,90)</span>
+                      <span>Visualizar Tela de Natal (R$ 49,90)</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
                         try { haptic.selection(); } catch {}
-                        navigate('/assinatura?layout=padrao');
+                        navigate('/assinatura?preview=plans');
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-xs flex items-center gap-1.5 border border-white/10 active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-xs flex items-center gap-1.5 border border-white/10 active:scale-95 transition-all cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5 text-zinc-300" />
-                      <span>Ver Tela 3 Planos</span>
+                      <span>Abrir Rota /assinatura</span>
                     </button>
                   </div>
                 </div>

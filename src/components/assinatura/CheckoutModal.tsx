@@ -787,7 +787,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                   {isPix
                     ? 'PAGAMENTO VIA PIX'
                     : (isVitalicioPromocional(activePlan)
-                        ? 'PARCELAMENTO EM ATÉ 4X NO CARTÃO'
+                        ? `PARCELAMENTO EM ATÉ ${MAX_PARCELAS_VITALICIO_PROMOCIONAL}X NO CARTÃO`
                         : ((activePlan.includes('anual') || activePlan.startsWith('vitalicio')) ? 'PARCELAMENTO EM ATÉ 6X NO CARTÃO' : 'ASSINATURA MENSAL'))}
                 </div>
                 <h3 className="font-display text-base sm:text-lg font-black text-white/95 mb-1 uppercase tracking-wide">

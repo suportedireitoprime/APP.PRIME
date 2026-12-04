@@ -14,28 +14,28 @@ describe('preços de assinatura', () => {
     expect(PRECO_ANUAL).toBe(89.9);
   });
 
-  it('vitalício custa 149,90 no padrão e 89,90 na promoção Pix ou Cartão', () => {
+  it('vitalício custa 149,90 no padrão e 49,90 na promoção Pix ou Cartão', () => {
     expect(precoBase('vitalicio')).toBe(149.9);
     expect(precoBase('vitalicio_pix')).toBe(149.9);
     expect(PRECO_VITALICIO).toBe(149.9);
-    expect(precoBase('vitalicio_promocional')).toBe(89.9);
-    expect(precoBase('vitalicio_promocional_pix')).toBe(89.9);
-    expect(precoBase('vitalicio_89_pix')).toBe(89.9);
-    expect(PRECO_VITALICIO_PROMOCIONAL).toBe(89.9);
+    expect(precoBase('vitalicio_promocional')).toBe(49.9);
+    expect(precoBase('vitalicio_promocional_pix')).toBe(49.9);
+    expect(precoBase('vitalicio_89_pix')).toBe(49.9);
+    expect(PRECO_VITALICIO_PROMOCIONAL).toBe(49.9);
   });
 
-  it('vitalício promocional parcela em até 4x com juros', () => {
-    const p1 = parcelamento(1, PRECO_VITALICIO_PROMOCIONAL, 4);
+  it('vitalício promocional parcela em até 3x com juros Asaas', () => {
+    const p1 = parcelamento(1, PRECO_VITALICIO_PROMOCIONAL, 3);
     expect(p1.parcelas).toBe(1);
-    expect(p1.total).toBe(89.9);
+    expect(p1.total).toBe(49.9);
 
-    const p4 = parcelamento(4, PRECO_VITALICIO_PROMOCIONAL, 4);
-    expect(p4.parcelas).toBe(4);
-    expect(p4.total).toBe(99.61);
-    expect(p4.parcela).toBe(24.9);
+    const p3 = parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, 3);
+    expect(p3.parcelas).toBe(3);
+    expect(p3.total).toBe(54.04);
+    expect(p3.parcela).toBe(18.01);
 
-    // Limitado a 4x se passar número maior
-    expect(parcelamento(6, PRECO_VITALICIO_PROMOCIONAL, 4).parcelas).toBe(4);
+    // Limitado a 3x se passar número maior
+    expect(parcelamento(6, PRECO_VITALICIO_PROMOCIONAL, 3).parcelas).toBe(3);
   });
 
   it('promoções e planos inexistentes disparam erro', () => {

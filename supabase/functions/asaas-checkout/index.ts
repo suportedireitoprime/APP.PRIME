@@ -86,13 +86,10 @@ Deno.serve(async (req) => {
     const { plan, email, name, cpfCnpj, creditCard, creditCardHolderInfo, phone, installmentCount } = body; 
 
     const VALID_PLANS = [
-      'mensal',
-      'vitalicio', 'vitalicio_pix', 'vitalicio_promocional', 'vitalicio_promocional_pix', 'vitalicio_89_pix',
-      'anual', 'anual_pix', 'anual_regular_pix',
-      'promocao'
+      'vitalicio_promocional', 'vitalicio_promocional_pix', 'vitalicio_89_pix',
     ];
     if (!VALID_PLANS.includes(plan)) {
-      throw new Error('Plano inválido');
+      throw new Error('Plano indisponível. Apenas o Vitalício Promocional está ativo.');
     }
 
     if (plan === 'mensal' && !creditCard) {
@@ -181,8 +178,8 @@ Deno.serve(async (req) => {
       let planDescription = 'Direito Prime Anual';
 
       if (plan === 'vitalicio_promocional' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix') {
-        baseValue = 89.90;
-        maxInstallments = (plan === 'vitalicio_promocional') ? 4 : 1;
+        baseValue = 49.90;
+        maxInstallments = (plan === 'vitalicio_promocional') ? 3 : 1;
         planDescription = 'Direito Prime Vitalício Promocional';
       } else if (plan === 'vitalicio' || plan === 'vitalicio_pix') {
         baseValue = 149.90;
