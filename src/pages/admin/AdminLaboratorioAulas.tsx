@@ -27,6 +27,7 @@ import { HomeLayoutStudio } from '@/pages/laboratorio/layouts-inicio/HomeLayoutS
 import { QuestoesAnimadasPlayer } from '@/pages/laboratorio/QuestoesAnimadasPlayer';
 import { QuestoesAnimadasAlfredoPlayer } from '@/pages/laboratorio/QuestoesAnimadasAlfredoPlayer';
 import { AssinaturaVitaliciaView } from '@/components/assinatura/AssinaturaVitaliciaView';
+import { PromoStartupBanner } from '@/components/subscription/PromoStartupBanner';
 import { getSubscriptionLayout, setSubscriptionLayout, type SubscriptionLayoutType } from '@/lib/subscriptionLayoutStore';
 import { toast } from 'sonner';
 import appLogo from '@/assets/logo-direitoprime-v2.webp';
@@ -53,6 +54,7 @@ export default function AdminLaboratorioAulas() {
   const [questaoAlfredoAtiva, setQuestaoAlfredoAtiva] = useState(false);
   const [activeSubLayout, setActiveSubLayout] = useState<SubscriptionLayoutType>(() => getSubscriptionLayout());
   const [previewSubLayout, setPreviewSubLayout] = useState<'padrao' | 'vitalicio' | null>(null);
+  const [promoBannerPreview, setPromoBannerPreview] = useState(false);
 
   const alternarLayoutAssinatura = (novo: SubscriptionLayoutType) => {
     try { haptic.selection(); } catch {}
@@ -586,6 +588,18 @@ export default function AdminLaboratorioAulas() {
                     <button
                       type="button"
                       onClick={() => {
+                        try { haptic.impact('medium'); } catch {}
+                        setPromoBannerPreview(true);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Simular Banner de Promoção (Início)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
                         try { haptic.selection(); } catch {}
                         navigate('/assinatura?preview=plans');
                       }}
@@ -598,6 +612,14 @@ export default function AdminLaboratorioAulas() {
                 </div>
               </div>
             </div>
+          )}
+
+          {promoBannerPreview && (
+            <PromoStartupBanner
+              forceOpen
+              previewMode
+              onClose={() => setPromoBannerPreview(false)}
+            />
           )}
 
           {/* ── 4. TELA PÓS-TRIAL DE 3 DIAS ── */}
