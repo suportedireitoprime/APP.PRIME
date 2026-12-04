@@ -57,3 +57,27 @@ export function getFreeAnimacaoSlugs<T extends { slug: string }>(
   }
   return free;
 }
+
+/**
+ * Em Aulas Interativas: apenas as 2 primeiras aulas de cada matéria/módulo são gratuitas.
+ * Funciona tanto em listas por matéria quanto em listas globais (Em Alta, Recentes, Favoritos).
+ */
+export function isAulaInterativaLocked(
+  aula: { numeroAula?: string | null; aulaNumeroOuTitulo?: string | null } | null | undefined,
+  indexInSubject: number | undefined,
+  isPremium: boolean,
+): boolean {
+  if (isPremium) return false;
+  const raw = aula?.numeroAula || aula?.aulaNumeroOuTitulo || '';
+  const match = String(raw).match(/\d+/);
+  if (match) {
+    const num = parseInt(match[0], 10);
+    if (Number.isFinite(num) && num >= 1) {
+      return num > 2;
+    }
+  }
+  if (typeof indexInSubject === 'number') {
+    return indexInSubject >= 2;
+  }
+  return false;
+}

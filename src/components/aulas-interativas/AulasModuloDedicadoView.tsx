@@ -8,7 +8,7 @@ import { TrilhaModuloOficial, TrilhaModuloAula } from '@/data/aulasTrilhasModulo
 import { AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
 import { useSubscription } from '@/hooks/useSubscription';
 import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
-import { isItemLockedByIndex } from '@/lib/freemiumRules';
+import { isAulaInterativaLocked } from '@/lib/freemiumRules';
 import { haptic } from '@/lib/nativeHaptics';
 import { AulasCardRubyBackground } from './AulasCardRubyBackground';
 
@@ -159,7 +159,7 @@ export const AulasModuloDedicadoView: React.FC<AulasModuloDedicadoViewProps> = (
             <AulasCardRubyBackground />
 
             {modulo.aulas.map((aula, aIdx) => {
-              const isLocked = isItemLockedByIndex(aIdx, 2, isPremium);
+              const isLocked = isAulaInterativaLocked(aula, aIdx, isPremium);
               return (
               <div
                 key={aula.id || aIdx}

@@ -17,6 +17,8 @@ import SimuladosHero from '@/components/simulados/SimuladosHero';
 import SimuladosFiltroSheet, { SimuladoFiltroConfig } from '@/components/simulados/SimuladosFiltroSheet';
 import SimuladosProvasSheet from '@/components/simulados/SimuladosProvasSheet';
 import SimuladosHistoricoSheet from '@/components/simulados/SimuladosHistoricoSheet';
+import { useSubscription } from '@/hooks/useSubscription';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 
 const ATALHOS_4 = [
   { id: 'historico', label: 'Histórico', desc: 'Sessões salvas', icon: History },
@@ -29,6 +31,8 @@ export default function Simulados() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   // Estados de Modais e Sheets
   const [filtroAberto, setFiltroAberto] = useState(false);
@@ -193,6 +197,12 @@ export default function Simulados() {
 
   // Iniciar Simulado direto
   const handleIniciarSimulado = (sim: any, filtroMaterias?: string[]) => {
+    const firstId = simuladosList[0]?.id;
+    if (!isPremium && firstId && sim?.id !== firstId) {
+      setProvasSheetAberto(false);
+      setShowUpgradeSheet(true);
+      return;
+    }
     setProvasSheetAberto(false);
     navigate(`/simulados/resolver/${sim.id}`, {
       state: {
@@ -530,6 +540,14 @@ export default function Simulados() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Simulados Exclusivos Prime"
+        description="No plano gratuito você pode fazer o 1º simulado oficial como degustação. Assine para liberar todo o banco de provas."
+        limitHint="1 simulado gratuito liberado"
+      />
     </div>
   );
 }

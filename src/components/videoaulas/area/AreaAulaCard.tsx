@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CheckCircle2, Play, Star } from 'lucide-react';
+import { CheckCircle2, Crown, Play, Star } from 'lucide-react';
 import ThumbImg from '@/components/videoaulas/ThumbImg';
 import { formatDuracao, limparTitulo, ytThumb } from '@/lib/videoaulasCatalogos';
 import { areaIconFor } from '@/lib/areasDireitoIcons';
@@ -11,6 +11,7 @@ interface AreaAulaCardProps {
   nomeArea: string;
   isFavorito: boolean;
   progresso?: { percentual: number; concluida: boolean; tempo_atual?: number | null };
+  locked?: boolean;
   onClick: () => void;
 }
 
@@ -20,6 +21,7 @@ export const AreaAulaCard = ({
   nomeArea,
   isFavorito,
   progresso,
+  locked = false,
   onClick,
 }: AreaAulaCardProps) => {
   const pct = progresso?.concluida ? 100 : Math.min(100, Math.round(progresso?.percentual ?? 0));
@@ -47,8 +49,14 @@ export const AreaAulaCard = ({
         />
         <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
         <span className="absolute inset-0 grid place-items-center">
-          <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/90 shadow-md group-hover:scale-110 transition-transform">
-            {progresso?.concluida ? (
+          <div className={`w-8 h-8 rounded-full backdrop-blur-md border flex items-center justify-center shadow-md group-hover:scale-110 transition-transform ${
+            locked
+              ? 'bg-amber-500/20 border-amber-400/40 text-amber-400'
+              : 'bg-black/60 border-white/20 text-white/90'
+          }`}>
+            {locked ? (
+              <Crown className="h-4 w-4 fill-amber-400/25" />
+            ) : progresso?.concluida ? (
               <CheckCircle2 className="h-4.5 w-4.5 text-emerald-400" fill="currentColor" />
             ) : (
               <Play className="h-4 w-4 fill-white text-white ml-0.5" />

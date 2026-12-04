@@ -6,6 +6,10 @@ import { Search, Mic, BookOpenText } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/navigation/PageHeader';
 import { Input } from '@/components/ui/input';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { useSubscription } from '@/hooks/useSubscription';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
+import { haptic } from '@/lib/nativeHaptics';
 import { getCatalogo, limparTitulo } from '@/lib/videoaulasCatalogos';
 import {
   getCachedAulasDaArea,
@@ -35,6 +39,8 @@ const VideoaulasArea = () => {
   const { catalogo: catalogoId, area: areaSlug } = useParams();
   const navigate = useNavigate();
   const catalogo = getCatalogo(catalogoId);
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
 
   const [aulas, setAulas] = useState<Aula[]>(
     () => (catalogo ? (getCachedAulasDaArea(catalogo.id, areaSlug!) as Aula[] | null) : null) ?? [],
@@ -173,17 +179,28 @@ const VideoaulasArea = () => {
               initial="hidden"
               animate="show"
             >
-              {lista.map((a, i) => (
-                <AreaAulaCard
-                  key={String(a.id)}
-                  aula={a}
-                  index={i}
-                  nomeArea={nomeArea}
-                  isFavorito={favoritos.has(a.video_id)}
-                  progresso={progresso[a.video_id]}
-                  onClick={() => navigate(`/videoaulas/${catalogo.id}/${areaSlug}/${a.video_id}`)}
-                />
-              ))}
+              {lista.map((a, i) => {
+                const isLocked = isItemLockedByIndex(i, 2, isPremium);
+                return (
+                  <AreaAulaCard
+                    key={String(a.id)}
+                    aula={a}
+                    index={i}
+                    nomeArea={nomeArea}
+                    isFavorito={favoritos.has(a.video_id)}
+                    progresso={progresso[a.video_id]}
+                    locked={isLocked}
+                    onClick={() => {
+                      if (isLocked) {
+                        try { haptic.impact('medium'); } catch {}
+                        setShowUpgradeSheet(true);
+                        return;
+                      }
+                      navigate(`/videoaulas/${catalogo.id}/${areaSlug}/${a.video_id}`);
+                    }}
+                  />
+                );
+              })}
 
               {!loading && lista.length === 0 && (
                 <div className="col-span-full py-16 text-center">
@@ -238,6 +255,13 @@ const VideoaulasArea = () => {
         )}
       </AnimatePresence>
 
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Videoaulas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras videoaulas de cada área. Assine para liberar todas."
+        limitHint="2 videoaulas liberadas por área"
+      />
     </div>
   );
 };

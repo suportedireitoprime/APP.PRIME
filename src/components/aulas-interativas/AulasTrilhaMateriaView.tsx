@@ -6,7 +6,7 @@ import { DisciplinaItem } from '@/data/disciplinasAulasCatalogo';
 import { MateriaItem, AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
 import { useSubscription } from '@/hooks/useSubscription';
 import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
-import { isItemLockedByIndex } from '@/lib/freemiumRules';
+import { isAulaInterativaLocked } from '@/lib/freemiumRules';
 
 interface AulasTrilhaMateriaViewProps {
   disciplinaAtual: DisciplinaItem;
@@ -347,7 +347,7 @@ export const AulasTrilhaMateriaView: React.FC<AulasTrilhaMateriaViewProps> = ({
                       {item.aulasDaMat.map((aula, aIdx) => {
                         const prog = calcularProgressoCiclo(aula);
                         const aulaConcluida = prog.cicloCompleto || prog.porcentagemTotal >= 100;
-                        const isLocked = isItemLockedByIndex(aIdx, 2, isPremium);
+                        const isLocked = isAulaInterativaLocked(aula, aIdx, isPremium);
                         const handleOpenAula = () => {
                           if (isLocked) {
                             try { haptic.impact('medium'); } catch {}

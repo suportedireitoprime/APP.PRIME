@@ -1,10 +1,12 @@
-import React from 'react';
-import { BookOpen, Play } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Crown, Play } from 'lucide-react';
 import { AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
 import { DISCIPLINAS_CATALOGO } from '@/data/disciplinasAulasCatalogo';
 import { getDisciplinaVisualTheme } from '@/lib/disciplinasTheme';
 import { haptic } from '@/lib/nativeHaptics';
-import { AulasCardRubyBackground } from './AulasCardRubyBackground';
+import { useSubscription } from '@/hooks/useSubscription';
+import { isAulaInterativaLocked } from '@/lib/freemiumRules';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 
 interface AulasContinuarAulaBannerProps {
   aula: AulaItem;
@@ -19,6 +21,9 @@ interface AulasContinuarAulaBannerProps {
 
 export const AulasContinuarAulaBanner: React.FC<AulasContinuarAulaBannerProps> = React.memo(
   function AulasContinuarAulaBanner({ aula, onIniciarAula, calcularProgressoCiclo }) {
+    const { isPremium } = useSubscription();
+    const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
+    const isLocked = isAulaInterativaLocked(aula, undefined, isPremium);
     const disc = DISCIPLINAS_CATALOGO.find((d) => d.id === aula.disciplinaId);
     const discTheme = getDisciplinaVisualTheme(aula.disciplinaId);
     const capaUrl = discTheme?.fundoAssetUrl || disc?.capaHeroUrl;
@@ -31,6 +36,11 @@ export const AulasContinuarAulaBanner: React.FC<AulasContinuarAulaBannerProps> =
     const discNome = disc?.nome?.replace(/^DIREITO\s+/i, '') || 'Direito';
 
     const handleClick = () => {
+      if (isLocked) {
+        try { haptic.impact('medium'); } catch {}
+        setShowUpgradeSheet(true);
+        return;
+      }
       try { haptic.selection(); } catch {}
       onIniciarAula(aula);
     };
@@ -82,10 +92,28 @@ export const AulasContinuarAulaBanner: React.FC<AulasContinuarAulaBannerProps> =
             </div>
           </div>
 
-          <div className="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <Play className="w-4 h-4 fill-current ml-0.5" />
+          <div
+            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${
+              isLocked
+                ? 'bg-amber-500/20 border border-amber-400/40 text-amber-400'
+                : 'bg-white text-zinc-950'
+            }`}
+          >
+            {isLocked ? (
+              <Crown className="w-4 h-4 fill-amber-400/25" />
+            ) : (
+              <Play className="w-4 h-4 fill-current ml-0.5" />
+            )}
           </div>
         </button>
+
+        <FreemiumUpgradeSheet
+          open={showUpgradeSheet}
+          onClose={() => setShowUpgradeSheet(false)}
+          title="Aulas Interativas Exclusivas Prime"
+          description="No plano gratuito você tem acesso às 2 primeiras aulas de cada matéria. Assine para liberar todas."
+          limitHint="2 aulas liberadas por matéria"
+        />
       </div>
     );
   }

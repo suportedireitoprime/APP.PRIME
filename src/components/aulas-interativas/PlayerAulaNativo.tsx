@@ -13,6 +13,9 @@ import { haptic } from '@/lib/nativeHaptics';
 import { supabase } from '@/integrations/supabase/client';
 import { getLocalAulaProgress, saveLocalAulaProgress } from '@/lib/aprenderProgressoStorage';
 import { salvarProgressoSupabase } from '@/services/aulasSyncService';
+import { useSubscription } from '@/hooks/useSubscription';
+import { isAulaInterativaLocked } from '@/lib/freemiumRules';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
@@ -144,6 +147,7 @@ export function PlayerAulaNativo({
   onConcluir,
   onProgresso
 }: PlayerAulaNativoProps) {
+  const { isPremium, loading: subLoading } = useSubscription();
   const [aulaData, setAulaData] = useState<AulaData | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [idx, setIdx] = useState(etapaInicial !== undefined ? etapaInicial : 0);
@@ -922,6 +926,20 @@ export function PlayerAulaNativo({
     const s = Math.floor(seg % 60);
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
+
+  if (!subLoading && isAulaInterativaLocked(aula, undefined, isPremium)) {
+    return (
+      <div className="fixed inset-0 z-[100] bg-[#0D0D0D] flex flex-col items-center justify-center text-white p-6">
+        <FreemiumUpgradeSheet
+          open
+          onClose={onVoltar}
+          title="Aulas Interativas Exclusivas Prime"
+          description="No plano gratuito você tem acesso às 2 primeiras aulas de cada matéria. Assine para liberar todas."
+          limitHint="2 aulas liberadas por matéria"
+        />
+      </div>
+    );
+  }
 
   if (carregando) {
     return (

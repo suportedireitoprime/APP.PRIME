@@ -1,10 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, History, Play, X, Clock, CheckCircle2 } from 'lucide-react';
+import { Crown, History, Play, X, Clock } from 'lucide-react';
 import { AulaItem } from '@/data/aulasInterativasCatalogoCompleto';
 import { DISCIPLINAS_CATALOGO } from '@/data/disciplinasAulasCatalogo';
 import { haptic } from '@/lib/nativeHaptics';
 import { AulasCardRubyBackground } from './AulasCardRubyBackground';
+import { useSubscription } from '@/hooks/useSubscription';
+import { isAulaInterativaLocked } from '@/lib/freemiumRules';
+import { FreemiumUpgradeSheet } from '@/components/subscription/FreemiumUpgradeSheet';
 
 interface AulasRecentesModalProps {
   isOpen: boolean;
@@ -26,6 +29,8 @@ export const AulasRecentesModal: React.FC<AulasRecentesModalProps> = ({
   calcularProgressoCiclo,
   onIniciarAula,
 }) => {
+  const { isPremium } = useSubscription();
+  const [showUpgradeSheet, setShowUpgradeSheet] = useState(false);
   // Filtra aulas em andamento ou recentemente concluídas (hook sempre invocado no topo)
   const aulasRecentes = useMemo(() => {
     if (!isOpen) return [];
@@ -78,12 +83,17 @@ export const AulasRecentesModal: React.FC<AulasRecentesModalProps> = ({
             aulasRecentes.map((aula) => {
               const disc = DISCIPLINALookup(aula.disciplinaId);
               const prog = calcularProgressoCiclo ? calcularProgressoCiclo(aula) : { etapaAtual: 1, totalEtapas: 4, porcentagemTotal: 0, aulaTerminada: false };
+              const isLocked = isAulaInterativaLocked(aula, undefined, isPremium);
 
               return (
                 <div
                   key={aula.id}
                   onClick={() => {
                     try { haptic.impact('medium'); } catch {}
+                    if (isLocked) {
+                      setShowUpgradeSheet(true);
+                      return;
+                    }
                     onClose();
                     onIniciarAula(aula);
                   }}
@@ -118,9 +128,17 @@ export const AulasRecentesModal: React.FC<AulasRecentesModalProps> = ({
 
                   <button
                     type="button"
-                    className="relative z-10 w-10 h-10 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-950/60 group-hover:scale-105 transition-transform border border-rose-400/30"
+                    className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform border ${
+                      isLocked
+                        ? 'bg-amber-500/15 border-amber-400/35 text-amber-400'
+                        : 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-lg shadow-red-950/60 border-rose-400/30'
+                    }`}
                   >
-                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                    {isLocked ? (
+                      <Crown className="w-4 h-4 fill-amber-400/25" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                    )}
                   </button>
                 </div>
               );
@@ -128,6 +146,14 @@ export const AulasRecentesModal: React.FC<AulasRecentesModalProps> = ({
           )}
         </div>
       </div>
+
+      <FreemiumUpgradeSheet
+        open={showUpgradeSheet}
+        onClose={() => setShowUpgradeSheet(false)}
+        title="Aulas Interativas Exclusivas Prime"
+        description="No plano gratuito você tem acesso às 2 primeiras aulas de cada matéria. Assine para liberar todas."
+        limitHint="2 aulas liberadas por matéria"
+      />
     </div>,
     document.body
   );

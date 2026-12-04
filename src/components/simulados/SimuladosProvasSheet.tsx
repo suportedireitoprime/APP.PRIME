@@ -3,9 +3,11 @@ import { PrimeBottomSheet } from '../vademecum/overlays/PrimeBottomSheet';
 import {
   X, Search, FileText, PlayCircle, BarChart3,
   SlidersHorizontal, Check, RotateCcw, Filter,
-  Layers, BookOpen, Calendar, Building2, Tag
+  Layers, BookOpen, Calendar, Building2, Tag, Crown
 } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
+import { useSubscription } from '@/hooks/useSubscription';
+import { isItemLockedByIndex } from '@/lib/freemiumRules';
 
 interface Props {
   aberto: boolean;
@@ -82,6 +84,7 @@ export const SimuladosProvasSheet = ({
   onVerRaioX,
   filtroInicialCargo,
 }: Props) => {
+  const { isPremium } = useSubscription();
   const [busca, setBusca] = useState('');
   const [filtroModalAberto, setFiltroModalAberto] = useState(false);
 
@@ -490,9 +493,10 @@ export const SimuladosProvasSheet = ({
                 </button>
               </div>
             ) : (
-              filtradas.map((sim) => {
+              filtradas.map((sim, sIdx) => {
                 const info = formatarProva(sim);
                 const qCount = getExamQCount(sim);
+                const isLocked = isItemLockedByIndex(sIdx, 1, isPremium);
                 return (
                   <div
                     key={sim.id}
@@ -552,10 +556,14 @@ export const SimuladosProvasSheet = ({
                           try { haptic.impact(); } catch {}
                           onIniciar(sim, selectedMaterias.length > 0 ? selectedMaterias : undefined);
                         }}
-                        className="h-8 px-3 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-md shadow-[#7c3aed]/25"
+                        className={`h-8 px-3 rounded-lg font-bold text-[11px] flex items-center gap-1 transition cursor-pointer ${
+                          isLocked
+                            ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30'
+                            : 'bg-[#7c3aed] hover:bg-[#6d28d9] text-white shadow-md shadow-[#7c3aed]/25'
+                        }`}
                       >
-                        <PlayCircle className="w-3.5 h-3.5" />
-                        <span>Iniciar</span>
+                        {isLocked && <Crown className="w-3.5 h-3.5 fill-amber-400/25" />}
+                        <span>{isLocked ? 'Prime' : 'Iniciar'}</span>
                       </button>
                     </div>
                   </div>
