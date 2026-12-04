@@ -4,11 +4,16 @@ import {
   ShieldCheck,
   ArrowRight,
   Headphones,
-  Check,
   CreditCard,
   Volume2,
   VolumeX,
   Snowflake,
+  Crown,
+  Scale,
+  PlayCircle,
+  CheckCircle2,
+  Layers,
+  BookOpen,
 } from 'lucide-react';
 
 import { PageHeader } from '@/components/vademecum/navigation/PageHeader';
@@ -454,23 +459,82 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
             </div>
           </div>
 
-          {/* ── TÓPICOS MINIMALISTAS (APÓS O BOTÃO) ── */}
-          <div className="w-full relative z-10 rounded-2xl border border-white/10 bg-[#121215]/75 p-4 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-              O que você desbloqueia para sempre
-            </p>
-            <ul className="space-y-1.5 text-xs text-zinc-200">
+          {/* ── TÓPICOS DE DESBLOQUEIO (APÓS O BOTÃO) ── */}
+          <div className="w-full relative z-10 rounded-3xl border border-white/15 bg-gradient-to-b from-[#16161B]/90 to-[#101014]/95 backdrop-blur-xl p-4 sm:p-5 space-y-3 shadow-xl">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-300">
+                Tudo incluído no seu acesso
+              </p>
+              <span className="text-[10px] font-semibold text-emerald-400">
+                Para sempre
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
               {[
-                'Vade Mecum atualizado + modo offline',
-                'Áudioleis, videoaulas e questões comentadas',
-                'IA Jurídica Hórus 24h + atualizações futuras',
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={2.5} />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+                {
+                  icon: Crown,
+                  title: 'Acesso total ao app',
+                  sub: '25 módulos e +200 ferramentas',
+                  highlight: true,
+                },
+                {
+                  icon: Scale,
+                  title: 'Vade Mecum atualizado',
+                  sub: 'Leis, códigos e súmulas',
+                },
+                {
+                  icon: PlayCircle,
+                  title: 'Aulas e Videoaulas',
+                  sub: 'Áudioleis e aulas completas',
+                },
+                {
+                  icon: CheckCircle2,
+                  title: '18.757 Questões',
+                  sub: 'OAB e Concursos comentadas',
+                },
+                {
+                  icon: Layers,
+                  title: 'Flashcards e Mapas',
+                  sub: 'Memorização rápida',
+                },
+                {
+                  icon: BookOpen,
+                  title: 'Livros e Biblioteca',
+                  sub: '+200 obras e doutrinas',
+                },
+              ].map((feat) => {
+                const Icon = feat.icon;
+                return (
+                  <div
+                    key={feat.title}
+                    className={`rounded-2xl border p-3 flex flex-col gap-1.5 transition-colors ${
+                      feat.highlight
+                        ? 'border-emerald-500/35 bg-emerald-500/[0.08]'
+                        : 'border-white/10 bg-white/[0.03]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          feat.highlight
+                            ? 'bg-emerald-500 text-zinc-950'
+                            : 'bg-white/10 text-emerald-400'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" strokeWidth={2.3} />
+                      </span>
+                      <span className="text-xs font-bold text-white leading-tight">
+                        {feat.title}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-zinc-400 leading-snug">
+                      {feat.sub}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
