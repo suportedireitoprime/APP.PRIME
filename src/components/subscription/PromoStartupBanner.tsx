@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check, ShieldCheck, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { BookOpen, Crown, Infinity as InfinityIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAuth } from '@/hooks/useAuth';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { haptic } from '@/lib/nativeHaptics';
+import horusOwlAsset from '@/assets/horus/horus-owl.webp';
 import {
   PRECO_VITALICIO,
   PRECO_VITALICIO_PROMOCIONAL,
@@ -26,12 +28,48 @@ function getTodayKey(): string {
   return `${y}-${m}-${day}`;
 }
 
-interface PromoStartupBannerProps {
-  /** Força exibição imediata (usado pelo simulador do Laboratório). */
-  forceOpen?: boolean;
-  /** Em modo preview, mantém acesso à rota de assinatura com ?preview=plans. */
-  previewMode?: boolean;
-  onClose?: () => void;
+function TypewriterTextWithAudio({ text }: { text: string }) {
+  const [out, setOut] = useState('');
+  const [isComplete, setIsComplete] = useState(false);
+
+  useEffect(() => {
+    let i = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const audio = new Audio('/sounds/teclado.mp3');
+    audio.loop = true;
+    audio.volume = 0.35;
+
+    const start = setTimeout(() => {
+      audio.play().catch(() => {});
+      const tick = () => {
+        i++;
+        setOut(text.slice(0, i));
+        if (i < text.length) {
+          timer = setTimeout(tick, 28);
+        } else {
+          audio.pause();
+          setIsComplete(true);
+        }
+      };
+      tick();
+    }, 650);
+
+    return () => {
+      clearTimeout(start);
+      clearTimeout(timer);
+      audio.pause();
+      audio.src = '';
+    };
+  }, [text]);
+
+  return (
+    <>
+      {out}
+      {!isComplete && (
+        <span className="inline-block w-[2px] h-4 align-[-2px] ml-0.5 bg-neutral-900 animate-pulse" />
+      )}
+    </>
+  );
 }
 
 const SantaHatMini = ({ className = '' }: { className?: string }) => (
@@ -49,14 +87,22 @@ const SantaHatMini = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
+interface PromoStartupBannerProps {
+  /** Força exibição imediata (usado pelo simulador do Laboratório). */
+  forceOpen?: boolean;
+  /** Em modo preview, mantém acesso à rota de assinatura com ?preview=plans. */
+  previewMode?: boolean;
+  onClose?: () => void;
+}
+
 export function PromoStartupBanner({
   forceOpen = false,
   previewMode = false,
   onClose,
 }: PromoStartupBannerProps) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { isPremium, isTrial, loading: subLoading } = useSubscription();
-  const shouldReduceMotion = useReducedMotion();
   const [open, setOpen] = useState(forceOpen);
 
   useEffect(() => {
@@ -65,7 +111,6 @@ export function PromoStartupBanner({
       return;
     }
     if (subLoading) return;
-    // Assinante ativo (não-trial) não vê banner promocional
     if (isPremium && !isTrial) return;
 
     try {
@@ -91,16 +136,33 @@ export function PromoStartupBanner({
     () => parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL),
     [],
   );
-  const descontoPct = Math.round((1 - PRECO_VITALICIO_PROMOCIONAL / PRECO_VITALICIO) * 100);
+
+  const firstName =
+    user?.user_metadata?.full_name?.split(' ')[0] ||
+    user?.user_metadata?.name?.split(' ')[0] ||
+    '';
+
+  const speechText = firstName
+    ? `Ei ${firstName}! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`
+    : `Ei! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`;
+
+  const beneficios = useMemo(
+    () => [
+      { icon: Crown, titulo: 'Acesso total ao aplicativo' },
+      { icon: BookOpen, titulo: 'Vade Mecum, Aulas e 18.757 Questões' },
+      { icon: InfinityIcon, titulo: 'Pagamento único • Para sempre' },
+    ],
+    [],
+  );
 
   const handleClose = () => {
-    haptic.selection();
+    haptic.light();
     setOpen(false);
     onClose?.();
   };
 
   const handleAcquire = () => {
-    haptic.impact('heavy');
+    haptic.selection();
     setOpen(false);
     onClose?.();
     navigate(previewMode ? '/assinatura?preview=plans' : '/assinatura');
@@ -109,119 +171,110 @@ export function PromoStartupBanner({
   useEscapeKey(open, handleClose);
   useBodyScrollLock(open);
 
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || !open) return null;
 
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Promoção Vitalício de Natal"
-          className="fixed inset-0 z-[9995] flex items-center justify-center p-4 sm:p-6"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Promoção Vitalício de Natal"
+      className="fixed inset-0 z-[9995] flex flex-col items-center justify-center bg-black/75 backdrop-blur-md px-5 py-6 overflow-y-auto"
+    >
+      <div className="relative w-full max-w-sm pt-28">
+        {/* Hórus mascote animado (estilo idêntico ao prompt de notificação) */}
+        <motion.div
+          initial={{ y: -160, rotate: -8, opacity: 0, scale: 0.8 }}
+          animate={{
+            y: [-160, 0, -14, 0],
+            rotate: [-8, 2, -1, 0],
+            scale: [0.8, 1.08, 0.98, 1],
+            opacity: 1,
+          }}
+          transition={{ duration: 0.7, times: [0, 0.55, 0.8, 1], ease: ['easeIn', 'easeOut', 'easeOut', 'easeOut'] }}
+          className="absolute top-3 -left-3 z-20 w-36 h-36 drop-shadow-[0_18px_20px_rgba(0,0,0,0.55)] pointer-events-none"
+          style={{ willChange: 'transform, opacity' }}
         >
-          {/* Fundo Fosco */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={handleClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-md"
+          <SantaHatMini className="absolute -top-2 left-7 w-12 h-10 -rotate-12 z-30 drop-shadow-md" />
+          <img
+            src={horusOwlAsset}
+            alt="Hórus"
+            draggable={false}
+            className="w-full h-full object-contain pointer-events-none"
           />
+        </motion.div>
 
-          {/* Banner Central */}
+        {/* Balão de fala */}
+        <AnimatePresence>
           <motion.div
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="relative z-10 w-full max-w-sm rounded-3xl border border-white/20 ring-1 ring-white/10 bg-gradient-to-b from-[#17171C] to-[#0E0E12] text-white shadow-[0_24px_70px_rgba(0,0,0,0.9),0_0_45px_rgba(16,185,129,0.14)] p-6 pt-7 space-y-5"
+            initial={{ opacity: 0, scale: 0.6, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 22, delay: 0.6 }}
+            className="absolute top-2 left-28 right-1 z-20 max-w-[235px] bg-white text-neutral-900 rounded-2xl px-3.5 py-2.5 shadow-xl border-2 border-neutral-900"
+            style={{ transformOrigin: 'bottom left', willChange: 'transform, opacity' }}
+            aria-live="polite"
           >
-            {/* Gorro de Natal */}
-            <SantaHatMini className="pointer-events-none absolute -top-5 -left-2.5 w-14 h-12 -rotate-12 drop-shadow-[0_6px_14px_rgba(0,0,0,0.7)]" />
+            <p className="text-[13.5px] font-semibold leading-snug">
+              <TypewriterTextWithAudio text={speechText} />
+            </p>
+            <span
+              className="absolute -bottom-2 left-6 w-0 h-0 pointer-events-none"
+              style={{ borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '12px solid #171717' }}
+            />
+            <span
+              className="absolute -bottom-[6px] left-[21px] w-0 h-0 pointer-events-none"
+              style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: '9px solid #ffffff' }}
+            />
+          </motion.div>
+        </AnimatePresence>
 
-            {/* Botão Fechar */}
+        {/* Card Principal Minimalista */}
+        <motion.div
+          initial={{ y: 24, opacity: 0, scale: 0.98 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className="relative z-10 space-y-4 rounded-3xl border border-white/15 bg-card p-6 shadow-2xl shadow-black/40"
+        >
+          <div className="flex flex-col items-center text-center pt-1">
+            <span className="mb-2 inline-flex items-center px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-[10px] font-black uppercase tracking-widest text-rose-400">
+              Natal • -67% OFF
+            </span>
+            <div className="text-xs text-muted-foreground line-through font-medium">
+              De {brl(PRECO_VITALICIO)}
+            </div>
+            <div className="font-display text-4xl font-black tracking-tight text-foreground leading-none mt-0.5">
+              {brl(PRECO_VITALICIO_PROMOCIONAL)}
+            </div>
+            <p className="mt-1.5 text-xs font-medium text-muted-foreground">
+              À vista no Pix ou <strong className="text-foreground">3x de {brl(parcela3x.parcela)}</strong>
+            </p>
+          </div>
+
+          <ul className="space-y-2.5 pt-1">
+            {beneficios.map(({ icon: Icon, titulo }) => (
+              <li key={titulo} className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted">
+                  <Icon className="h-4 w-4 text-primary" />
+                </span>
+                <span className="text-sm font-semibold text-foreground">{titulo}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="space-y-2 pt-1">
+            <Button className="w-full h-13 text-base font-bold cursor-pointer" size="lg" onClick={handleAcquire}>
+              Adquirir agora
+            </Button>
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Fechar promoção"
-              className="absolute top-3.5 right-3.5 w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer active:scale-95"
+              className="w-full py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors text-center cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              Agora não
             </button>
-
-            {/* Cabeçalho */}
-            <div className="space-y-2 text-center pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-black uppercase tracking-widest">
-                Especial de Natal • -{descontoPct}% OFF
-              </span>
-
-              <h2 className="font-display text-2xl font-black text-white leading-tight tracking-tight">
-                Acesso Vitalício ao App
-              </h2>
-
-              <p className="text-xs text-zinc-400 font-medium">
-                Pague uma única vez. Sem mensalidades.
-              </p>
-            </div>
-
-            {/* Bloco de Preço */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center space-y-1">
-              <div className="text-xs text-zinc-500 font-semibold line-through">
-                De {brl(PRECO_VITALICIO)}
-              </div>
-              <div className="font-display text-4xl font-black text-white tracking-tight leading-none">
-                {brl(PRECO_VITALICIO_PROMOCIONAL)}
-              </div>
-              <p className="text-xs font-semibold text-emerald-400 pt-0.5">
-                à vista no Pix ou até 3x de {brl(parcela3x.parcela)} no cartão
-              </p>
-            </div>
-
-            {/* Destaques curtos */}
-            <ul className="space-y-1.5 text-xs text-zinc-200 px-1">
-              {[
-                'Acesso total ao app e Vade Mecum atualizado',
-                'Aulas, videoaulas, flashcards, livros e 18.757 questões',
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={2.5} />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* CTA Principal */}
-            <div className="space-y-2.5 pt-1">
-              <Button
-                onClick={handleAcquire}
-                className="btn-shine-loop relative overflow-hidden w-full h-14 rounded-2xl font-display text-base font-black uppercase tracking-wider bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-[0_10px_30px_rgba(16,185,129,0.35)] active:scale-[0.98] transition-all group cursor-pointer"
-              >
-                <span className="flex items-center justify-center gap-2">
-                  <span>ADQUIRIR</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </Button>
-
-              <div className="flex items-center justify-between text-[11px] text-zinc-500 px-1">
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                  Liberação imediata
-                </span>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="text-zinc-400 hover:text-white underline underline-offset-2 cursor-pointer"
-                >
-                  Agora não
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
+          </div>
+        </motion.div>
+      </div>
+    </div>,
     document.body,
   );
 }
