@@ -54,19 +54,28 @@ const PixLogo = ({ className = 'w-4 h-4' }: { className?: string }) => (
   </svg>
 );
 
-/** Gorro de Natal minimalista para o card */
+/** Gorro de Natal detalhado para o card */
 const SantaHat = ({ className = '' }: { className?: string }) => (
-  <svg viewBox="0 0 64 56" fill="none" className={className} aria-hidden="true">
+  <svg viewBox="0 0 68 60" fill="none" className={className} aria-hidden="true">
     <path
-      d="M12 38C13 20 26 8 42 10C48 11 53 16 55 22C49 19 42 20 38 25C36 28 36 33 38 38H12Z"
+      d="M12 40C13 21 26 8 44 10C51 11 56 16 58 23C52 19 45 20 40 25C37 29 37 35 40 40H12Z"
       fill="#E11D48"
     />
     <path
-      d="M42 10C48 11 53 16 55 22C50 20 45 20 41 23C43 17 43 13 42 10Z"
-      fill="#BE123C"
+      d="M44 10C51 11 56 16 58 23C53 20 47 21 43 24C45 18 45 13 44 10Z"
+      fill="#9F1239"
     />
-    <circle cx="55" cy="23" r="6" fill="#FFFFFF" />
-    <rect x="7" y="36" width="38" height="11" rx="5.5" fill="#FFFFFF" />
+    <path
+      d="M17 34C19 22 28 14 39 14"
+      stroke="#FDA4AF"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      opacity="0.55"
+    />
+    <circle cx="57" cy="24" r="6.5" fill="#FFFFFF" />
+    <circle cx="55.5" cy="22.5" r="2" fill="#F4F4F5" />
+    <rect x="6" y="37" width="40" height="12" rx="6" fill="#FFFFFF" />
+    <rect x="8" y="43" width="36" height="4" rx="2" fill="#E4E4E7" opacity="0.65" />
   </svg>
 );
 
@@ -208,8 +217,18 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
           animation-iteration-count: infinite;
           will-change: transform, opacity;
         }
+        @keyframes dp-hat-sway {
+          0%, 100% { transform: translateY(0px) rotate(-14deg) scale(1); }
+          50% { transform: translateY(-4px) rotate(-6deg) scale(1.04); }
+        }
+        .dp-santa-hat {
+          transform-origin: 30% 80%;
+          animation: dp-hat-sway 3.2s ease-in-out infinite;
+          will-change: transform;
+        }
         @media (prefers-reduced-motion: reduce) {
           .dp-snow-flake { animation: none !important; display: none !important; }
+          .dp-santa-hat { animation: none !important; }
         }
       `}</style>
       {/* ── Fundo Escuro Puro (sem tom vermelho) ── */}
@@ -312,10 +331,12 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
 
           {/* ── CARD PRINCIPAL MINIMALISTA COM GORRO DE NATAL ── */}
           <div className="w-full relative z-10 pt-2">
-            {/* Gorro de Natal apoiado no canto superior esquerdo do card */}
-            <SantaHat className="pointer-events-none absolute -top-4 -left-2 w-14 h-12 -rotate-12 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]" />
+            {/* Gorro de Natal animado apoiado no canto superior esquerdo do card */}
+            <SantaHat className="pointer-events-none absolute -top-5 -left-2.5 w-16 h-14 z-20 dp-santa-hat drop-shadow-[0_8px_16px_rgba(0,0,0,0.75)]" />
 
-            <div className="relative w-full rounded-3xl border border-white/15 bg-[#121215]/95 backdrop-blur-xl shadow-2xl p-5 sm:p-6 space-y-4">
+            <div className="relative w-full rounded-3xl border border-white/25 ring-1 ring-white/10 bg-[#121215]/95 backdrop-blur-xl shadow-[0_20px_55px_rgba(0,0,0,0.85),0_0_35px_rgba(16,185,129,0.1)] p-5 sm:p-6 space-y-4 overflow-hidden">
+              <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+
               {/* Preço Limpo */}
               <div className="flex items-end justify-between gap-2 pt-1">
                 <div>
@@ -323,7 +344,7 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
                     <span className="text-zinc-500 text-xs font-semibold line-through">
                       {brl(PRECO_VITALICIO)}
                     </span>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600/20 text-rose-400 border border-rose-500/30">
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-400/50">
                       -{descontoPct}% OFF
                     </span>
                   </div>
@@ -336,7 +357,9 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
                 </span>
               </div>
 
-              {/* 2 Opções Lado a Lado: Pix (verde) vs Cartão (até 3x) */}
+              <div className="h-px bg-white/10" />
+
+              {/* 2 Opções Lado a Lado com bolinha de seleção: Pix (verde) vs Cartão (até 3x) */}
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
@@ -344,22 +367,32 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
                     haptic.selection();
                     setPaymentMode('pix');
                   }}
-                  className={`flex flex-col justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  aria-pressed={paymentMode === 'pix'}
+                  className={`flex flex-col justify-between p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
                     paymentMode === 'pix'
-                      ? 'border-emerald-500 bg-emerald-500/15 shadow-[0_0_20px_rgba(16,185,129,0.18)]'
-                      : 'border-white/10 bg-white/[0.03] hover:border-emerald-500/40'
+                      ? 'border-emerald-400 bg-emerald-500/15 shadow-[0_0_24px_rgba(16,185,129,0.22)]'
+                      : 'border-white/15 bg-white/[0.03] hover:border-emerald-500/45'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 w-full mb-2.5">
                     <span className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
                       <PixLogo className="w-4 h-4" />
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-400">
-                      À vista
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
+                        paymentMode === 'pix'
+                          ? 'border-emerald-400 bg-emerald-500'
+                          : 'border-white/30 bg-transparent'
+                      }`}
+                    >
+                      {paymentMode === 'pix' && <span className="w-2 h-2 rounded-full bg-white" />}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-zinc-300">Pix</div>
-                  <div className="text-lg font-display font-black text-white leading-tight">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-zinc-200">Pix</span>
+                    <span className="text-[10px] font-bold text-emerald-400">À vista</span>
+                  </div>
+                  <div className="text-lg font-display font-black text-white leading-tight mt-0.5">
                     {brl(PRECO_VITALICIO_PROMOCIONAL)}
                   </div>
                 </button>
@@ -370,22 +403,32 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
                     haptic.selection();
                     setPaymentMode('card');
                   }}
-                  className={`flex flex-col justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  aria-pressed={paymentMode === 'card'}
+                  className={`flex flex-col justify-between p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
                     paymentMode === 'card'
-                      ? 'border-white/50 bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.08)]'
-                      : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                      ? 'border-white/80 bg-white/12 shadow-[0_0_24px_rgba(255,255,255,0.12)]'
+                      : 'border-white/15 bg-white/[0.03] hover:border-white/35'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 w-full mb-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                       <CreditCard className="w-4 h-4" />
                     </span>
-                    <span className="text-[10px] font-bold text-zinc-400">
-                      Até 3x
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
+                        paymentMode === 'card'
+                          ? 'border-white bg-white'
+                          : 'border-white/30 bg-transparent'
+                      }`}
+                    >
+                      {paymentMode === 'card' && <span className="w-2 h-2 rounded-full bg-zinc-950" />}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-zinc-300">Cartão</div>
-                  <div className="text-lg font-display font-black text-white leading-tight">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-zinc-200">Cartão</span>
+                    <span className="text-[10px] font-bold text-zinc-400">Até 3x</span>
+                  </div>
+                  <div className="text-lg font-display font-black text-white leading-tight mt-0.5">
                     3x {brl(parcela3x.parcela)}
                   </div>
                 </button>
