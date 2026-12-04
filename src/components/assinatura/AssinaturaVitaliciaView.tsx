@@ -1,14 +1,13 @@
-import { useState, useEffect, useMemo, startTransition } from 'react';
+import { useState, useEffect, useMemo, useRef, startTransition } from 'react';
 import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import {
   ShieldCheck,
-  Crown,
   ArrowRight,
   Headphones,
   Check,
   CreditCard,
-  Lock,
-  Gift,
+  Volume2,
+  VolumeX,
   Snowflake,
 } from 'lucide-react';
 
@@ -33,6 +32,7 @@ import {
   brl,
   type PlanoCheckout,
 } from '@/lib/precos';
+import { createChristmasAmbience } from '@/lib/christmasAudio';
 import { getCycle5DaysCountdown } from '@/lib/subscriptionLayoutStore';
 
 interface AssinaturaVitaliciaViewProps {
@@ -42,9 +42,31 @@ interface AssinaturaVitaliciaViewProps {
   previewMode?: boolean;
 }
 
+/** Logo oficial do Pix (4 losangos simétricos em torno do eixo central) */
 const PixLogo = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M16.58 15.86a2.32 2.32 0 0 1-1.64-.68l-2.42-2.42a.74.74 0 0 0-1.04 0l-2.43 2.43a2.32 2.32 0 0 1-1.64.68h-.48l3.06 3.06a2.84 2.84 0 0 0 4.02 0l3.07-3.07h-.5Zm-9.17-7.72c.62 0 1.21.24 1.64.68l2.43 2.43a.74.74 0 0 0 1.04 0l2.42-2.42a2.32 2.32 0 0 1 1.64-.68h.5l-3.07-3.07a2.84 2.84 0 0 0-4.02 0L6.93 8.14h.48ZM4.46 9.99 2.83 11.62a2.84 2.84 0 0 0 0 4.02l1.63 1.63h1.95c.38 0 .74-.15 1.01-.42l2.43-2.43a1.74 1.74 0 0 1 2.46 0l2.42 2.42c.27.27.63.42 1.01.42h1.95l1.64-1.64a2.84 2.84 0 0 0 0-4.02l-1.64-1.64h-1.95c-.38 0-.74.15-1.01.42l-2.42 2.42a1.74 1.74 0 0 1-2.46 0L7.42 10.4a1.43 1.43 0 0 0-1.01-.41H4.46Z" />
+    <g transform="rotate(45 12 12)">
+      <rect x="4" y="4" width="6.6" height="6.6" rx="1.6" />
+      <rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6" />
+      <rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6" />
+      <rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6" />
+    </g>
+  </svg>
+);
+
+/** Gorro de Natal minimalista para o card */
+const SantaHat = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 64 56" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M12 38C13 20 26 8 42 10C48 11 53 16 55 22C49 19 42 20 38 25C36 28 36 33 38 38H12Z"
+      fill="#E11D48"
+    />
+    <path
+      d="M42 10C48 11 53 16 55 22C50 20 45 20 41 23C43 17 43 13 42 10Z"
+      fill="#BE123C"
+    />
+    <circle cx="55" cy="23" r="6" fill="#FFFFFF" />
+    <rect x="7" y="36" width="38" height="11" rx="5.5" fill="#FFFFFF" />
   </svg>
 );
 
@@ -61,6 +83,7 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
 
   const [checkoutPlan, setCheckoutPlan] = useState<PlanoCheckout | null>(null);
   const [paymentMode, setPaymentMode] = useState<'pix' | 'card'>('pix');
+  const [soundMuted, setSoundMuted] = useState(false);
   const [countdown, setCountdown] = useState(getCycle5DaysCountdown());
   const snowflakes = useMemo(
     () =>
@@ -70,15 +93,11 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
         size: 10 + (i % 3) * 3,
         duration: 11 + (i % 4) * 3,
         delay: -(i * 1.4),
-        opacity: 0.14 + (i % 2) * 0.06,
+        opacity: 0.12 + (i % 2) * 0.05,
       })),
     [],
   );
 
-  const parcela2x = useMemo(
-    () => parcelamento(2, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL),
-    [],
-  );
   const parcela3x = useMemo(
     () => parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL),
     [],
@@ -91,6 +110,26 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const ambienceRef = useRef<ReturnType<typeof createChristmasAmbience> | null>(null);
+
+  useEffect(() => {
+    const ambience = createChristmasAmbience();
+    ambienceRef.current = ambience;
+    return () => {
+      ambience.stop();
+      ambienceRef.current = null;
+    };
+  }, []);
+
+  const toggleSound = () => {
+    haptic.selection();
+    setSoundMuted((prev) => {
+      const next = !prev;
+      ambienceRef.current?.setMuted(next);
+      return next;
+    });
+  };
 
   const handleBack = () => {
     haptic.selection();
@@ -173,18 +212,17 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
           .dp-snow-flake { animation: none !important; display: none !important; }
         }
       `}</style>
-      {/* ── Fundo Imersivo Natalino Limpo (Vermelho Escuro + Vinheta Elegante) ── */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#0B0B0D]">
+      {/* ── Fundo Escuro Puro (sem tom vermelho) ── */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#09090B]">
         <img
           src={greciaFilosofosFundo}
-          alt="Fundo Especial de Natal"
+          alt="Fundo"
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          className="w-full h-full object-cover object-top select-none pointer-events-none filter blur-[2px] brightness-[0.55] contrast-[1.08]"
+          className="w-full h-full object-cover object-top select-none pointer-events-none filter blur-[2px] brightness-[0.38] contrast-[1.05] saturate-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-[#180a0d]/80 to-[#0B0B0D] pointer-events-none" />
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[480px] h-[220px] rounded-full bg-rose-600/15 blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/70 to-[#09090B] pointer-events-none" />
       </div>
 
       <div className="relative z-10 flex flex-col w-full max-w-full overflow-x-hidden">
@@ -206,29 +244,39 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
           onBack={handleBack}
           title=""
           rightAction={
-            <Link
-              to="/suporte-publico"
-              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all active:scale-[0.96] shrink-0 touch-manipulation shadow-md"
-              style={{
-                background: 'hsl(0 0% 100% / 0.1)',
-                border: '1px solid hsl(0 0% 100% / 0.2)',
-                color: 'hsl(40 25% 97%)',
-              }}
-            >
-              <Headphones className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-              <span>Suporte</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-label={soundMuted ? 'Ativar música de Natal' : 'Silenciar música de Natal'}
+                className="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 border border-white/15 text-zinc-200 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+              >
+                {soundMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <Link
+                to="/suporte-publico"
+                className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all active:scale-[0.96] shrink-0 touch-manipulation shadow-md"
+                style={{
+                  background: 'hsl(0 0% 100% / 0.1)',
+                  border: '1px solid hsl(0 0% 100% / 0.2)',
+                  color: 'hsl(40 25% 97%)',
+                }}
+              >
+                <Headphones className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                <span>Suporte</span>
+              </Link>
+            </div>
           }
         />
 
-        <div className="w-full max-w-lg mx-auto px-4 sm:px-6 pt-1 space-y-4 pb-[calc(5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] relative">
-          {/* Neve natalina leve (GPU-only, respeita prefers-reduced-motion) */}
+        <div className="w-full max-w-md mx-auto px-4 sm:px-6 pt-1 space-y-4 pb-[calc(4.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] relative">
+          {/* Neve natalina sutil no fundo */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
             {snowflakes.map((flake) => (
               <Snowflake
                 key={flake.id}
                 aria-hidden="true"
-                className="absolute top-0 text-amber-100/80 dp-snow-flake"
+                className="absolute top-0 text-white/60 dp-snow-flake"
                 style={{
                   left: flake.left,
                   width: `${flake.size}px`,
@@ -241,101 +289,79 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
             ))}
           </div>
 
-          {/* Pilha de Imagens de Doutrina e Obras */}
+          {/* Pilha de Imagens */}
           <PaywallImageStack />
 
-          {/* ── CHAMADA NATALINA LIMPA E PERSUASIVA ── */}
-          <div className="space-y-2 text-center flex flex-col items-center relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-950/80 border border-rose-500/40 text-rose-200 text-[11px] font-bold shadow-sm">
-              <Gift className="w-3.5 h-3.5 text-rose-400" />
-              <span>
-                Especial de Natal • Encerra em{' '}
-                <strong className="text-white font-mono font-bold">
-                  {countdown.days}d {String(countdown.hours).padStart(2, '0')}h {String(countdown.minutes).padStart(2, '0')}m {String(countdown.seconds).padStart(2, '0')}s
-                </strong>
-              </span>
-            </div>
+          {/* ── CABEÇALHO MINIMALISTA DE NATAL ── */}
+          <div className="space-y-1.5 text-center flex flex-col items-center relative z-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/5 border border-white/15 text-zinc-300 text-[11px] font-medium">
+              Especial de Natal •{' '}
+              <strong className="text-white font-mono">
+                {countdown.days}d {String(countdown.hours).padStart(2, '0')}h {String(countdown.minutes).padStart(2, '0')}m
+              </strong>
+            </span>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-black text-white leading-tight uppercase tracking-tight">
-              Presente de Natal:{' '}
-              <span className="text-rose-500">Acesso Vitalício</span>
+            <h1 className="font-display text-2xl sm:text-3xl font-black text-white leading-tight tracking-tight">
+              Acesso Vitalício
             </h1>
 
-            <p className="text-xs sm:text-sm text-zinc-300 font-medium max-w-md mx-auto leading-relaxed">
-              Pague uma única vez e estude para sempre —{' '}
-              <strong className="text-white">{brl(PRECO_VITALICIO_PROMOCIONAL)} à vista</strong> ou em até{' '}
-              <strong className="text-white">3x de {brl(parcela3x.parcela)}</strong>.
+            <p className="text-xs sm:text-sm text-zinc-400 font-medium">
+              Pague uma vez. Estude para sempre.
             </p>
           </div>
 
-          {/* ── CARD PRINCIPAL NATALINO ── */}
-          <div className="w-full relative z-10">
-            <div className="relative w-full rounded-3xl border border-rose-500/45 bg-[#121215]/95 backdrop-blur-xl shadow-[0_18px_45px_rgba(225,29,72,0.18)] p-5 sm:p-6 overflow-hidden space-y-4">
-              {/* Badge Superior */}
-              <div className="absolute top-0 right-0 bg-rose-600 text-white font-black text-[9px] sm:text-[10px] px-3.5 py-1 rounded-bl-xl tracking-wider z-10 flex items-center gap-1 uppercase shadow-md">
-                <Gift className="w-3 h-3" />
-                NATAL • VITALÍCIO
-              </div>
+          {/* ── CARD PRINCIPAL MINIMALISTA COM GORRO DE NATAL ── */}
+          <div className="w-full relative z-10 pt-2">
+            {/* Gorro de Natal apoiado no canto superior esquerdo do card */}
+            <SantaHat className="pointer-events-none absolute -top-4 -left-2 w-14 h-12 -rotate-12 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]" />
 
-              {/* Título & Âncora de Preço */}
-              <div className="space-y-1.5 relative z-10 pt-1">
-                <div className="flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-amber-400 fill-amber-400" />
-                  <h3 className="font-display font-black text-amber-300 text-xs sm:text-sm uppercase tracking-wider">
-                    Acesso Vitalício Completo
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-zinc-500 text-xs sm:text-sm font-semibold line-through">
-                    De {brl(PRECO_VITALICIO)}
-                  </span>
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 uppercase tracking-wider">
-                    -{descontoPct}% OFF
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="font-display text-4xl sm:text-[44px] font-black text-white tracking-tight whitespace-nowrap leading-none">
+            <div className="relative w-full rounded-3xl border border-white/15 bg-[#121215]/95 backdrop-blur-xl shadow-2xl p-5 sm:p-6 space-y-4">
+              {/* Preço Limpo */}
+              <div className="flex items-end justify-between gap-2 pt-1">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-zinc-500 text-xs font-semibold line-through">
+                      {brl(PRECO_VITALICIO)}
+                    </span>
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600/20 text-rose-400 border border-rose-500/30">
+                      -{descontoPct}% OFF
+                    </span>
+                  </div>
+                  <div className="font-display text-4xl font-black text-white tracking-tight leading-none">
                     {brl(PRECO_VITALICIO_PROMOCIONAL)}
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-zinc-400">
-                    à vista ou em até 3x
-                  </span>
+                  </div>
                 </div>
+                <span className="text-[11px] font-semibold text-zinc-400 pb-1">
+                  Pagamento único
+                </span>
               </div>
 
-              {/* 2 Opções Lado a Lado: À Vista (Pix verde) vs Cartão (até 3x) */}
-              <div className="grid grid-cols-2 gap-2.5 relative z-10">
+              {/* 2 Opções Lado a Lado: Pix (verde) vs Cartão (até 3x) */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     haptic.selection();
                     setPaymentMode('pix');
                   }}
-                  className={`flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  className={`flex flex-col justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
                     paymentMode === 'pix'
-                      ? 'border-emerald-500 bg-emerald-500/15 shadow-[0_0_24px_rgba(16,185,129,0.22)]'
-                      : 'border-emerald-500/30 bg-emerald-500/[0.06] hover:border-emerald-500/50'
+                      ? 'border-emerald-500 bg-emerald-500/15 shadow-[0_0_20px_rgba(16,185,129,0.18)]'
+                      : 'border-white/10 bg-white/[0.03] hover:border-emerald-500/40'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1.5 w-full mb-2">
-                    <span className="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="flex items-center justify-between gap-2 w-full mb-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
                       <PixLogo className="w-4 h-4" />
                     </span>
-                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase whitespace-nowrap">
-                      Sem juros
+                    <span className="text-[10px] font-bold text-emerald-400">
+                      À vista
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-300">
-                    À Vista · Pix
-                  </div>
-                  <div className="text-lg sm:text-xl font-display font-black text-white leading-tight mt-0.5">
+                  <div className="text-xs font-bold text-zinc-300">Pix</div>
+                  <div className="text-lg font-display font-black text-white leading-tight">
                     {brl(PRECO_VITALICIO_PROMOCIONAL)}
                   </div>
-                  <p className="text-[10px] sm:text-[11px] text-zinc-300/80 mt-0.5">
-                    Liberação imediata
-                  </p>
                 </button>
 
                 <button
@@ -344,29 +370,24 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
                     haptic.selection();
                     setPaymentMode('card');
                   }}
-                  className={`flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  className={`flex flex-col justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
                     paymentMode === 'card'
-                      ? 'border-rose-500 bg-rose-500/15 shadow-[0_0_24px_rgba(225,29,72,0.22)]'
-                      : 'border-white/15 bg-white/[0.04] hover:border-white/30'
+                      ? 'border-white/50 bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.08)]'
+                      : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1.5 w-full mb-2">
-                    <span className="w-7 h-7 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0">
+                  <div className="flex items-center justify-between gap-2 w-full mb-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
                       <CreditCard className="w-4 h-4" />
                     </span>
-                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 uppercase whitespace-nowrap">
-                      Em até 3x
+                    <span className="text-[10px] font-bold text-zinc-400">
+                      Até 3x
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-zinc-300">
-                    Cartão
-                  </div>
-                  <div className="text-lg sm:text-xl font-display font-black text-white leading-tight mt-0.5">
+                  <div className="text-xs font-bold text-zinc-300">Cartão</div>
+                  <div className="text-lg font-display font-black text-white leading-tight">
                     3x {brl(parcela3x.parcela)}
                   </div>
-                  <p className="text-[10px] sm:text-[11px] text-zinc-400 mt-0.5">
-                    Ou 2x de {brl(parcela2x.parcela)}
-                  </p>
                 </button>
               </div>
             </div>
@@ -376,46 +397,34 @@ export function AssinaturaVitaliciaView({ onSuccess, onVoltar, previewMode = fal
           <div className="w-full flex flex-col gap-2 relative z-10">
             <Button
               onClick={() => handleAssinarVitalicioClick()}
-              className="btn-shine-loop relative overflow-hidden w-full h-[58px] rounded-[20px] font-display text-[16px] sm:text-[18px] font-black uppercase tracking-wider transition-all active:scale-[0.98] group bg-rose-600 hover:bg-rose-500 text-white shadow-[0_12px_35px_rgba(225,29,72,0.45)] border border-rose-400/30"
+              className="btn-shine-loop relative overflow-hidden w-full h-[56px] rounded-2xl font-display text-base sm:text-[17px] font-black uppercase tracking-wider transition-all active:scale-[0.98] group bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-[0_10px_30px_rgba(16,185,129,0.3)]"
             >
               <span className="flex items-center justify-center gap-2">
                 <span>GARANTIR ACESSO VITALÍCIO</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform" />
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </span>
             </Button>
 
-            <div className="flex items-center justify-center gap-3 text-[11px] text-zinc-400 font-medium pt-0.5 flex-wrap">
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Liberação imediata
-              </span>
-              <span className="text-zinc-600">•</span>
-              <span className="inline-flex items-center gap-1">
-                <Lock className="w-3.5 h-3.5 text-zinc-400" />
-                Pagamento seguro
-              </span>
-              <span className="text-zinc-600">•</span>
-              <span>Zero mensalidade</span>
+            <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Liberação imediata • Zero mensalidade</span>
             </div>
           </div>
 
-          {/* ── TÓPICOS: O QUE VOCÊ DESBLOQUEIA PARA SEMPRE (APÓS O BOTÃO) ── */}
-          <div className="w-full relative z-10 rounded-2xl border border-white/10 bg-[#121215]/85 backdrop-blur-md p-4 sm:p-5 space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-300">
+          {/* ── TÓPICOS MINIMALISTAS (APÓS O BOTÃO) ── */}
+          <div className="w-full relative z-10 rounded-2xl border border-white/10 bg-[#121215]/75 p-4 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               O que você desbloqueia para sempre
             </p>
-            <ul className="grid grid-cols-1 gap-2 text-xs text-zinc-200">
+            <ul className="space-y-1.5 text-xs text-zinc-200">
               {[
-                'Vade Mecum completo, súmulas e leis atualizadas + modo offline',
-                'Áudioleis narradas, videoaulas, resumos e mapas mentais',
-                'Milhares de questões OAB e Concursos comentadas por IA',
-                'IA Jurídica Hórus 24h + todas as futuras atualizações do app',
+                'Vade Mecum atualizado + modo offline',
+                'Áudioleis, videoaulas e questões comentadas',
+                'IA Jurídica Hórus 24h + atualizações futuras',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
-                    <Check className="w-2.5 h-2.5 text-emerald-400" strokeWidth={3} />
-                  </span>
-                  <span className="leading-snug">{item}</span>
+                <li key={item} className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={2.5} />
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
