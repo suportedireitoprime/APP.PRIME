@@ -36,15 +36,32 @@ async function restoreNativeSession(rawSession: unknown): Promise<void> {
 }
 
 const Auth = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerMode, setDrawerMode] = useState<AuthMode>(null);
   const [ajudaOpen, setAjudaOpen] = useState(false);
 
+  // Permite desconectar diretamente via /auth?logout=1
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('logout') === '1') {
+      void signOut().finally(() => {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sb-') || k.startsWith('direitoprime:')) localStorage.removeItem(k);
+          });
+        } catch {}
+        navigate('/auth', { replace: true });
+      });
+    }
+  }, [location.search, signOut, navigate]);
+
   // Redireciona usuário autenticado via startTransition com guard de unmount
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('logout') === '1') return;
     if (loading || !user) return;
     let cancelled = false;
     const cacheKey = `onboarding_completed:${user.id}`;
