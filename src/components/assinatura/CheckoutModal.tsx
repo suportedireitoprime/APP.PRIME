@@ -187,7 +187,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
     return {
       total,
       installmentValue: parcela,
-      label: parcelas <= 1 ? `1x de ${brl(total)} à vista` : `${parcelas}x de ${brl(parcela)} (total ${brl(total)}, juros Asaas)`,
+      label: parcelas <= 1 ? `1x de ${brl(total)} à vista` : `${parcelas}x de ${brl(parcela)}`,
     };
   };
 
@@ -1152,7 +1152,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                       <div className="space-y-1.5 p-3 rounded-2xl bg-primary/10 border border-primary/30">
                         <Label className="text-xs font-black text-primary uppercase tracking-wider flex items-center justify-between">
                           <span>Opção de Parcelamento</span>
-                          <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Com Juros Asaas</span>
                         </Label>
                         <div className="relative">
                           <select 

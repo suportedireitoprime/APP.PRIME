@@ -25,6 +25,7 @@ export const TrialExpiredGate = memo(function TrialExpiredGate() {
     location.pathname === '/termos' ||
     location.pathname === '/privacidade' ||
     location.pathname === '/suporte' ||
+    location.pathname === '/suporte-publico' ||
     location.pathname.startsWith('/admin');
 
   const [, setTick] = useState(0);
