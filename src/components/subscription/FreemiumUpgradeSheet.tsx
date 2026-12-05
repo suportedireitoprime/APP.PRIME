@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Sparkles, ArrowRight, X } from 'lucide-react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useSubscription } from '@/hooks/useSubscription';
 import { haptic } from '@/lib/nativeHaptics';
 import {
   PRECO_VITALICIO,
@@ -23,10 +24,17 @@ export function FreemiumUpgradeSheet({
   open,
   onClose,
   title = 'Recurso Exclusivo Prime',
-  description = 'Desbloqueie todo o acervo de aulas, livros, áudios, resumos e inteligência artificial sem limites.',
+  description,
   limitHint,
 }: FreemiumUpgradeSheetProps) {
   const navigate = useNavigate();
+  const { isTrialExpired } = useSubscription();
+
+  const resolvedDescription =
+    description ??
+    (isTrialExpired
+      ? 'Seu teste gratuito de 3 dias terminou e seu acesso foi limitado. Assine o Direito Prime para liberar todo o acervo sem restrições.'
+      : 'Desbloqueie todo o acervo de aulas, livros, áudios, resumos e inteligência artificial sem limites.');
 
   const handleSubscribe = () => {
     haptic.selection();
@@ -62,13 +70,13 @@ export function FreemiumUpgradeSheet({
 
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/25 text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                <Sparkles className="w-3 h-3" /> Direito Prime
+                <Sparkles className="w-3 h-3" /> {isTrialExpired ? 'Teste de 3 Dias Encerrado' : 'Direito Prime'}
               </span>
               <h3 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
                 {title}
               </h3>
               <p className="font-body text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-xs mx-auto">
-                {description}
+                {resolvedDescription}
               </p>
             </div>
 

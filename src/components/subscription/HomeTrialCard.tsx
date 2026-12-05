@@ -100,7 +100,7 @@ export const HomeTrialCard = memo(function HomeTrialCard({ variant = 'card' }: H
             handleClick(e as any);
           }
         }}
-        aria-label="Acesso completo ao aplicativo: Seja Premium"
+        aria-label={inTrial ? `Teste gratuito de 3 dias: ${formattedCountdown}` : 'Teste de 3 dias encerrado: Seja Prime'}
         className="group relative cursor-pointer select-none overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-r from-[#1C160C]/95 via-[#130E06]/98 to-[#090703]/99 px-3.5 sm:px-4 min-h-[56px] py-2.5 backdrop-blur-xl shadow-[0_6px_20px_rgba(0,0,0,0.65),0_0_12px_rgba(245,158,11,0.15)] active:scale-[0.99] transition-all duration-200 hover:border-amber-300 flex items-center justify-between gap-3 w-full"
       >
         <div className="pointer-events-none absolute inset-0 z-0 opacity-60 overflow-hidden rounded-2xl">
@@ -114,13 +114,17 @@ export const HomeTrialCard = memo(function HomeTrialCard({ variant = 'card' }: H
           }}
         />
         <div className="relative z-10 flex items-center gap-3 min-w-0">
-          <Crown className="w-7 h-7 text-amber-400 shrink-0 drop-shadow-[0_2px_8px_rgba(245,158,11,0.5)]" strokeWidth={2} />
+          {inTrial ? (
+            <Clock className="w-7 h-7 text-amber-400 animate-pulse shrink-0 drop-shadow-[0_2px_8px_rgba(245,158,11,0.5)]" strokeWidth={2.2} />
+          ) : (
+            <Crown className="w-7 h-7 text-amber-400 shrink-0 drop-shadow-[0_2px_8px_rgba(245,158,11,0.5)]" strokeWidth={2} />
+          )}
           <div className="flex flex-col min-w-0">
             <span className="text-[10.5px] sm:text-[11px] text-amber-100/85 font-medium leading-none truncate">
-              Acesso completo ao aplicativo
+              {inTrial ? '3 dias grátis • Tempo restante' : 'Teste de 3 dias encerrado • Acesso limitado'}
             </span>
             <span className="font-mono font-black text-[13.5px] sm:text-sm text-amber-300 tracking-tight mt-0.5 truncate drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-              Seja Premium
+              {inTrial ? formattedCountdown : 'Seja Prime'}
             </span>
           </div>
         </div>
@@ -143,7 +147,7 @@ export const HomeTrialCard = memo(function HomeTrialCard({ variant = 'card' }: H
       data-trial-card="true"
       role="button"
       tabIndex={0}
-      aria-label="Seja Premium para liberar tudo"
+      aria-label={inTrial ? `Degustação gratuita: ${formattedCountdown}` : 'Período de teste encerrado: Seja Prime'}
       className="group relative cursor-pointer select-none overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-b from-[#1C160C]/95 via-[#130E06]/98 to-[#090703]/99 p-2.5 sm:p-3 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.85),0_0_15px_rgba(245,158,11,0.2)] active:scale-95 transition-all duration-200 hover:border-amber-300 hover:shadow-[0_8px_30px_rgba(245,158,11,0.35)]"
     >
       {/* Luz ambiente dourada sutil de fundo */}
@@ -163,13 +167,17 @@ export const HomeTrialCard = memo(function HomeTrialCard({ variant = 'card' }: H
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col">
             <span className="text-[10px] text-amber-200/70 font-medium leading-none">
-              Acesso limitado:
+              {inTrial ? '3 dias grátis:' : 'Tempo esgotado:'}
             </span>
             <span className="font-mono font-black text-xs sm:text-[13px] text-amber-300 tracking-tight mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-              Seja Premium
+              {inTrial ? formattedCountdown : 'Seja Prime'}
             </span>
           </div>
-          <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+          {inTrial ? (
+            <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0 mt-0.5" />
+          ) : (
+            <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+          )}
         </div>
 
         {/* Botão de Ação Assinar Minimalista em Dourado com reflexo */}

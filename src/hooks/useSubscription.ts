@@ -452,7 +452,25 @@ export function useSubscription(options: Options = {}): SubscriptionState {
           } catch { /* ignore */ }
         }
 
-        // 6. Modelo Freemium: sem assinatura paga ativa, o usuário usa o Plano Gratuito (com limites por recurso)
+        // 6. Teste Grátis de 3 Dias (Degustação Total) ou Pós-Trial Limitado
+        if (trial.inTrial) {
+          persist({
+            isPremium: true,
+            loading: false,
+            plano: 'trial_3dias',
+            expiresAt: trial.trialExpiresAt,
+            startedAt: userCreatedAt ?? null,
+            source: null,
+            status: 'TRIAL_ACTIVE',
+            isAdminOverride: false,
+            isTrial: true,
+            isTrialExpired: false,
+            trialExpiresAt: trial.trialExpiresAt,
+            trialRemainingMs: trial.trialRemainingMs,
+          });
+          return true;
+        }
+
         persist({
           isPremium: false,
           loading: false,
@@ -460,11 +478,11 @@ export function useSubscription(options: Options = {}): SubscriptionState {
           expiresAt: null,
           startedAt: userCreatedAt ?? null,
           source: null,
-          status: 'FREE',
+          status: trial.trialExpired ? 'TRIAL_EXPIRED' : 'FREE',
           isAdminOverride: false,
           isTrial: false,
-          isTrialExpired: false,
-          trialExpiresAt: null,
+          isTrialExpired: trial.trialExpired,
+          trialExpiresAt: trial.trialExpiresAt,
           trialRemainingMs: 0,
         });
         return false;

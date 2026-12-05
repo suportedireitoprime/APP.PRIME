@@ -102,7 +102,7 @@ export function PromoStartupBanner({
 }: PromoStartupBannerProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isPremium, isTrial, loading: subLoading } = useSubscription();
+  const { isPremium, isTrial, isTrialExpired, loading: subLoading } = useSubscription();
   const [open, setOpen] = useState(forceOpen);
 
   useEffect(() => {
@@ -115,6 +115,19 @@ export function PromoStartupBanner({
 
     try {
       if (window.sessionStorage.getItem('just_signed_up') === '1') return;
+
+      // Se o teste de 3 dias já acabou, exibe o banner imediatamente ao entrar no app (1x por sessão)
+      if (isTrialExpired) {
+        if (window.sessionStorage.getItem('promo_trial_expired_shown_session') === '1') return;
+        const timer = window.setTimeout(() => {
+          try {
+            window.sessionStorage.setItem('promo_trial_expired_shown_session', '1');
+          } catch {}
+          setOpen(true);
+        }, 350);
+        return () => clearTimeout(timer);
+      }
+
       const today = getTodayKey();
       const lastShown = window.localStorage.getItem(STORAGE_DATE_KEY);
       if (lastShown === today) return;
@@ -130,7 +143,7 @@ export function PromoStartupBanner({
     } catch {
       return undefined;
     }
-  }, [forceOpen, subLoading, isPremium, isTrial]);
+  }, [forceOpen, subLoading, isPremium, isTrial, isTrialExpired]);
 
   const parcela3x = useMemo(
     () => parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL),
@@ -142,9 +155,13 @@ export function PromoStartupBanner({
     user?.user_metadata?.name?.split(' ')[0] ||
     '';
 
-  const speechText = firstName
-    ? `Ei ${firstName}! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`
-    : `Ei! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`;
+  const speechText = isTrialExpired
+    ? firstName
+      ? `${firstName}, seus 3 dias grátis acabaram e seu acesso foi limitado. Presente de Natal: Vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}!`
+      : `Seus 3 dias grátis acabaram e seu acesso foi limitado. Presente de Natal: Vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}!`
+    : firstName
+      ? `Ei ${firstName}! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`
+      : `Ei! Presente de Natal: o app todo vitalício por ${brl(PRECO_VITALICIO_PROMOCIONAL)}. Bora?`;
 
   const beneficios = useMemo(
     () => [
