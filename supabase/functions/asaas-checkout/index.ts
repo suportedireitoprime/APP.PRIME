@@ -177,7 +177,11 @@ Deno.serve(async (req) => {
       let maxInstallments = 1;
       let planDescription = 'Direito Prime Anual';
 
-      if (plan === 'vitalicio' || plan === 'vitalicio_pix') {
+      if (plan === 'vitalicio_promocional' || plan === 'vitalicio_promocional_pix') {
+        baseValue = 49.90;
+        maxInstallments = (plan === 'vitalicio_promocional') ? 3 : 1;
+        planDescription = 'Direito Prime Vitalício';
+      } else if (plan === 'vitalicio' || plan === 'vitalicio_pix') {
         baseValue = 149.90;
         maxInstallments = 6;
         planDescription = 'Direito Prime Vitalício';

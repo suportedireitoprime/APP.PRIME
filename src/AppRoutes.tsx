@@ -953,6 +953,7 @@ function AnimatedRoutes() {
           <Route path="/admin-atlas-juridico" element={<ProtectedRoute><PageTransition><AtlasJuridicoView /></PageTransition></ProtectedRoute>} />
           <Route path="/atlas-juridico" element={<ProtectedRoute><PageTransition><AtlasJuridicoView /></PageTransition></ProtectedRoute>} />
           <Route path="/assinatura" element={<ProtectedRoute><PageTransition instant><Assinatura /></PageTransition></ProtectedRoute>} />
+          <Route path="/assinatura-2" element={<ProtectedRoute><PageTransition instant><Assinatura /></PageTransition></ProtectedRoute>} />
           <Route path="/suporte" element={<ProtectedRoute><PageTransition><Suporte /></PageTransition></ProtectedRoute>} />
           <Route path="/planos/ativos" element={<ProtectedRoute><PageTransition><PlanosAtivos /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-push" element={<ProtectedRoute><PageTransition><AdminPush /></PageTransition></ProtectedRoute>} />

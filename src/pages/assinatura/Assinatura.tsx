@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams, Navigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useGoBack } from '@/hooks/useGoBack';
 import { AssinaturaPadraoView } from '@/components/assinatura/AssinaturaPadraoView';
+import { Assinatura2View } from '@/components/assinatura/Assinatura2View';
 
 export default function Assinatura() {
   const navigate = useNavigate();
@@ -22,8 +23,22 @@ export default function Assinatura() {
     return <Navigate to="/planos/ativos" replace />;
   }
 
+  const usarPadraoOriginal = searchParams.get('v') === '1';
+
+  if (usarPadraoOriginal) {
+    return (
+      <AssinaturaPadraoView
+        onSuccess={() => {
+          refreshSubscription();
+        }}
+        onVoltar={() => goBack()}
+      />
+    );
+  }
+
+  // Teste de 3 dias: exibe a Assinatura 2 (Vitalício R$ 49,90 conectado ao Asaas) mantendo a AssinaturaPadraoView congelada.
   return (
-    <AssinaturaPadraoView
+    <Assinatura2View
       onSuccess={() => {
         refreshSubscription();
       }}
