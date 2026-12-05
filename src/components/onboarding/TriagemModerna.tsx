@@ -30,8 +30,6 @@ import {
   PRECO_MENSAL,
   PRECO_ANUAL,
   PRECO_VITALICIO,
-  PRECO_VITALICIO_PROMOCIONAL,
-  MAX_PARCELAS_VITALICIO_PROMOCIONAL,
   brl,
   parcelamento,
 } from '@/lib/precos';
@@ -126,7 +124,7 @@ const staggerItem = {
 export default function TriagemModerna({ initialName = '', onComplete, previewMode = false }: TriagemModernaProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const navigate = useNavigate();
-  const [planoSelecionado, setPlanoSelecionado] = useState<'anual' | 'vitalicio' | 'mensal'>('vitalicio');
+  const [planoSelecionado, setPlanoSelecionado] = useState<'anual' | 'vitalicio' | 'mensal'>('anual');
   const { isPremium, isTrial } = useSubscription();
   const [isUnlockingTrial, setIsUnlockingTrial] = useState(false);
   const [unlockStep, setUnlockStep] = useState(0);
@@ -627,51 +625,12 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                   Parabéns, {nome.trim() || 'Doutor(a)'}!
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-sm mx-auto">
-                  Teste todo o aplicativo gratuitamente por 3 dias, ou garanta seu plano promocional agora.
+                  Teste todo o aplicativo gratuitamente por 3 dias, ou escolha seu plano agora.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 max-w-md mx-auto pt-1">
-                {/* Plano Vitalício Promocional */}
-                <div
-                  onClick={() => { haptic.selection(); setPlanoSelecionado('vitalicio'); }}
-                  className={`relative p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all border ${
-                    planoSelecionado === 'vitalicio'
-                      ? 'bg-neutral-900 border-amber-500 ring-1 ring-amber-500/60 shadow-[0_4px_25px_rgba(245,158,11,0.25)]'
-                      : 'bg-neutral-950/70 border-white/10 hover:border-white/20'
-                  }`}
-                >
-                  <span className="absolute -top-2.5 right-4 bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md">
-                    Promoção Vitalício
-                  </span>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                        planoSelecionado === 'vitalicio' ? 'border-amber-500 bg-amber-500 text-slate-950' : 'border-white/30'
-                      }`}>
-                        {planoSelecionado === 'vitalicio' && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
-                          Plano Vitalício
-                        </h4>
-                        <p className="text-[11px] text-neutral-400">
-                          {parcelamento(MAX_PARCELAS_VITALICIO_PROMOCIONAL, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL).parcelas}x de {brl(parcelamento(MAX_PARCELAS_VITALICIO_PROMOCIONAL, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL).parcela)} ou {brl(PRECO_VITALICIO_PROMOCIONAL)} à vista
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="block text-[10px] text-neutral-500 line-through font-mono">
-                        {brl(PRECO_VITALICIO)}
-                      </span>
-                      <span className="font-black text-base text-amber-300 font-mono">
-                        {brl(PRECO_VITALICIO_PROMOCIONAL)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Plano Anual */}
+                {/* Plano Anual - Mais Popular */}
                 <div
                   onClick={() => { haptic.selection(); setPlanoSelecionado('anual'); }}
                   className={`relative p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all border ${
@@ -680,6 +639,9 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                       : 'bg-neutral-950/70 border-white/10 hover:border-white/20'
                   }`}
                 >
+                  <span className="absolute -top-2.5 right-4 bg-primary text-primary-foreground font-black text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md">
+                    Mais Escolhido
+                  </span>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
@@ -699,6 +661,42 @@ export default function TriagemModerna({ initialName = '', onComplete, previewMo
                     <div className="text-right">
                       <span className="font-black text-base text-white font-mono">
                         {brl(PRECO_ANUAL)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Plano Vitalício */}
+                <div
+                  onClick={() => { haptic.selection(); setPlanoSelecionado('vitalicio'); }}
+                  className={`relative p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all border ${
+                    planoSelecionado === 'vitalicio'
+                      ? 'bg-neutral-900 border-amber-500 ring-1 ring-amber-500/60 shadow-[0_4px_25px_rgba(245,158,11,0.25)]'
+                      : 'bg-neutral-950/70 border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <span className="absolute -top-2.5 right-4 bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md">
+                    Acesso Único
+                  </span>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                        planoSelecionado === 'vitalicio' ? 'border-amber-500 bg-amber-500 text-slate-950' : 'border-white/30'
+                      }`}>
+                        {planoSelecionado === 'vitalicio' && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                          Plano Vitalício
+                        </h4>
+                        <p className="text-[11px] text-neutral-400">
+                          Pague uma única vez e nunca mais renove
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-black text-base text-white font-mono">
+                        {brl(PRECO_VITALICIO)}
                       </span>
                     </div>
                   </div>

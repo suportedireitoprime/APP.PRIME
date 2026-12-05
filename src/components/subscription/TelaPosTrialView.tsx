@@ -20,7 +20,7 @@ export const TelaPosTrialView: React.FC<TelaPosTrialViewProps> = ({
   canDismiss = false,
 }) => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
 
   const nomeAluno = alunoNomeSimulado || 
     user?.user_metadata?.full_name?.split(' ')[0] || 
@@ -30,14 +30,6 @@ export const TelaPosTrialView: React.FC<TelaPosTrialViewProps> = ({
   const handleVerPlanos = () => {
     try { haptic.impact('medium'); } catch {}
     navigate('/assinatura');
-  };
-
-  const handleSignOut = async () => {
-    try { haptic.selection(); } catch {}
-    try {
-      await signOut();
-    } catch {}
-    navigate('/auth');
   };
 
   return (
@@ -148,14 +140,6 @@ export const TelaPosTrialView: React.FC<TelaPosTrialViewProps> = ({
                 animation: 'shimmer-reflect-loop 2.4s ease-out infinite'
               }}
             />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="text-xs text-zinc-400 hover:text-white transition-colors underline underline-offset-4 cursor-pointer py-1"
-          >
-            Trocar de conta ou sair
           </button>
         </div>
 

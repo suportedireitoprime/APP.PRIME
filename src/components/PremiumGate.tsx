@@ -19,13 +19,7 @@ import { isAdminEmail } from '@/lib/adminEmails';
 import { shouldBypassAsAdmin, isSimulatingExpired, isDevSimulatorEligible } from '@/lib/devSimulation';
 import { useSubscription } from '@/hooks/useSubscription';
 import { TrialExpiredModal } from '@/components/TrialExpiredModal';
-import {
-  PRECO_VITALICIO,
-  PRECO_VITALICIO_PROMOCIONAL,
-  MAX_PARCELAS_VITALICIO_PROMOCIONAL,
-  parcelamento,
-  brl,
-} from '@/lib/precos';
+import { PRECO_MENSAL, PRECO_ANUAL, brl } from '@/lib/precos';
 import logoCoruja from '@/assets/logo-coruja.webp';
 import horusOwlBundled from '@/assets/horus/horus-owl.webp';
 import horusOwlAsset from '@/assets/horus/horus-owl.webp.asset.json';
@@ -620,33 +614,53 @@ const PremiumGateInner = ({
                   </button>
                 </div>
 
-                {/* Card Único Promocional: Vitalício Natal R$ 49,90 */}
-                <div
-                  onClick={() => handleGoToPlanos('vitalicio')}
-                  className="p-4 rounded-2xl border border-emerald-500/45 bg-emerald-500/10 hover:bg-emerald-500/15 transition-all cursor-pointer active:scale-[0.98] relative overflow-hidden shadow-lg shadow-emerald-500/10 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-black uppercase text-white tracking-wider">
-                      Acesso Vitalício • Natal
-                    </span>
-                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-400/40">
-                      -67% OFF
+                {/* Cards dos Planos: Mensal na Esquerda, Anual na Direita */}
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  {/* Plano Mensal (Esquerda) */}
+                  <div
+                    onClick={() => handleGoToPlanos('mensal')}
+                    className="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] transition-all cursor-pointer flex flex-col justify-between active:scale-[0.98]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="text-[11px] font-bold uppercase text-white tracking-wider">
+                          Mensal
+                        </span>
+                        <span className="text-[9px] font-semibold text-zinc-400">
+                          Flexível
+                        </span>
+                      </div>
+                      <p className="text-base sm:text-lg font-black text-white leading-tight">
+                        {brl(PRECO_MENSAL)}<span className="text-[11px] font-normal text-zinc-400">/mês</span>
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-zinc-400 mt-2.5 block leading-tight">
+                      Sem fidelidade · Cancele quando quiser
                     </span>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-xs text-zinc-400 line-through font-semibold">
-                      {brl(PRECO_VITALICIO)}
-                    </span>
-                    <span className="text-2xl font-black text-white leading-none">
-                      {brl(PRECO_VITALICIO_PROMOCIONAL)}
-                    </span>
-                    <span className="text-[11px] font-semibold text-emerald-400">
-                      à vista ou 3x de {brl(parcelamento(3, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_VITALICIO_PROMOCIONAL).parcela)}
+
+                  {/* Plano Anual (Direita - Destaque com preço cheio invertido) */}
+                  <div
+                    onClick={() => handleGoToPlanos('anual')}
+                    className="p-3.5 rounded-xl border border-primary/60 bg-primary/10 hover:bg-primary/20 transition-all cursor-pointer flex flex-col justify-between active:scale-[0.98] relative overflow-hidden shadow-lg shadow-primary/10"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="text-[11px] font-bold uppercase text-white tracking-wider">
+                          Anual
+                        </span>
+                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-primary text-primary-foreground">
+                          -44% OFF
+                        </span>
+                      </div>
+                      <p className="text-base sm:text-lg font-black text-white leading-tight">
+                        {brl(PRECO_ANUAL)}<span className="text-[11px] font-normal text-zinc-400">/ano</span>
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-amber-300 font-medium mt-2.5 block leading-tight">
+                      Parcela em até 6x
                     </span>
                   </div>
-                  <span className="text-[11px] text-zinc-300 block leading-tight">
-                    Pagamento único · Acesso para sempre sem mensalidades
-                  </span>
                 </div>
 
                 {/* Link secundário para benefícios detalhados */}
