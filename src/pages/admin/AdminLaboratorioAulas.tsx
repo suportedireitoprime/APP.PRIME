@@ -27,7 +27,6 @@ import { HomeLayoutStudio } from '@/pages/laboratorio/layouts-inicio/HomeLayoutS
 import { QuestoesAnimadasPlayer } from '@/pages/laboratorio/QuestoesAnimadasPlayer';
 import { QuestoesAnimadasAlfredoPlayer } from '@/pages/laboratorio/QuestoesAnimadasAlfredoPlayer';
 import { AssinaturaVitaliciaView } from '@/components/assinatura/AssinaturaVitaliciaView';
-import { PromoStartupBanner } from '@/components/subscription/PromoStartupBanner';
 import { getSubscriptionLayout, setSubscriptionLayout, type SubscriptionLayoutType } from '@/lib/subscriptionLayoutStore';
 import { toast } from 'sonner';
 import appLogo from '@/assets/logo-direitoprime-v2.webp';
@@ -54,17 +53,12 @@ export default function AdminLaboratorioAulas() {
   const [questaoAlfredoAtiva, setQuestaoAlfredoAtiva] = useState(false);
   const [activeSubLayout, setActiveSubLayout] = useState<SubscriptionLayoutType>(() => getSubscriptionLayout());
   const [previewSubLayout, setPreviewSubLayout] = useState<'padrao' | 'vitalicio' | null>(null);
-  const [promoBannerPreview, setPromoBannerPreview] = useState(false);
 
   const alternarLayoutAssinatura = (novo: SubscriptionLayoutType) => {
     try { haptic.selection(); } catch {}
     setSubscriptionLayout(novo);
     setActiveSubLayout(novo);
-    toast.success(
-      novo === 'vitalicio_promocional'
-        ? 'Layout ativo no App: Plano Vitalício Promocional (R$ 89,90 no Pix)!'
-        : 'Layout ativo no App: Padrão 3 Planos (Mensal, Anual e Vitalício)!'
-    );
+    toast.success('Layout ativo no App: Padrão 3 Planos (Mensal R$ 29,90, Anual R$ 89,90 e Vitalício R$ 149,90)!');
   };
 
   const abrirAula = (aula: AulaItem, etapa?: number) => {
@@ -555,48 +549,23 @@ export default function AdminLaboratorioAulas() {
 
                 <div className="flex-1 min-w-0 space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold uppercase">
-                      ESPECIAL DE NATAL · PAYWALL
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold uppercase">
+                      PADRÃO OFICIAL · PAYWALL
                     </span>
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      Ativo no App: Vitalício Natal R$ 49,90
+                      3 Planos Ativos (R$ 29,90 / R$ 89,90 / R$ 149,90)
                     </span>
                   </div>
 
                   <h3 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
-                    Tela de Assinatura • Natal Vitalício R$ 49,90
+                    Tela de Assinatura • 3 Planos Oficiais
                   </h3>
 
                   <p className="text-xs text-zinc-300 leading-relaxed">
-                    Os 3 planos foram desativados. Agora o app exibe exclusivamente a campanha de Natal <b>Vitalício por R$ 49,90 à vista</b> (Pix/1x) ou em até <b>3x de R$ 18,01</b> no cartão com juros do Asaas.
+                    Exibe os 3 planos padrão: <b>Mensal (R$ 29,90)</b>, <b>Anual (R$ 89,90)</b> e <b>Vitalício (R$ 149,90)</b>.
                   </p>
 
-                  {/* Botões de Ação para Visualizar / Testar a Tela como Usuário */}
                   <div className="pt-2 flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        try { haptic.impact('medium'); } catch {}
-                        setPreviewSubLayout('vitalicio');
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Visualizar Tela de Natal (R$ 49,90)</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        try { haptic.impact('medium'); } catch {}
-                        setPromoBannerPreview(true);
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Simular Banner de Promoção (Início)</span>
-                    </button>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -612,14 +581,6 @@ export default function AdminLaboratorioAulas() {
                 </div>
               </div>
             </div>
-          )}
-
-          {promoBannerPreview && (
-            <PromoStartupBanner
-              forceOpen
-              previewMode
-              onClose={() => setPromoBannerPreview(false)}
-            />
           )}
 
           {/* ── 4. TELA PÓS-TRIAL DE 3 DIAS ── */}

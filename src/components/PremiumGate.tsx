@@ -424,11 +424,16 @@ const PremiumGateInner = ({
     }
   }, [open, feature]);
 
-  // Mensalidade do plano anual (R$ 199,90/ano = R$ 16,66/mês, até 6x com juros)
+  // Mensalidade equivalente do plano anual oficial (PRECO_ANUAL / 12)
   const isIOS = useMemo(() => Capacitor.getPlatform() === 'ios', []);
-  const [mensalidade, setMensalidade] = useState('16,66');
-  const [totalAnual, setTotalAnual] = useState('R$ 199,90/ano');
-  const [economia, setEconomia] = useState('44%');
+  const defaultMensalidade = (PRECO_ANUAL / 12).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const defaultEconomia = `${Math.round((1 - PRECO_ANUAL / (PRECO_MENSAL * 12)) * 100)}%`;
+  const [mensalidade, setMensalidade] = useState(defaultMensalidade);
+  const [totalAnual, setTotalAnual] = useState(`${brl(PRECO_ANUAL)}/ano`);
+  const [economia, setEconomia] = useState(defaultEconomia);
 
   useEffect(() => {
     if (!open) return;
