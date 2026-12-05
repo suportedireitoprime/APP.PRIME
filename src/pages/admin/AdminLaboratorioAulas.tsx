@@ -26,7 +26,6 @@ import { IconesLogoStudio } from '@/pages/laboratorio/icones-logo/IconesLogoStud
 import { HomeLayoutStudio } from '@/pages/laboratorio/layouts-inicio/HomeLayoutStudio';
 import { QuestoesAnimadasPlayer } from '@/pages/laboratorio/QuestoesAnimadasPlayer';
 import { QuestoesAnimadasAlfredoPlayer } from '@/pages/laboratorio/QuestoesAnimadasAlfredoPlayer';
-import { AssinaturaVitaliciaView } from '@/components/assinatura/AssinaturaVitaliciaView';
 import { getSubscriptionLayout, setSubscriptionLayout, type SubscriptionLayoutType } from '@/lib/subscriptionLayoutStore';
 import { toast } from 'sonner';
 import appLogo from '@/assets/logo-direitoprime-v2.webp';
@@ -52,7 +51,6 @@ export default function AdminLaboratorioAulas() {
   const [questaoAnimadaAtiva, setQuestaoAnimadaAtiva] = useState(false);
   const [questaoAlfredoAtiva, setQuestaoAlfredoAtiva] = useState(false);
   const [activeSubLayout, setActiveSubLayout] = useState<SubscriptionLayoutType>(() => getSubscriptionLayout());
-  const [previewSubLayout, setPreviewSubLayout] = useState<'padrao' | 'vitalicio' | null>(null);
 
   const alternarLayoutAssinatura = (novo: SubscriptionLayoutType) => {
     try { haptic.selection(); } catch {}
@@ -77,16 +75,6 @@ export default function AdminLaboratorioAulas() {
     return (
       <HomeLayoutStudio
         onVoltar={() => setEstudioLayoutAtivo(false)}
-      />
-    );
-  }
-
-  // ── SEÇÃO NOVO: PREVIEW DO LAYOUT DE ASSINATURA VITALÍCIA ──
-  if (previewSubLayout === 'vitalicio') {
-    return (
-      <AssinaturaVitaliciaView
-        previewMode
-        onVoltar={() => setPreviewSubLayout(null)}
       />
     );
   }

@@ -70,13 +70,22 @@ export async function getResumosCatalog(): Promise<AreaItem[]> {
   if (memoryCatalog && memoryCatalog.length > 0) return memoryCatalog;
 
   try {
-    const res = await fetch('/offline-bundle/resumos-catalog.json');
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        memoryCatalog = data;
-        return data;
-      }
+    const [res1, res2] = await Promise.all([
+      fetch('/offline-bundle/resumos-catalog-1.json'),
+      fetch('/offline-bundle/resumos-catalog-2.json'),
+    ]);
+    const parts: AreaItem[] = [];
+    if (res1.ok) {
+      const d1 = await res1.json();
+      if (Array.isArray(d1)) parts.push(...d1);
+    }
+    if (res2.ok) {
+      const d2 = await res2.json();
+      if (Array.isArray(d2)) parts.push(...d2);
+    }
+    if (parts.length > 0) {
+      memoryCatalog = parts;
+      return parts;
     }
   } catch {}
 
