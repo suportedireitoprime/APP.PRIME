@@ -16,6 +16,7 @@ import { shouldBypassAsAdmin, isSimulatingExpired } from "@/lib/devSimulation";
 import { useSubscription } from "@/hooks/useSubscription";
 import { TrialCountdownBar } from "@/components/subscription/TrialCountdownBar";
 import { TrialExpiredGate } from "@/components/subscription/TrialExpiredGate";
+import { AppReviewPromptGate } from "@/components/subscription/AppReviewPromptGate";
 
 
 
@@ -688,6 +689,7 @@ function GlobalTrialGate() {
     <>
       <TrialCountdownBar />
       <TrialExpiredGate />
+      <AppReviewPromptGate />
     </>
   );
 }

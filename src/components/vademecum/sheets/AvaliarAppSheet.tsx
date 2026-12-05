@@ -8,11 +8,10 @@
  *  3. Se não: abre o SuporteSheet para a pessoa relatar o problema.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { Star, X, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Star, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { toast } from 'sonner';
-import { requestReviewNow } from '@/lib/inAppReview';
-import { openExternal } from '@/lib/nativeBrowser';
+import { useNavigate } from 'react-router-dom';
 
 const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=br.com.app.gpu2675756.gpu0e7509bfb7bde52aef412888bb17a456';
@@ -46,6 +45,7 @@ function isIosPlatform(): boolean {
 interface Props {
   open: boolean;
   onClose: () => void;
+  onRated?: () => void;
   onFeedback?: () => void; // abre suporte quando "não estou gostando"
 }
 
@@ -87,12 +87,13 @@ async function openStoreFallback() {
   }
 }
 
-const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
+const AvaliarAppSheet = ({ open, onClose, onRated, onFeedback }: Props) => {
+  const navigate = useNavigate();
+
   const handleGostei = async () => {
-    // Fecha o sheet primeiro
+    onRated?.();
     onClose();
-    
-    // Loga o clique intencional do usuário no botão de avaliar
+
     void import('@/lib/appEvents').then(({ logDb }) => {
       logDb('avaliacao_loja_click');
     });
@@ -103,7 +104,11 @@ const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
 
   const handleNaoGostei = () => {
     onClose();
-    onFeedback?.();
+    if (onFeedback) {
+      onFeedback();
+    } else {
+      navigate('/suporte-publico');
+    }
   };
 
   return (
@@ -133,24 +138,16 @@ const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
               <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
             </div>
 
-            <button
-              onClick={onClose}
-              aria-label="Fechar"
-              className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-secondary hover:bg-secondary/70 text-foreground transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="px-6 pt-4 pb-2 text-center space-y-4">
-              <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/15 flex items-center justify-center">
+            <div className="px-6 pt-3 pb-2 text-center space-y-4">
+              <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shadow-[0_0_24px_rgba(245,158,11,0.2)]">
                 <Star className="w-8 h-8 text-amber-400 fill-amber-400" strokeWidth={1.5} />
               </div>
               <div className="space-y-1.5">
-                <h2 className="font-display text-xl text-foreground font-bold">
-                  Está gostando do Direito Prime?
+                <h2 className="font-display text-xl text-foreground font-bold leading-snug">
+                  Sua opinião transforma o Estudos Jurídicos!
                 </h2>
-                <p className="font-body text-sm text-muted-foreground">
-                  Sua avaliação ajuda muitos outros estudantes a nos encontrarem.
+                <p className="font-body text-sm text-muted-foreground leading-relaxed">
+                  Leva menos de 10 segundos! Sua avaliação com 5 estrelas ajuda outros estudantes a encontrarem o app e nos motiva a liberar ainda mais conteúdos.
                 </p>
               </div>
 
@@ -174,24 +171,20 @@ const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
 
             <div className="px-5 pb-5 pt-3 space-y-3">
               <button
+                type="button"
                 onClick={handleGostei}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-primary text-primary-foreground font-body font-semibold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-primary/25"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-primary text-primary-foreground font-body font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-primary/25 cursor-pointer"
               >
                 <ThumbsUp className="w-4 h-4" />
-                Sim, quero avaliar na loja
+                Avaliar na loja agora
               </button>
               <button
+                type="button"
                 onClick={handleNaoGostei}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary text-foreground/80 font-body text-sm hover:bg-secondary/70 active:scale-[0.98] transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary text-foreground/80 font-body text-sm hover:bg-secondary/70 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <ThumbsDown className="w-4 h-4" />
-                Prefiro dar uma sugestão
-              </button>
-              <button
-                onClick={onClose}
-                className="w-full py-2 text-xs font-body text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Talvez mais tarde
+                Prefiro enviar uma sugestão
               </button>
             </div>
           </motion.div>
