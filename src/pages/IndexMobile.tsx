@@ -95,8 +95,8 @@ const IndexMobile = () => {
         />
         <div>
           <main ref={contentRef} className="relative z-20 w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 pt-8 sm:pt-9 pb-2 space-y-8">
-            {/* Seção Em Alta — Carrossel Infinito com Zoom no Card Central */}
-            <HomeEmAltaCardsCarousel />
+            {/* Carrossel centralizado com todas as funções de Ferramentas */}
+            <HomeFerramentasCarousel />
 
             {/* Barra de Assinatura Seja Premium (mesma largura/espessura da barra de pesquisa) */}
             <HomeTrialCard variant="bar" />
@@ -190,8 +190,8 @@ const IndexMobile = () => {
             {/* Carrossel de Notícias Jurídicas */}
             <HomeNoticiasCarousel />
 
-            {/* Carrossel centralizado com todas as funções de Ferramentas */}
-            <HomeFerramentasCarousel />
+            {/* Carrossel de Informativo (no lugar de Ferramentas) */}
+            <HomeEmAltaCardsCarousel />
 
             {/* Carrossel de Animações Jurídicas depois de Legislação 360° */}
             <Suspense fallback={null}>
