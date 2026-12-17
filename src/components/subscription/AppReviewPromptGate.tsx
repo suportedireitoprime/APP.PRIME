@@ -20,7 +20,6 @@ export const AppReviewPromptGate = memo(function AppReviewPromptGate() {
     location.pathname === '/landing' ||
     location.pathname === '/onboarding' ||
     location.pathname === '/assinatura' ||
-    location.pathname === '/assinatura-2' ||
     location.pathname === '/planos/ativos' ||
     location.pathname === '/suporte-publico' ||
     location.pathname.startsWith('/admin');

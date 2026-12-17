@@ -203,10 +203,10 @@ Deno.serve(async (req) => {
       'SUBSCRIPTION_INACTIVATED', 'PAYMENT_RECEIVED_IN_CASH_UNDONE',
     ].includes(event);
 
-    // Se a cobrança atual define claramente o plano (ex: anual ou mensal), atualiza o plano do usuário
+    // Se a cobrança atual define claramente o plano (via externalReference, descrição ou valor), atualiza o plano do usuário
     let effectivePlan = legacy.tipo;
     if (pago || event === 'PAYMENT_CREATED' || event === 'PAYMENT_UPDATED') {
-      if (desc.includes('anual') || isParcelado || val >= 100) {
+      if (externalRefPlan || inferredPlan === 'vitalicio' || inferredPlan === 'anual' || desc.includes('vital') || desc.includes('anual') || isParcelado || val >= 80) {
         effectivePlan = inferredPlan;
       } else if (desc.includes('mensal') || (val > 0 && val < 50)) {
         effectivePlan = 'mensal';

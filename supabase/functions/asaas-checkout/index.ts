@@ -68,16 +68,62 @@ Deno.serve(async (req) => {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       );
 
-      // Só confirma quando o asaas-webhook já tiver ativado este paymentId no banco
+      // Verifica se já está ativo no banco
       const { data: confirmedSub } = await admin
         .from('asaas_subscriptions')
-        .select('status')
+        .select('status, started_at')
         .eq('user_id', user.id)
-        .eq('asaas_subscription_id', paymentId)
         .in('status', ['ACTIVE', 'ACTIVE_GRACE'])
         .maybeSingle();
 
-      return new Response(JSON.stringify({ confirmed: !!confirmedSub, status: payment.status }), {
+      if (confirmedSub) {
+        return new Response(JSON.stringify({ confirmed: true, status: payment.status }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Self-healing: se a API oficial do Asaas já confirma o pagamento como pago,
+      // ativa imediatamente caso o webhook tenha atrasado.
+      const isPaidInAsaas = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'].includes(payment.status);
+      if (isPaidInAsaas) {
+        const [, refPlanRaw] = extRef.includes('|') ? extRef.split('|') : [extRef, 'anual'];
+        const refPlan = refPlanRaw || 'anual';
+        const isVit = refPlan.startsWith('vitalicio');
+        const isMen = refPlan.startsWith('mensal');
+        const planoFinal = isVit ? 'vitalicio' : (isMen ? 'mensal' : 'anual');
+        const diasCiclo = isMen ? 34 : 370;
+        const now = new Date();
+        const expiresAt = isVit ? null : new Date(now.getTime() + diasCiclo * 24 * 3600 * 1000).toISOString();
+
+        const { data: prevSub } = await admin
+          .from('asaas_subscriptions')
+          .select('started_at')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        await admin.from('asaas_subscriptions').upsert({
+          user_id: user.id,
+          plano: planoFinal,
+          status: 'ACTIVE',
+          asaas_customer_id: payment.customer || null,
+          asaas_subscription_id: paymentId,
+          started_at: prevSub?.started_at || now.toISOString(),
+          expires_at: expiresAt,
+          origem: 'asaas',
+          updated_at: now.toISOString(),
+        }, { onConflict: 'user_id' });
+
+        await admin.from('profiles').update({
+          is_premium: true,
+          updated_at: now.toISOString(),
+        }).eq('id', user.id);
+
+        return new Response(JSON.stringify({ confirmed: true, status: payment.status }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(JSON.stringify({ confirmed: false, status: payment.status }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -98,13 +144,6 @@ Deno.serve(async (req) => {
 
     if (plan === 'mensal' && !creditCard) {
       throw new Error('Plano mensal aceita apenas cartão de crédito');
-    }
-
-    if (plan === 'promocao' || plan === 'anual_pix') {
-      const isNewUser = !!(user.created_at && (Date.now() - new Date(user.created_at).getTime() < 24 * 60 * 60 * 1000));
-      if (!isNewUser) {
-        throw new Error('Promoção expirada');
-      }
     }
 
     // 1. Salva o telefone do cliente diretamente no perfil para WhatsApp e suporte
@@ -271,6 +310,19 @@ Deno.serve(async (req) => {
       sub = await asaasRequest('/subscriptions', 'POST', subPayload);
       paymentId = sub.id;
       invoiceUrl = sub.invoiceUrl;
+
+      // Em assinaturas recorrentes (/subscriptions), consulta a 1ª cobrança gerada
+      // para confirmar aprovação real do cartão a 0ms.
+      try {
+        const subPayments = await asaasRequest(`/subscriptions/${sub.id}/payments?limit=1`, 'GET');
+        const firstCharge = subPayments?.data?.[0];
+        if (firstCharge?.status) {
+          sub.firstPaymentStatus = firstCharge.status;
+          if (!invoiceUrl && firstCharge.invoiceUrl) invoiceUrl = firstCharge.invoiceUrl;
+        }
+      } catch (subPayErr) {
+        console.warn('Não foi possível consultar 1ª cobrança da assinatura mensal:', subPayErr);
+      }
     }
 
     // Registra registro PENDING em asaas_subscriptions para que o Realtime listener acompanhe
@@ -309,8 +361,9 @@ Deno.serve(async (req) => {
       console.warn('Pending subscription upsert warning:', e);
     }
 
-    // Se o pagamento no cartão foi aprovado instantaneamente pelo Asaas, ativa no banco a 0ms (PIX só libera via webhook)
-    const isApproved = ['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED'].includes(sub?.status);
+    // Se o pagamento no cartão foi aprovado instantaneamente pelo Asaas, ativa no banco a 0ms (PIX só libera via webhook/check_status)
+    const effectiveChargeStatus = sub?.firstPaymentStatus || sub?.status;
+    const isApproved = ['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED'].includes(effectiveChargeStatus);
     if (isCreditCard && !isPixPlan && isApproved) {
       try {
         const admin = createClient(
@@ -371,7 +424,7 @@ Deno.serve(async (req) => {
       invoiceUrl, 
       pixQrCode, 
       pixCopyPaste,
-      status: sub.status 
+      status: effectiveChargeStatus || sub.status 
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

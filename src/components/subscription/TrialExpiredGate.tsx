@@ -21,7 +21,6 @@ export const TrialExpiredGate = memo(function TrialExpiredGate() {
     location.pathname === '/auth' ||
     location.pathname === '/landing' ||
     location.pathname === '/assinatura' ||
-    location.pathname === '/assinatura-2' ||
     location.pathname === '/planos/ativos' ||
     location.pathname === '/termos' ||
     location.pathname === '/privacidade' ||

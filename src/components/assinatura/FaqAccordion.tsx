@@ -24,7 +24,7 @@ export function FaqAccordion() {
             Posso cancelar quando quiser?
           </AccordionTrigger>
           <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
-            O cancelamento é feito direto pelo sistema de assinaturas da App Store ou do Google Play. A renovação dos planos pode ser interrompida a qualquer momento nas configurações do seu celular.
+            Sim, sem burocracia e sem fidelidade no plano mensal. Você pode interromper a renovação automática a qualquer momento direto no aplicativo em <span className="text-foreground font-medium">Meu Perfil → Minha Assinatura</span> (ou pela Google Play / App Store, caso tenha assinado pela loja), além de contar com <span className="text-foreground font-medium">7 dias de garantia incondicional</span>.
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="teste" className="border-border">
@@ -43,7 +43,7 @@ export function FaqAccordion() {
             O pagamento é processado pelo Asaas (Instituição de Pagamento autorizada pelo Banco Central), com a mesma segurança usada em milhares de empresas. O Estudos Jurídicos nunca tem acesso aos dados do seu cartão.
           </AccordionContent>
         </AccordionItem>
-        <AccordionItem value="dispositivos" className="border-border-0 border-b-0">
+        <AccordionItem value="dispositivos" className="border-b-0">
           <AccordionTrigger className="font-body text-sm font-semibold text-foreground text-left hover:no-underline">
             Funciona em vários dispositivos?
           </AccordionTrigger>

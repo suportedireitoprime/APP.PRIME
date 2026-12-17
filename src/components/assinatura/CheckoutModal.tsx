@@ -267,6 +267,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
 
 
   useEffect(() => {
+    let isMounted = true;
     if (open) {
       setStep(1);
       setPixData(null);
@@ -280,8 +281,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
       hasWarnedExpiryRef.current = false;
       isProcessingRef.current = false;
       if (plan) setActivePlan(plan);
-      setFormData(prev => ({ ...prev, name: userName || '', cardName: userName || '' }));
+      setFormData(prev => ({ ...prev, name: userName || prev.name || '', cardName: userName || prev.cardName || '' }));
+
+      void supabase.auth.getSession().then(async ({ data: { session } }) => {
+        if (!isMounted || !session?.user?.id) return;
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('telefone, nome')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        if (!isMounted || !profile) return;
+        setFormData(prev => ({
+          ...prev,
+          name: prev.name || profile.nome || userName || '',
+          cardName: prev.cardName || profile.nome || userName || '',
+          phone: prev.phone || (profile.telefone ? maskPhone(String(profile.telefone)) : ''),
+        }));
+      }).catch(() => {});
     }
+    return () => {
+      isMounted = false;
+    };
   }, [open, userName, plan]);
 
   // ViaCEP integration
@@ -594,17 +614,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         setStep(3);
       } else if (!isPix) {
         const status = data?.status;
-        if (['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED'].includes(status)) {
-          void logDb('checkout_cc_aprovado', { plano: activePlan });
+        if (['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'ACTIVE'].includes(status)) {
+          void logDb('checkout_cc_aprovado', { plano: activePlan, status });
           toast.success('Assinatura ativada com sucesso!');
           triggerSuccessAnimation();
         } else if (status === 'REJECTED') {
           void logDb('checkout_cc_recusado', { erro: 'Pagamento recusado (REJECTED)' });
           throw new Error('Pagamento recusado. Verifique os dados e tente novamente.');
-        } else if (status === 'PENDING' || status === 'ACTIVE') {
-          void logDb('checkout_cc_aprovado', { plano: activePlan });
-          toast.info('Pagamento em processamento. O acesso será liberado em instantes!');
-          triggerSuccessAnimation();
+        } else if (status === 'PENDING') {
+          void logDb('checkout_cc_pendente', { plano: activePlan });
+          toast.info('Pagamento em análise pela operadora. Seu acesso será liberado automaticamente assim que aprovado!');
+          notifySubscriptionUpdated();
+          onOpenChange(false);
         } else {
           if (data?.invoiceUrl) {
              void logDb('checkout_cc_aprovado', { plano: activePlan });
@@ -700,7 +721,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
           }
         }
       }
-      toast('Pagamento ainda não confirmado. Aguarde alguns segundos e tente novamente.', { icon: 'â³' });
+      toast.info('Pagamento ainda não confirmado. Aguarde alguns segundos e tente novamente.');
       setVerifyCooldown(5);
     } catch {
       toast.error('Erro ao verificar pagamento.');
@@ -1308,8 +1329,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                         </p>
                       )}
                       {!pixExpired && (
-                        <div className="inline-flex items-center justify-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono font-bold text-lg px-4 py-1.5 rounded-full mt-2 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-                          â± Expira em {formatTime(pixTimeLeft)}
+                        <div className="inline-flex items-center justify-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono font-bold text-lg px-4 py-1.5 rounded-full mt-2 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                          <Clock className="w-4 h-4 shrink-0" />
+                          <span>Expira em {formatTime(pixTimeLeft)}</span>
                         </div>
                       )}
                     </div>

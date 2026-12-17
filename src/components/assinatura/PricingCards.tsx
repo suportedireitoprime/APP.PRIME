@@ -15,6 +15,8 @@ interface PricingCardsProps {
 
 export function PricingCards({ selectedPlan, onSelectPlan }: PricingCardsProps) {
   const activePlan: PlanOption = selectedPlan || 'anual';
+  const descontoAnualPct = Math.round((1 - PRECO_ANUAL / (PRECO_MENSAL * 12)) * 100);
+  const equivalenteMensalAnual = brl(PRECO_ANUAL / 12);
 
   const vitalicioMessages = [
     "Acesso para sempre com pagamento único",
@@ -25,8 +27,8 @@ export function PricingCards({ selectedPlan, onSelectPlan }: PricingCardsProps) 
 
   const anualMessages = [
     "Acesso total por 12 meses inteiros",
-    "Economia de mais de 62% em relação ao mensal",
-    "Apenas R$ 7,49 por mês",
+    `Economia de ${descontoAnualPct}% em relação ao mensal`,
+    `Equivalente a apenas ${equivalenteMensalAnual} por mês`,
     "Todas as atualizações do ano inclusas"
   ];
 
@@ -145,7 +147,7 @@ export function PricingCards({ selectedPlan, onSelectPlan }: PricingCardsProps) 
               >
                 <div className="absolute top-0 right-0 bg-primary text-primary-foreground font-black text-[9px] sm:text-[10px] px-3 py-1 rounded-bl-xl tracking-wider z-10 flex items-center gap-1 uppercase">
                   <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
-                  MAIS ESCOLHIDO · 62% OFF
+                  MAIS ESCOLHIDO · {descontoAnualPct}% OFF
                 </div>
 
                 <div className="flex justify-between items-start mb-1 relative z-10">
