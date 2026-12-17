@@ -66,4 +66,12 @@ describe('preços de assinatura', () => {
     }
     expect(source).not.toContain('Apenas o Vitalício Promocional está ativo');
   });
+
+  it('CheckoutModal mantém tipagem estrita (sem @ts-nocheck) e persistência de sessão do PIX', () => {
+    const modalPath = resolve(process.cwd(), 'src/components/assinatura/CheckoutModal.tsx');
+    const modalSource = readFileSync(modalPath, 'utf-8');
+    expect(modalSource).not.toContain('@ts-nocheck');
+    expect(modalSource).toContain('direitoprime:active_pix_checkout:v1');
+    expect(modalSource).not.toContain('Com Juros Asaas');
+  });
 });

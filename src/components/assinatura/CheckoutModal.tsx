@@ -1,20 +1,137 @@
-// @ts-nocheck
 import { PRECO_MENSAL, PRECO_ANUAL, PRECO_VITALICIO, PRECO_VITALICIO_PROMOCIONAL, MAX_PARCELAS_ANUAL, MAX_PARCELAS_VITALICIO, MAX_PARCELAS_VITALICIO_PROMOCIONAL, parcelamento, brl, isAnual, isMensal, isVitalicio, isVitalicioPromocional, type PlanoCheckout } from '@/lib/precos';
 import React, { useState, useEffect, useRef } from 'react';
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, CreditCard, ShieldCheck, User, MapPin, Smartphone, ArrowRight, CheckCircle2, Copy, X, ChevronLeft, Clock, ChevronDown, QrCode, RefreshCw } from "lucide-react";
+import { Loader2, CreditCard, ShieldCheck, User, MapPin, Smartphone, ArrowRight, CheckCircle2, Copy, X, ChevronLeft, Clock, ChevronDown, RefreshCw } from "lucide-react";
 import { supabase } from '@/integrations/supabase/client';
 import { logDb } from '@/lib/appEvents';
 import { toast } from "sonner";
-import { isFuture, addMonths } from 'date-fns';
 import { openExternal } from '@/lib/nativeBrowser';
 import { motion, AnimatePresence } from "framer-motion";
 import { haptic } from '@/lib/nativeHaptics';
 import confetti from 'canvas-confetti';
 import { useSubscription, notifySubscriptionUpdated } from '@/hooks/useSubscription';
+
+type AsaasSubscriptionRow = Database['public']['Tables']['asaas_subscriptions']['Row'];
+
+interface AsaasCheckoutRequest {
+  plan: PlanoCheckout;
+  email: string;
+  name: string;
+  cpfCnpj: string;
+  phone: string;
+  installmentCount: number;
+  creditCard?: {
+    holderName: string;
+    number: string;
+    expiryMonth: string;
+    expiryYear: string;
+    ccv: string;
+  };
+  creditCardHolderInfo?: {
+    name: string;
+    email: string;
+    cpfCnpj: string;
+    postalCode: string;
+    addressNumber: string;
+    phone: string;
+  };
+}
+
+interface AsaasCheckoutResponse {
+  subscriptionId?: string;
+  paymentId?: string;
+  invoiceUrl?: string;
+  status?: string;
+  pixQrCode?: string | null;
+  pixCopyPaste?: string | null;
+  error?: string;
+}
+
+interface AsaasCheckStatusResponse {
+  confirmed?: boolean;
+  status?: string;
+  error?: string;
+}
+
+interface StoredPixCheckoutSession {
+  userEmail: string;
+  plan: PlanoCheckout;
+  paymentId: string | null;
+  qrCode: string;
+  payload: string;
+  expiryTime: number;
+}
+
+const PIX_SESSION_STORAGE_KEY = 'direitoprime:active_pix_checkout:v1';
+
+const isPixPlanOption = (p: PlanoCheckout): boolean =>
+  p === 'anual_regular_pix' ||
+  p === 'mensal_pix' ||
+  p === 'vitalicio_pix' ||
+  p === 'vitalicio_promocional_pix' ||
+  p === 'vitalicio_89_pix';
+
+const clearStoredPixSession = (): void => {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(PIX_SESSION_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota/security errors
+  }
+};
+
+const readStoredPixSession = (
+  expectedPlan: PlanoCheckout,
+  expectedEmail: string,
+): StoredPixCheckoutSession | null => {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const raw = sessionStorage.getItem(PIX_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredPixCheckoutSession>;
+    if (
+      !parsed ||
+      parsed.plan !== expectedPlan ||
+      (parsed.userEmail || '').toLowerCase() !== (expectedEmail || '').toLowerCase() ||
+      typeof parsed.qrCode !== 'string' ||
+      !parsed.qrCode ||
+      typeof parsed.payload !== 'string' ||
+      typeof parsed.expiryTime !== 'number'
+    ) {
+      return null;
+    }
+    if (parsed.expiryTime <= Date.now() + 5000) {
+      clearStoredPixSession();
+      return null;
+    }
+    return {
+      userEmail: parsed.userEmail || expectedEmail,
+      plan: parsed.plan,
+      paymentId: typeof parsed.paymentId === 'string' ? parsed.paymentId : null,
+      qrCode: parsed.qrCode,
+      payload: parsed.payload,
+      expiryTime: parsed.expiryTime,
+    };
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredPixSession = (session: StoredPixCheckoutSession): void => {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(PIX_SESSION_STORAGE_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // Ignore storage quota/security errors
+  }
+};
 
 interface CheckoutModalProps {
   open: boolean;
@@ -160,12 +277,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
     }
   }, [plan]);
 
-  const isPix =
-    activePlan === 'anual_regular_pix' ||
-    activePlan === 'mensal_pix' ||
-    activePlan === 'vitalicio_pix' ||
-    activePlan === 'vitalicio_promocional_pix' ||
-    activePlan === 'vitalicio_89_pix';
+  const isPix = isPixPlanOption(activePlan);
 
   const isOnlyPix = false;
 
@@ -216,6 +328,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
   const [pixExpiryTime, setPixExpiryTime] = useState<number | null>(null);
   const [verifyCooldown, setVerifyCooldown] = useState<number>(0);
   const triggerSuccessAnimation = () => {
+    clearStoredPixSession();
     notifySubscriptionUpdated();
     setStep(4);
     haptic.success();
@@ -269,40 +382,58 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
   useEffect(() => {
     let isMounted = true;
     if (open) {
-      setStep(1);
-      setPixData(null);
-      setPixPaymentId(null);
-      setPixTimeLeft(600);
-      setPixExpiryTime(null);
+      const targetPlan: PlanoCheckout = plan || activePlan;
+      if (plan) setActivePlan(plan);
       setInstallmentCount(1);
       setAddressInfo('');
       setVerifyingPayment(false);
       setVerifyCooldown(0);
       hasWarnedExpiryRef.current = false;
       isProcessingRef.current = false;
-      if (plan) setActivePlan(plan);
+
+      const savedPix = isPixPlanOption(targetPlan)
+        ? readStoredPixSession(targetPlan, userEmail)
+        : null;
+
+      if (savedPix) {
+        const remainingSec = Math.max(1, Math.floor((savedPix.expiryTime - Date.now()) / 1000));
+        setPixData({ qrCode: savedPix.qrCode, payload: savedPix.payload });
+        setPixPaymentId(savedPix.paymentId);
+        setPixExpiryTime(savedPix.expiryTime);
+        setPixTimeLeft(remainingSec);
+        setStep(3);
+      } else {
+        setStep(1);
+        setPixData(null);
+        setPixPaymentId(null);
+        setPixTimeLeft(600);
+        setPixExpiryTime(null);
+      }
+
       setFormData(prev => ({ ...prev, name: userName || prev.name || '', cardName: userName || prev.cardName || '' }));
 
       void supabase.auth.getSession().then(async ({ data: { session } }) => {
         if (!isMounted || !session?.user?.id) return;
         const { data: profile } = await supabase
           .from('profiles')
-          .select('telefone, nome')
+          .select('telefone, whatsapp_number, nome_completo, display_name')
           .eq('id', session.user.id)
           .maybeSingle();
         if (!isMounted || !profile) return;
+        const resolvedName = profile.nome_completo || profile.display_name || userName || '';
+        const resolvedPhone = profile.telefone || profile.whatsapp_number || '';
         setFormData(prev => ({
           ...prev,
-          name: prev.name || profile.nome || userName || '',
-          cardName: prev.cardName || profile.nome || userName || '',
-          phone: prev.phone || (profile.telefone ? maskPhone(String(profile.telefone)) : ''),
+          name: prev.name || resolvedName,
+          cardName: prev.cardName || resolvedName,
+          phone: prev.phone || (resolvedPhone ? maskPhone(String(resolvedPhone)) : ''),
         }));
       }).catch(() => {});
     }
     return () => {
       isMounted = false;
     };
-  }, [open, userName, plan]);
+  }, [open, userName, userEmail, plan]);
 
   // ViaCEP integration
   useEffect(() => {
@@ -351,20 +482,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
     };
 
     // 1. Escuta Realtime APENAS na tabela asaas_subscriptions vinculada ao pagamento atual (via webhook)
-    let channelAsaas: any = null;
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    let channelAsaas: RealtimeChannel | null = null;
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       if (!isMounted || !session?.user?.id) return;
       const uid = session.user.id;
 
       channelAsaas = supabase
         .channel(`pix-pay-${uid}-${Date.now()}`)
-        .on('postgres_changes' as any, {
+        .on<AsaasSubscriptionRow>('postgres_changes', {
           event: '*',
           schema: 'public',
           table: 'asaas_subscriptions',
           filter: `user_id=eq.${uid}`,
-        }, (payload: any) => {
-          const row = payload?.new;
+        }, (payload: RealtimePostgresChangesPayload<AsaasSubscriptionRow>) => {
+          const row = 'id' in payload.new ? payload.new : null;
           const isSubActive = row?.status === 'ACTIVE' || row?.status === 'ACTIVE_GRACE';
           const matchesPayment = !pixPaymentId || row?.asaas_subscription_id === pixPaymentId;
           if (isSubActive && matchesPayment) {
@@ -394,7 +525,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
 
           // Consulta somente leitura na edge function para checar confirmação do webhook
           if (pixPaymentId) {
-            const { data: checkData } = await supabase.functions.invoke('asaas-checkout', {
+            const { data: checkData } = await supabase.functions.invoke<AsaasCheckStatusResponse>('asaas-checkout', {
               body: { action: 'check_status', paymentId: pixPaymentId }
             });
             if (checkData?.confirmed) {
@@ -447,6 +578,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
   useEffect(() => {
     if (step === 3 && pixTimeLeft === 0 && !hasWarnedExpiryRef.current) {
       hasWarnedExpiryRef.current = true;
+      clearStoredPixSession();
       toast.error('O código PIX expirou. Gere um novo abaixo.');
     }
   }, [pixTimeLeft, step]);
@@ -546,7 +678,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
     isProcessingRef.current = true;
     setLoading(true);
     try {
-      const payload: any = {
+      const payload: AsaasCheckoutRequest = {
         plan: activePlan,
         email: userEmail,
         name: formData.name,
@@ -585,20 +717,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         void logDb('checkout_cc_enviado', { plano: activePlan });
       }
 
-      const { data, error } = await supabase.functions.invoke('asaas-checkout', { body: payload });
+      const { data, error } = await supabase.functions.invoke<AsaasCheckoutResponse>('asaas-checkout', { body: payload });
 
       if (error) {
         let errorMessage = error.message;
         try {
-          if ((error as any).context && typeof (error as any).context.json === 'function') {
-            const errBody = await (error as any).context.json();
-            if (errBody.error) errorMessage = errBody.error;
+          const errWithContext = error as { context?: { json?: () => Promise<{ error?: string }> } };
+          if (errWithContext.context && typeof errWithContext.context.json === 'function') {
+            const errBody = await errWithContext.context.json();
+            if (errBody?.error) errorMessage = errBody.error;
           }
-        } catch (e) {}
+        } catch {
+          // Fallback to original error.message
+        }
         throw new Error(errorMessage || 'Erro ao processar pagamento');
       }
 
-        if (data?.error) {
+      if (data?.error) {
         if (!isPix) void logDb('checkout_cc_recusado', { erro: data.error });
         throw new Error(data.error);
       }
@@ -607,13 +742,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         const pixValor = (activePlan === 'vitalicio_promocional_pix' || activePlan === 'vitalicio_89_pix')
           ? PRECO_VITALICIO_PROMOCIONAL
           : isVitalicio(activePlan) ? PRECO_VITALICIO : (isAnual(activePlan) ? PRECO_ANUAL : PRECO_MENSAL);
+        const expiryTime = Date.now() + 600 * 1000;
+        const copyPaste = data.pixCopyPaste || '';
         void logDb('checkout_pix_gerado', { plano: activePlan, payment_id: data.paymentId || null, valor: pixValor });
-        setPixData({ qrCode: data.pixQrCode, payload: data.pixCopyPaste });
+        setPixData({ qrCode: data.pixQrCode, payload: copyPaste });
         setPixPaymentId(data.paymentId || null);
-        setPixExpiryTime(Date.now() + 600 * 1000);
+        setPixExpiryTime(expiryTime);
+        setPixTimeLeft(600);
+        writeStoredPixSession({
+          userEmail,
+          plan: activePlan,
+          paymentId: data.paymentId || null,
+          qrCode: data.pixQrCode,
+          payload: copyPaste,
+          expiryTime,
+        });
         setStep(3);
       } else if (!isPix) {
-        const status = data?.status;
+        const status = data?.status ?? '';
         if (['CONFIRMED', 'RECEIVED', 'PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'ACTIVE'].includes(status)) {
           void logDb('checkout_cc_aprovado', { plano: activePlan, status });
           toast.success('Assinatura ativada com sucesso!');
@@ -649,11 +795,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
         throw new Error('Erro ao gerar cobrança. Tente novamente.');
       }
 
-    } catch (err: any) {
-      if (!isPix && !err.message?.includes('verifique os dados')) {
-         void logDb('checkout_cc_recusado', { erro: err.message });
+    } catch (err: unknown) {
+      const errMessage = err instanceof Error ? err.message : 'Erro inesperado ao processar.';
+      if (!isPix && !errMessage.includes('verifique os dados')) {
+         void logDb('checkout_cc_recusado', { erro: errMessage });
       }
-      toast.error(err.message || 'Erro inesperado ao processar.');
+      toast.error(errMessage);
     } finally {
       isProcessingRef.current = false;
       setLoading(false);
@@ -711,7 +858,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
 
         // Consulta somente leitura na edge function para checar confirmação do webhook
         if (pixPaymentId) {
-          const { data: checkData } = await supabase.functions.invoke('asaas-checkout', {
+          const { data: checkData } = await supabase.functions.invoke<AsaasCheckStatusResponse>('asaas-checkout', {
             body: { action: 'check_status', paymentId: pixPaymentId }
           });
           if (checkData?.confirmed) {
@@ -731,12 +878,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
   };
 
   const handleRegeneratePixQr = () => {
+    clearStoredPixSession();
     hasWarnedExpiryRef.current = false;
     setPixData(null);
     setPixPaymentId(null);
     setPixTimeLeft(600);
     setPixExpiryTime(null);
-    processCheckout();
+    if (!formData.cpf || !isValidCPF(formData.cpf) || !formData.phone || formData.phone.length < 14) {
+      setStep(1);
+      return;
+    }
+    void processCheckout();
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -928,8 +1080,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ open, onOpenChange
                             <CreditCard className="w-4 h-4" />
                             <span>Opção de Parcelamento</span>
                           </Label>
-                          <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                            Com Juros Asaas
+                          <span className="text-[10px] font-bold text-primary bg-primary/10 border border-primary/25 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            Em até {isVitalicioPromocional(activePlan) ? MAX_PARCELAS_VITALICIO_PROMOCIONAL : (isVitalicio(activePlan) ? MAX_PARCELAS_VITALICIO : MAX_PARCELAS_ANUAL)}x
                           </span>
                         </div>
                         <div className="relative">
