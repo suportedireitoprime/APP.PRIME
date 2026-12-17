@@ -86,10 +86,14 @@ Deno.serve(async (req) => {
     const { plan, email, name, cpfCnpj, creditCard, creditCardHolderInfo, phone, installmentCount } = body; 
 
     const VALID_PLANS = [
-      'vitalicio_promocional', 'vitalicio_promocional_pix', 'vitalicio_89_pix',
+      'mensal',
+      'anual',
+      'anual_regular_pix',
+      'vitalicio',
+      'vitalicio_pix',
     ];
     if (!VALID_PLANS.includes(plan)) {
-      throw new Error('Plano indisponível. Apenas o Vitalício Promocional está ativo.');
+      throw new Error('Plano inválido ou indisponível.');
     }
 
     if (plan === 'mensal' && !creditCard) {
@@ -163,8 +167,8 @@ Deno.serve(async (req) => {
     const today = new Date().toISOString().split('T')[0];
 
     const isCreditCard = !!creditCard;
-    const isVitalicio = plan === 'vitalicio' || plan === 'vitalicio_pix' || plan === 'vitalicio_promocional' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix';
-    const isPixPlan = plan === 'vitalicio_pix' || plan === 'vitalicio_promocional_pix' || plan === 'vitalicio_89_pix' || plan === 'anual_pix' || plan === 'anual_regular_pix' || plan === 'promocao';
+    const isVitalicio = plan === 'vitalicio' || plan === 'vitalicio_pix';
+    const isPixPlan = plan === 'vitalicio_pix' || plan === 'anual_regular_pix';
     const billingType = isPixPlan ? 'PIX' : (isCreditCard ? 'CREDIT_CARD' : 'UNDEFINED');
     const isInstallment = installmentCount && installmentCount > 1;
     
